@@ -1,5 +1,6 @@
 package org.group.oopp.note_editor.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -7,13 +8,27 @@ import java.util.List;
  * Notifies registered {@link ModelListener}s
  */
 public class Model {
+    private String text = "";
+    private List<HighlightedText> highlightedTexts = new ArrayList<>();
+    private List<ModelListener> listeners = new ArrayList<>();
 
     /**
      * Replaces the note text, recomputes the highlighted text and notifies listeners once.
      * @param text the new full text of the note
      */
     public void setText(String text) {
-        //TODO: Implement setText
+        if (!text.equals(this.text)) {
+            //update the text
+            this.text = text;
+
+            //update the highlighted texts
+            highlightedTexts = computeHighlightedTexts(this.text);
+
+            //Notify all listeners that the text has been updated
+            for (ModelListener listener : listeners) {
+                listener.modelChanged();
+            }
+        }
     }
 
 
@@ -39,5 +54,29 @@ public class Model {
     /** @param listener will be notified after every {@link #setText(String)} */
     public void addListener(ModelListener listener) {
         //TODO: Implement addListener
+    }
+
+    //--------------------------- Helpers -----------------------------------
+    /**
+     * Calls {@link TagParser#Parse(String)} to parse the current note text.
+     *
+     * @return the list of {@link HighlightedText}s in the text
+     */
+    private List<HighlightedText> computeHighlightedTexts(String text) {
+        List<HighlightedText> result = new ArrayList<>();
+        TagParser.FullParseResult parsed = TagParser.Parse(text);
+
+        int offset = 0; //the start index of the pieces
+
+        for (TextSegment textSegment : parsed.segments) {
+            int end = offset + textSegment.getLength();
+
+            //Create HighlightedText object with the correct start, end, tag
+            HighlightedText highlightedText = new HighlightedText(offset, end, textSegment.getTag());
+            result.add(highlightedText);
+
+            offset = end;
+        }
+        return result;
     }
 }
