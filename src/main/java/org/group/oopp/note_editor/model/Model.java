@@ -34,8 +34,7 @@ public class Model {
 
     /** @return the current text of the note */
     public String getText() {
-        //TODO: Implement getText
-        return null;
+        return text;
     }
 
 
@@ -46,14 +45,20 @@ public class Model {
      * @return the pieces in the text; empty if the text is empty
      */
     public List<HighlightedPiece> getHighlightedPieces() {
-        //TODO: Implement getHighlightedText
-        return null;
+        return highlightedPieces;
     }
 
 
     /** @param listener will be notified after every {@link #setText(String)} */
     public void addListener(ModelListener listener) {
-        //TODO: Implement addListener
+        if (listener != null) {
+            listeners.add(listener);
+        }
+    }
+
+    /** @param listener will no longer be notified */
+    public void removeListener(ModelListener listener) {
+        listeners.remove(listener);
     }
 
     //--------------------------- Helpers -----------------------------------
