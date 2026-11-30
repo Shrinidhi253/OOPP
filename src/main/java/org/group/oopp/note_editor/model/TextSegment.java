@@ -22,6 +22,11 @@ public abstract class TextSegment
         return text;
     }
 
+    public void setText(final String newText)
+    {
+        this.text = newText;
+    }
+
     public int getLength()
     {
         return text.length();
