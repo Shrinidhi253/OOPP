@@ -9,11 +9,11 @@ import java.util.List;
  */
 public class Model {
     private String text = "";
-    private List<HighlightedText> highlightedTexts = new ArrayList<>();
+    private List<HighlightedPiece> highlightedPieces = new ArrayList<>();
     private List<ModelListener> listeners = new ArrayList<>();
 
     /**
-     * Replaces the note text, recomputes the highlighted text and notifies listeners once.
+     * Replaces the note text, recomputes the highlighted piece and notifies listeners once.
      * @param text the new full text of the note
      */
     public void setText(String text) {
@@ -21,8 +21,8 @@ public class Model {
             //update the text
             this.text = text;
 
-            //update the highlighted texts
-            highlightedTexts = computeHighlightedTexts(this.text);
+            //update the highlighted pieces
+            highlightedPieces = computeHighlightedPieces(this.text);
 
             //Notify all listeners that the text has been updated
             for (ModelListener listener : listeners) {
@@ -45,7 +45,7 @@ public class Model {
      *
      * @return the pieces in the text; empty if the text is empty
      */
-    public List<HighlightedText> getHighlightedText() {
+    public List<HighlightedPiece> getHighlightedPieces() {
         //TODO: Implement getHighlightedText
         return null;
     }
@@ -60,20 +60,20 @@ public class Model {
     /**
      * Calls {@link TagParser#Parse(String)} to parse the current note text.
      *
-     * @return the list of {@link HighlightedText}s in the text
+     * @return the list of {@link HighlightedPiece}s in the text
      */
-    private List<HighlightedText> computeHighlightedTexts(String text) {
-        List<HighlightedText> result = new ArrayList<>();
+    private List<HighlightedPiece> computeHighlightedPieces(String text) {
+        List<HighlightedPiece> result = new ArrayList<>();
         TagParser.FullParseResult parsed = TagParser.Parse(text);
 
         int offset = 0; //the start index of the pieces
 
         for (TextSegment textSegment : parsed.segments) {
-            int end = offset + textSegment.getLength();
+            int end = offset + textSegment.getLength(); //the end index of the pieces
 
-            //Create HighlightedText object with the correct start, end, tag
-            HighlightedText highlightedText = new HighlightedText(offset, end, textSegment.getTag());
-            result.add(highlightedText);
+            //Create HighlightedPiece object with the correct start, end, tag
+            HighlightedPiece highlightedPiece = new HighlightedPiece(offset, end, textSegment.getTag());
+            result.add(highlightedPiece);
 
             offset = end;
         }

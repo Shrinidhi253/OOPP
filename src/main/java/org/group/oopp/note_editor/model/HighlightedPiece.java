@@ -5,7 +5,7 @@ import java.util.Optional;
 /**
  * A slice of the note text along with its tag (if applicable).
  *
- * <p>The view receives this object from {@link Model#getHighlightedText()} so that
+ * <p>The view receives this object from {@link Model#getHighlightedPieces()} so that
  * it does not have to parse the text itself for its own styling.
  *
  * <p><b>{@code tag} is an {@link Optional} parameter</b> because most parts of the note
@@ -16,6 +16,6 @@ import java.util.Optional;
  * @param tag   the tag this range represents, or empty for plain text
  */
 
-public record HighlightedText(int start, int end, Optional<Tag> tag) {
+public record HighlightedPiece(int start, int end, Optional<Tag> tag) {
 
 }

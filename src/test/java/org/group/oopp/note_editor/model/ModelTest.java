@@ -27,14 +27,14 @@ class ModelTest {
     @Test
     void testTagIsHighlighted() {
         model.setText("TODO buy milk");
-        List<HighlightedText> pieces = model.getHighlightedText();
-        assertEquals(new HighlightedText(0, 4, Optional.of(Tag.TODO)), pieces.get(0));
+        List<HighlightedPiece> pieces = model.getHighlightedPieces();
+        assertEquals(new HighlightedPiece(0, 4, Optional.of(Tag.TODO)), pieces.get(0));
     }
 
     @Test
     void testEmptyTextGivesNoPieces() {
         model.setText("");
-        assertTrue(model.getHighlightedText().isEmpty());
+        assertTrue(model.getHighlightedPieces().isEmpty());
     }
 
     @Test
