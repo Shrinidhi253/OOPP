@@ -1,4 +1,3 @@
-/* (C)2026 */
 package org.group.oopp.note_editor.controller;
 
 import org.group.oopp.note_editor.model.Model;
