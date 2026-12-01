@@ -2,6 +2,7 @@ package org.group.oopp.note_editor.view;
 
 import org.group.oopp.note_editor.model.Tag;
 import java.util.HashMap;
+import java.util.Optional;
 
 /**
  * <p>The class allows the user to set the </p>
@@ -11,15 +12,34 @@ public class TagStyle {
     private HashMap<Tag, String> tags = new HashMap<>();
     private final String defaultHex = "#000000";
 
-    public void setTagColour(Tag tag, String hex) {
-        tags.put(tag, hex);
+    public TagStyle() {
+        tags.put(Tag.TODO, "#d33a3a");
+        tags.put(Tag.DUE, "#e08a00");
+        tags.put(Tag.CUSTOM, "#6b5bd6");
     }
+
+    public String getDefaultColour() {
+        return defaultHex;
+    }
+
+    public void setTagColour(Tag tag, String hex) {tags.put(tag, hex);}
 
     /**@return set tag hex colour or the default hex*/
     public String getTagColour(Tag tag) {
-        //If the tag has a set colour, use it, otherwise, use the default colour.
-        String tagHex = (tags.get(tag) != null) ? tags.get(tag) : defaultHex;
+        //Use default hex if colour not set for tag, otherwise, use the set colour.
+        String hex = tags.get(tag);
+        if (hex == null) {
+            return defaultHex;
+        }
+        return hex;
+    }
 
-        return tagHex;
+    /** @return the CSS for text with this tag, or the default colour for plain text */
+    public String getCssStyle(Optional<Tag> tag) {
+        String hex = defaultHex;
+        if (tag.isPresent()) {
+            hex = getTagColour(tag.get());
+        }
+        return "-fx-fill: " + hex + ";";
     }
 }

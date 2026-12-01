@@ -11,7 +11,7 @@
     <children>
         <AnchorPane maxHeight="-1.0" maxWidth="-1.0" prefHeight="-1.0" prefWidth="-1.0" VBox.vgrow="ALWAYS">
             <children>
-                <InlineCssTextArea fx:id="specialArea" layoutX="14.0" layoutY="14.0" prefHeight="346.0" prefWidth="611.0" />
+                <InlineCssTextArea fx:id="textArea" layoutX="14.0" layoutY="14.0" prefHeight="346.0" prefWidth="611.0" />
             </children>
         </AnchorPane>
     </children>
