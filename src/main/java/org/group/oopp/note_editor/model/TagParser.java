@@ -56,7 +56,7 @@ public class TagParser
             return Optional.empty();
         } else 
         {
-            return Optional.of(new SpaceSegment(text.substring(startPtr, ptr + 1)));
+            return Optional.of(new SpaceSegment(text.substring(startPtr, ptr)));
         }
     }
 
