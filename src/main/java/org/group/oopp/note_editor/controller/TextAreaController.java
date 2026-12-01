@@ -7,12 +7,10 @@ import org.group.oopp.note_editor.model.ModelListener;
 import org.group.oopp.note_editor.model.HighlightedPiece;
 import org.group.oopp.note_editor.view.TagStyle;
 
-import java.lang.annotation.Documented;
-
 /**
  * <p>The controller receives plain text from the view and forwards it to the {@link Model}
  */
-public class ViewController implements ModelListener {
+public class TextAreaController implements ModelListener {
 
     private final Model model;
     private final TagStyle style;
@@ -20,7 +18,7 @@ public class ViewController implements ModelListener {
     @FXML
     private InlineCssTextArea textArea;   //this one is whatever ID we give to the element in the fxml file
 
-    public ViewController(final Model model, final TagStyle style) {
+    public TextAreaController(final Model model, final TagStyle style) {
         this.model = model;
         this.style = style;
     }

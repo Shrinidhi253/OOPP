@@ -5,7 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-import org.group.oopp.note_editor.controller.ViewController;
+import org.group.oopp.note_editor.controller.TextAreaController;
 import org.group.oopp.note_editor.model.Model;
 import org.group.oopp.note_editor.view.TagStyle;
 
@@ -18,7 +18,7 @@ public class Main extends Application {
   @Override
   public void start(Stage primaryStage) throws Exception {
     Model model = new Model();
-    ViewController controller = new ViewController(model, new TagStyle());
+    TextAreaController controller = new TextAreaController(model, new TagStyle());
 
     FXMLLoader textAreaLoader = new FXMLLoader(Objects.requireNonNull(getClass().getResource("/org/group/oopp/note_editor/view/TextArea.fxml")));
     textAreaLoader.setController(controller);       // set BEFORE load()
