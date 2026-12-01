@@ -13,9 +13,9 @@ public class TagStyle {
     private final String defaultHex = "#000000";
 
     public TagStyle() {
-        tags.put(Tag.TODO, "#d33a3a");
-        tags.put(Tag.DUE, "#e08a00");
-        tags.put(Tag.CUSTOM, "#6b5bd6");
+        tags.put(Tag.TODO, "#ab713c");
+        tags.put(Tag.DUE, "#9f3cb0");
+        tags.put(Tag.CUSTOM, "#3c6ab0");
     }
 
     public String getDefaultColour() {
@@ -37,9 +37,12 @@ public class TagStyle {
     /** @return the CSS for text with this tag, or the default colour for plain text */
     public String getCssStyle(Optional<Tag> tag) {
         String hex = defaultHex;
+        String style = "";
         if (tag.isPresent()) {
             hex = getTagColour(tag.get());
+            style = "-fx-font-weight: bold;";
         }
-        return "-fx-fill: " + hex + ";";
+        style = style + "-fx-fill:" + hex;
+        return style;
     }
 }
