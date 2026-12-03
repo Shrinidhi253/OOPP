@@ -1,5 +1,5 @@
 
-package org.group.oopp.note_editor.view;
+package org.group.oopp.note_editor;
 
 import javafx.application.Application;
 import javafx.geometry.Insets;
