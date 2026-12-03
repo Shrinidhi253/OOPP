@@ -8,11 +8,11 @@ import java.nio.file.Path;
 
 public class FileService {
 
-    public void saveFile(Path path, String text) throws IOException {
+    public static void saveFile(Path path, String text) throws IOException {
         Files.writeString(path, text, StandardCharsets.UTF_8);
     }
 
-    public String loadFile(Path path) throws IOException {
+    public static String loadFile(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 }
