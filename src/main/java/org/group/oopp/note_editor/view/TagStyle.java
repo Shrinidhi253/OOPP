@@ -15,6 +15,9 @@ public class TagStyle {
     public TagStyle() {
         tags.put(Tag.TODO, "#ab713c");
         tags.put(Tag.DUE, "#9f3cb0");
+        tags.put(Tag.DEADLINE, "#b03c3c");
+        tags.put(Tag.DECISION, "#2f7d95");
+        tags.put(Tag.COMPLETED, "#4a7c59");
         tags.put(Tag.CUSTOM, "#3c6ab0");
     }
 

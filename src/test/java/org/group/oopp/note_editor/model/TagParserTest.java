@@ -15,7 +15,7 @@ class TagParserTest
 {
     @DisplayName("Single Word Tag Parse Test")
     @ParameterizedTest(name = "The sting {0} was not parsed correctly")
-    @ValueSource(strings = {"TODO"})
+    @ValueSource(strings = {"TODO", "DEADLINE", "DECISION", "COMPLETED"})
     void SingleWordTagParse(String text)
     {
         TagParser.init();

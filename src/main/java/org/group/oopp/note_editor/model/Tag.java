@@ -7,7 +7,8 @@ import java.util.HashMap;
 public enum Tag
 {
     // TODO(TeYo): actually properly implement custom tags
-    TODO("TODO"), DUE("DUE"), CUSTOM("");
+    TODO("TODO"), DUE("DUE"), DEADLINE("DEADLINE"),
+    DECISION("DECISION"), COMPLETED("COMPLETED"), CUSTOM("");
 
     private static HashMap<String, Tag> stringToTagMap;
     private final String stringRepr;
@@ -16,6 +17,9 @@ public enum Tag
         stringToTagMap = new HashMap<>();
         AddTagRepr("TODO", TODO);
         AddTagRepr("DUE", DUE);
+        AddTagRepr("DEADLINE", DEADLINE);
+        AddTagRepr("DECISION", DECISION);
+        AddTagRepr("COMPLETED", COMPLETED);
     }
 
     private static void AddTagRepr(String str, Tag tag)
