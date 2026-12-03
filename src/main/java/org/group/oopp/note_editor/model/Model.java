@@ -1,5 +1,8 @@
 package org.group.oopp.note_editor.model;
 
+import org.group.oopp.note_editor.model.parse.TagParser;
+import org.group.oopp.note_editor.model.segment.TextSegment;
+
 import java.util.ArrayList;
 import java.util.List;
 

@@ -1,4 +1,6 @@
-package org.group.oopp.note_editor.model;
+package org.group.oopp.note_editor.model.segment;
+
+import org.group.oopp.note_editor.model.Tag;
 
 import java.util.Optional;
 

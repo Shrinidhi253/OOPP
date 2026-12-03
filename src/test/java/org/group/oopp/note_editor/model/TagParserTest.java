@@ -1,7 +1,7 @@
 package org.group.oopp.note_editor.model;
 
-import org.group.oopp.note_editor.model.TagParser;
-
+import org.group.oopp.note_editor.model.parse.TagParser;
+import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;

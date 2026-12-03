@@ -1,8 +1,10 @@
-package org.group.oopp.note_editor.model;
+package org.group.oopp.note_editor.model.parse;
 
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TextSegment;
-
+import org.group.oopp.note_editor.model.segment.SpaceSegment;
+import org.group.oopp.note_editor.model.segment.TagSegment;
+import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.segment.WordSegment;
 
 import java.util.ArrayList;
 import java.util.Optional;

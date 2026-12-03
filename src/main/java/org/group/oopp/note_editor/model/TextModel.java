@@ -1,7 +1,8 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.model;
 
-import org.group.oopp.note_editor.model.TagParser;
+import org.group.oopp.note_editor.model.parse.TagParser;
+import org.group.oopp.note_editor.model.segment.TextSegment;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
