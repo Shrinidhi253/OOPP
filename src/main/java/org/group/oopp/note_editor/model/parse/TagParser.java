@@ -1,29 +1,16 @@
-package org.group.oopp.note_editor.model;
+package org.group.oopp.note_editor.model.parse;
 
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TextSegment;
+import org.group.oopp.note_editor.model.segment.SpaceSegment;
+import org.group.oopp.note_editor.model.segment.TagSegment;
+import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.segment.WordSegment;
 
-
-import java.util.ArrayList;
 import java.util.Optional;
 
 // This class is a singleton since it's designed to be stateless, only really being a container for the Parse method.
 public class TagParser
 {
-    // This is an interface packet between the TagParser and the TextModel, DO NOT CHANGE.
-    // The reason why this is called FullParseResult and not just ParseResult is because partial parses might be added later
-    public static class FullParseResult
-    {
-        public ArrayList<Tag> tags;
-        public ArrayList<TextSegment> segments;
-
-        public FullParseResult()
-        {
-            this.tags = new ArrayList<Tag>();
-            this.segments = new ArrayList<TextSegment>();
-        }
-    }
-
     private static TagParser self = null;
 
     private TagParser()
@@ -56,7 +43,7 @@ public class TagParser
             return Optional.empty();
         } else 
         {
-            return Optional.of(new SpaceSegment(text.substring(startPtr, ptr + 1)));
+            return Optional.of(new SpaceSegment(text.substring(startPtr, ptr)));
         }
     }
 
