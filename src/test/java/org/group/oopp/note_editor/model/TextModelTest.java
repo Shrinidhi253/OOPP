@@ -1,10 +1,10 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -16,8 +16,7 @@ class TextModelTest {
         TextModel model = new TextModel();
         TextModel.Note note = model.OpenNote(model.BuildNote(text));
         StringBuilder sb = new StringBuilder();
-        for (TextSegment segment : model.GetTextSegmentIterable())
-        {
+        for (TextSegment segment : model.GetTextSegmentIterable()) {
             sb.append(segment.getText());
         }
         assertTrue(sb.toString().equals(text));
