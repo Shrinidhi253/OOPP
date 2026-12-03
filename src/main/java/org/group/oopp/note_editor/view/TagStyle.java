@@ -1,8 +1,9 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.view;
 
-import org.group.oopp.note_editor.model.Tag;
 import java.util.HashMap;
 import java.util.Optional;
+import org.group.oopp.note_editor.model.Tag;
 
 /**
  * <p>The class allows the user to set the </p>
@@ -25,11 +26,13 @@ public class TagStyle {
         return defaultHex;
     }
 
-    public void setTagColour(Tag tag, String hex) {tags.put(tag, hex);}
+    public void setTagColour(Tag tag, String hex) {
+        tags.put(tag, hex);
+    }
 
     /**@return set tag hex colour or the default hex*/
     public String getTagColour(Tag tag) {
-        //Use default hex if colour not set for tag, otherwise, use the set colour.
+        // Use default hex if colour not set for tag, otherwise, use the set colour.
         String hex = tags.get(tag);
         if (hex == null) {
             return defaultHex;

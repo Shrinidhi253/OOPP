@@ -1,3 +1,4 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.view;
 
 import javafx.geometry.Insets;
@@ -22,14 +23,15 @@ public class RightPanelView extends VBox {
         Label tagTitle = new Label("Tag overview");
         tagTitle.setFont(Font.font("Arial", 17));
 
-        tagOverview.getChildren().addAll(
-            tagTitle,
-            new Label("DECISION"),
-            new Label("TODO"),
-            new Label("DEADLINE"),
-            new Label("DUE"),
-            new Label("COMPLETED")
-        );
+        tagOverview
+                .getChildren()
+                .addAll(
+                        tagTitle,
+                        new Label("DECISION"),
+                        new Label("TODO"),
+                        new Label("DEADLINE"),
+                        new Label("DUE"),
+                        new Label("COMPLETED"));
 
         VBox extraPanel = new VBox(10);
         extraPanel.setPadding(new Insets(15));
@@ -38,10 +40,7 @@ public class RightPanelView extends VBox {
         Label extraTitle = new Label("Additional panel");
         extraTitle.setFont(Font.font("Arial", 17));
 
-        extraPanel.getChildren().addAll(
-            extraTitle,
-            new Label("Future functionality")
-        );
+        extraPanel.getChildren().addAll(extraTitle, new Label("Future functionality"));
 
         getChildren().addAll(tagOverview, extraPanel);
     }

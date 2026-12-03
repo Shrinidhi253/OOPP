@@ -1,3 +1,4 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.model;
 
 /**
@@ -5,8 +6,6 @@ package org.group.oopp.note_editor.model;
  * Anything that needs to be updated when model (text) changes, implement this interface
  * and registers using {@link Model#addListener(ModelListener)}.
  */
-
-
 public interface ModelListener {
 
     /** Called after the model's state has changed. Listeners should re-read what they need. */
