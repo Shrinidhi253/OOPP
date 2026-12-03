@@ -1,6 +1,5 @@
 package org.group.oopp.note_editor.controller;
 
-import javafx.fxml.FXML;
 import org.fxmisc.richtext.InlineCssTextArea;
 import org.group.oopp.note_editor.model.Model;
 import org.group.oopp.note_editor.model.ModelListener;
@@ -14,24 +13,32 @@ public class TextAreaController implements ModelListener {
 
     private final Model model;
     private final TagStyle style;
+    private final InlineCssTextArea textArea;
 
-    @FXML
-    private InlineCssTextArea textArea;   //this one is whatever ID we give to the element in the fxml file
-
-    public TextAreaController(final Model model, final TagStyle style) {
+    /**
+     * Connects the text area to the model: edits in the area are forwarded to the model,
+     * and the model notifies this controller when the area needs to be restyled.
+     *
+     * @param model    the model whose text this controller keeps up to date
+     * @param style    decides which colour each tag is displayed with
+     * @param textArea the text area the user types in
+     */
+    public TextAreaController(final Model model, final TagStyle style, final InlineCssTextArea textArea) {
         this.model = model;
         this.style = style;
-    }
+        this.textArea = textArea;
 
-    /** Called by JavaFX after the FXML is loaded and specialArea is injected. */
-    @FXML
-    private void initialize() {
         model.addListener(this);
         textArea.textProperty().addListener((obs, oldText, newText) -> onTextChanged(newText));
     }
 
+    /**
+     * Forwards the current text of the editor to the model.
+     *
+     * @param newText the full text of the note as it currently appears in the view
+     */
     public void onTextChanged(String newText) {
-        model.setText(newText);
+        model.setText(newText); //Model will handle parsing tags when setText is called
     }
 
     /** Restyles the text according to what is retrieved from the model */
