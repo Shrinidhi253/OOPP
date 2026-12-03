@@ -1,3 +1,4 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

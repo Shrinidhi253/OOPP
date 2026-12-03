@@ -1,3 +1,4 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.view;
 
 import javafx.geometry.Insets;
@@ -39,19 +40,19 @@ public class SidebarView extends VBox {
         Button workshop = new Button("Design workshop");
         Button course = new Button("Course meeting");
 
-        getChildren().addAll(
-            appName,
-            newNote,
-            searchField,
-            projectsTitle,
-            project1,
-            meeting,
-            planning,
-            research,
-            recentTitle,
-            weekly,
-            workshop,
-            course
-        );
+        getChildren()
+                .addAll(
+                        appName,
+                        newNote,
+                        searchField,
+                        projectsTitle,
+                        project1,
+                        meeting,
+                        planning,
+                        research,
+                        recentTitle,
+                        weekly,
+                        workshop,
+                        course);
     }
 }

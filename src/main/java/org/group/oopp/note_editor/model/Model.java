@@ -1,11 +1,11 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.model;
-
-import org.group.oopp.note_editor.model.parse.FullParseResult;
-import org.group.oopp.note_editor.model.parse.TagParser;
-import org.group.oopp.note_editor.model.segment.TextSegment;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.group.oopp.note_editor.model.parse.FullParseResult;
+import org.group.oopp.note_editor.model.parse.TagParser;
+import org.group.oopp.note_editor.model.segment.TextSegment;
 
 /**
  * Holds the note text and the highlighting information derived from it.
@@ -22,25 +22,23 @@ public class Model {
      */
     public void setText(String text) {
         if (!text.equals(this.text)) {
-            //update the text
+            // update the text
             this.text = text;
 
-            //update the highlighted pieces
+            // update the highlighted pieces
             highlightedPieces = computeHighlightedPieces(this.text);
 
-            //Notify all listeners that the text has been updated
+            // Notify all listeners that the text has been updated
             for (ModelListener listener : listeners) {
                 listener.modelChanged();
             }
         }
     }
 
-
     /** @return the current text of the note */
     public String getText() {
         return text;
     }
-
 
     /**
      * Splits the current text into highlighted parts in order.
@@ -51,7 +49,6 @@ public class Model {
     public List<HighlightedPiece> getHighlightedPieces() {
         return highlightedPieces;
     }
-
 
     /** @param listener will be notified after every {@link #setText(String)} */
     public void addListener(ModelListener listener) {
@@ -65,7 +62,7 @@ public class Model {
         listeners.remove(listener);
     }
 
-    //--------------------------- Helpers -----------------------------------
+    // --------------------------- Helpers -----------------------------------
     /**
      * Calls {@link TagParser#Parse(String)} to parse the current note text.
      *
@@ -75,13 +72,14 @@ public class Model {
         List<HighlightedPiece> result = new ArrayList<>();
         FullParseResult parsed = TagParser.Parse(text);
 
-        int offset = 0; //the start index of the pieces
+        int offset = 0; // the start index of the pieces
 
         for (TextSegment textSegment : parsed.segments) {
-            int end = offset + textSegment.getLength(); //the end index of the pieces
+            int end = offset + textSegment.getLength(); // the end index of the pieces
 
-            //Create HighlightedPiece object with the correct start, end, tag
-            HighlightedPiece highlightedPiece = new HighlightedPiece(offset, end, textSegment.getTag());
+            // Create HighlightedPiece object with the correct start, end, tag
+            HighlightedPiece highlightedPiece =
+                    new HighlightedPiece(offset, end, textSegment.getTag());
             result.add(highlightedPiece);
 
             offset = end;
