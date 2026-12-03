@@ -7,6 +7,7 @@ import java.util.Optional;
 import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.HighlightedPiece;
 
 public class TextModel {
     public class Note {
@@ -21,6 +22,12 @@ public class TextModel {
             this.tags = new Boolean[Tag.values().length];
             this.dueDate = Optional.empty();
         }
+
+        public void clear() {
+            textSegments.clear();
+            tags = new Boolean[Tag.values().length];
+            dueDate = Optional.empty();
+        }
     }
 
     public class SegmentCursor {
@@ -33,8 +40,11 @@ public class TextModel {
         }
     }
 
+    private static TextModel self = new TextModel();
+
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
+    private ArrayList<TextListener> textListeners;
 
     // This works on the currentNote
     private Optional<SegmentCursor> CursorToSegmentCursor(int cursor) {
@@ -50,43 +60,35 @@ public class TextModel {
         return Optional.empty();
     }
 
-    public TextModel() {
+    private TextModel() {
         this.notes = new ArrayList<Note>();
         this.currentNote = Optional.empty();
+        this.textListeners = new ArrayList<TextListener>();
     }
 
-    // TODO(TeYo): handle the case where the cursor is out of bounds
-    // TODO(TeYo): handle the case where no note is open
-    // Writes a single character to the current note
-    public void AddCharacter(int cursor, char ch) {
+    public static TextModel GetModel() {
+        return self;
+    }
+
+    // TODO(TeYo): handle occurances where no note is opened
+    public void SetText(final String text) {
         Note note = currentNote.get();
-        SegmentCursor segCursor = CursorToSegmentCursor(cursor).get();
-        segCursor.segment.setText(
-                new StringBuilder(segCursor.segment.getText())
-                        .insert(segCursor.internalCursor, ch)
-                        .toString());
+        FullParseResult parseResult = TagParser.Parse(text);
+        note.clear();
+        note.textSegments = parseResult.segments;
+        for (Tag tag : parseResult.tags) {
+            note.tags[tag.index()] = true;
+        }
+        UpdateTextListeners();
     }
 
-    public void AddString(int cursor, final String text) {
+    public int GetTextLength() {
         Note note = currentNote.get();
-        SegmentCursor segCursor = CursorToSegmentCursor(cursor).get();
-        segCursor.segment.setText(
-                new StringBuilder(segCursor.segment.getText())
-                        .insert(segCursor.internalCursor, text)
-                        .toString());
-    }
-
-    public void RemoveCharacter(int cursor) {
-        RemoveString(cursor, 1);
-    }
-
-    public void RemoveString(int cursor, int length) {
-        Note note = currentNote.get();
-        SegmentCursor segCursor = CursorToSegmentCursor(cursor).get();
-        segCursor.segment.setText(
-                new StringBuilder(segCursor.segment.getText())
-                        .delete(segCursor.internalCursor, segCursor.internalCursor + length)
-                        .toString());
+        int result = 0;
+        for (TextSegment segment : note.textSegments) {
+            result += segment.getText().length();
+        }
+        return result;
     }
 
     public Optional<Note> GetNote(int noteIndex) {
@@ -95,6 +97,10 @@ public class TextModel {
             return Optional.empty();
         }
         return Optional.of(notes.get(noteIndex));
+    }
+
+    public Iterable<Note> GetNoteIterable() {
+        return notes;
     }
 
     // TODO(TeYo): Add handling of special notes, or figure out a nice way to do it
@@ -122,10 +128,26 @@ public class TextModel {
     // TODO(TeYo): Ensure the note is within the notes ArrayList
     public Note OpenNote(Note note) {
         currentNote = Optional.of(note);
+        UpdateTextListeners();
         return note;
     }
 
     public void CloseNote(Note note) {
         currentNote = Optional.empty();
+        UpdateTextListeners();
+    }
+
+    public void AddTextListener(TextListener listener) {
+        textListeners.add(listener);
+    }
+
+    public void RemoveTextListener(TextListener listener) {
+        textListeners.remove(listener);
+    }
+
+    private void UpdateTextListeners() {
+        for (TextListener listener : textListeners) {
+            listener.OnTextChanged();
+        }
     }
 }

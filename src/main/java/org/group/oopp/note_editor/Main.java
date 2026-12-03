@@ -6,22 +6,24 @@ import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.group.oopp.note_editor.controller.TextAreaController;
-import org.group.oopp.note_editor.model.Model;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
 import org.group.oopp.note_editor.view.TagStyle;
+import org.group.oopp.note_editor.model.TextModel;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-
-        Model model = new Model();
         TagStyle tagStyle = new TagStyle();
 
         EditorView editor = new EditorView();
-        TextAreaController controller = new TextAreaController(model, tagStyle, editor.getTextArea());
+
+        // TODO(TeYo): this is kinda ugly, gotta change at some point
+        TextModel model = TextModel.GetModel();
+        model.OpenNote(model.BuildNote(""));
+        TextAreaController controller = new TextAreaController(tagStyle, editor.getTextArea());
 
         // HUVUDLAYOUT - TRE FÄLT
         BorderPane root = new BorderPane();

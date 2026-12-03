@@ -1,17 +1,17 @@
 package org.group.oopp.note_editor.controller;
 
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.model.Model;
-import org.group.oopp.note_editor.model.ModelListener;
+import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.model.TextListener;
 import org.group.oopp.note_editor.model.HighlightedPiece;
+import org.group.oopp.note_editor.model.Highlighter;
 import org.group.oopp.note_editor.view.TagStyle;
 
 /**
  * <p>The controller receives plain text from the view and forwards it to the {@link Model}
  */
-public class TextAreaController implements ModelListener {
+public class TextAreaController implements TextListener {
 
-    private final Model model;
     private final TagStyle style;
     private final InlineCssTextArea textArea;
 
@@ -23,13 +23,12 @@ public class TextAreaController implements ModelListener {
      * @param style    decides which colour each tag is displayed with
      * @param textArea the text area the user types in
      */
-    public TextAreaController(final Model model, final TagStyle style, final InlineCssTextArea textArea) {
-        this.model = model;
+    public TextAreaController(final TagStyle style, final InlineCssTextArea textArea) {
         this.style = style;
         this.textArea = textArea;
 
-        model.addListener(this);
-        textArea.textProperty().addListener((obs, oldText, newText) -> onTextChanged(newText));
+        TextModel.GetModel().AddTextListener(this);
+        textArea.textProperty().addListener((obs, oldText, newText) -> OnEditorChanged(newText));
     }
 
     /**
@@ -37,16 +36,20 @@ public class TextAreaController implements ModelListener {
      *
      * @param newText the full text of the note as it currently appears in the view
      */
-    public void onTextChanged(String newText) {
-        model.setText(newText); //Model will handle parsing tags when setText is called
+    public void OnEditorChanged(String newText) {
+        if (newText.length() == TextModel.GetModel().GetTextLength()) {
+            return;
+        }
+        TextModel.GetModel().SetText(newText); //Model will handle parsing tags when setText is called
     }
 
     /** Restyles the text according to what is retrieved from the model */
     @Override
-    public void modelChanged() {
+    public void OnTextChanged() {
+        System.out.println();
         int textLength = textArea.getLength();
 
-        for (HighlightedPiece piece : model.getHighlightedPieces()) {
+        for (HighlightedPiece piece : Highlighter.GetHighlightedPieces()) {
             int start = piece.start();
             int end = Math.min(piece.end(), textLength);
 

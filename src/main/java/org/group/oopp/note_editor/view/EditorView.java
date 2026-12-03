@@ -12,6 +12,8 @@ import javafx.scene.text.Font;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
 
+import org.group.oopp.note_editor.controller.ButtonController;
+
 public class EditorView extends VBox {
 
     private final InlineCssTextArea textArea;
