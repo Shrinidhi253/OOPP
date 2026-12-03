@@ -1,6 +1,7 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.model;
 
+import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 
@@ -97,7 +98,7 @@ public class TextModel {
     public Note BuildNote(final String text)
     {
         Note note = new Note();
-        TagParser.FullParseResult parseResult = TagParser.Parse(text);
+        FullParseResult parseResult = TagParser.Parse(text);
         
         note.textSegments = parseResult.segments;
         for (Tag tag : parseResult.tags)

@@ -1,5 +1,6 @@
 package org.group.oopp.note_editor.model;
 
+import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 
@@ -72,7 +73,7 @@ public class Model {
      */
     private List<HighlightedPiece> computeHighlightedPieces(String text) {
         List<HighlightedPiece> result = new ArrayList<>();
-        TagParser.FullParseResult parsed = TagParser.Parse(text);
+        FullParseResult parsed = TagParser.Parse(text);
 
         int offset = 0; //the start index of the pieces
 
