@@ -33,7 +33,9 @@ public class Main extends Application {
         // HUVUDLAYOUT - TRE FÄLT
         BorderPane root = new BorderPane();
 
-        root.setLeft(new SidebarView());
+        SidebarView sideBar = new SidebarView();
+        TextModel.GetModel().AddNoteListener(sideBar);
+        root.setLeft(sideBar);
         root.setCenter(editor);
         root.setRight(new RightPanelView());
 
