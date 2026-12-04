@@ -7,7 +7,6 @@ import java.util.Optional;
 import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
-import org.group.oopp.note_editor.model.HighlightedPiece;
 
 public class TextModel {
     public class Note {
@@ -113,15 +112,21 @@ public class TextModel {
         }
         return result;
     }
-    
+
     public String GetName() {
         Note note = currentNote.get();
         return note.name;
     }
 
+    /**
+     * Updates the active note's name and notifies the views.
+     *
+     * @param name the new name of the note
+     */
     public void SetName(final String name) {
         Note note = currentNote.get();
         note.name = name;
+        UpdateTextListeners();
     }
 
     public Optional<Note> GetNote(int noteIndex) {
