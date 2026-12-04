@@ -7,29 +7,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import org.group.oopp.note_editor.model.Model;
-import org.group.oopp.note_editor.persistence.FileService;
+import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/**
- * Tests saving and opening notes through the button controller.
- */
 class ButtonControllerTest {
-
-    /**
-     * Checks that saving writes the model's current text to a file.
-     *
-     * @param directory the temporary test folder
-     * @throws IOException if a test file cannot be written or read
-     */
+    /** Checks that saving writes the active note to a file. */
     @Test
     void savesCurrentNote(@TempDir Path directory) throws IOException {
-        Model model = new Model();
+        TextModel model = TextModel.GetModel();
         String text = "TODO Buy milk";
-        model.setText(text);
+        model.OpenNote(model.BuildNote(text));
 
-        ButtonController controller = new ButtonController(model, new FileService());
+        ButtonController controller = new ButtonController(model);
         Path file = directory.resolve("notes.txt");
 
         controller.saveFile(file);
@@ -37,42 +28,43 @@ class ButtonControllerTest {
         assertEquals(text, Files.readString(file));
     }
 
-    /**
-     * Checks that opening a file replaces the text in the model.
-     *
-     * @param directory the temporary test folder
-     * @throws IOException if a test file cannot be written or read
-     */
+    /** Checks that opening a file makes its text the active note. */
     @Test
     void opensFileInModel(@TempDir Path directory) throws IOException {
-        Model model = new Model();
-        model.setText("Old note");
+        TextModel model = TextModel.GetModel();
+        model.OpenNote(model.BuildNote("Old note"));
 
-        ButtonController controller = new ButtonController(model, new FileService());
+        ButtonController controller = new ButtonController(model);
         Path file = directory.resolve("notes.txt");
         String text = "TODO Prepare presentation";
         Files.writeString(file, text);
 
         controller.openFile(file);
 
-        assertEquals(text, model.getText());
+        StringBuilder actualText = new StringBuilder();
+        for (TextSegment segment : model.GetTextSegmentIterable()) {
+            actualText.append(segment.getText());
+        }
+
+        assertEquals(text, actualText.toString());
     }
 
-    /**
-     * Checks that a failed open leaves the current note unchanged.
-     *
-     * @param directory the temporary test folder
-     */
+    /** Checks that a failed open leaves the active note unchanged. */
     @Test
     void missingFileKeepsCurrentNote(@TempDir Path directory) {
-        Model model = new Model();
-        model.setText("Original note");
+        TextModel model = TextModel.GetModel();
+        model.OpenNote(model.BuildNote("Original note"));
 
-        ButtonController controller = new ButtonController(model, new FileService());
+        ButtonController controller = new ButtonController(model);
         Path file = directory.resolve("missing.txt");
 
         assertThrows(IOException.class, () -> controller.openFile(file));
 
-        assertEquals("Original note", model.getText());
+        StringBuilder actualText = new StringBuilder();
+        for (TextSegment segment : model.GetTextSegmentIterable()) {
+            actualText.append(segment.getText());
+        }
+
+        assertEquals("Original note", actualText.toString());
     }
 }

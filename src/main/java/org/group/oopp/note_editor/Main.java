@@ -7,8 +7,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.controller.TextAreaController;
-import org.group.oopp.note_editor.model.Model;
-import org.group.oopp.note_editor.persistence.FileService;
+import org.group.oopp.note_editor.controller.ViewController;
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
@@ -18,19 +18,20 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-
-        Model model = new Model();
         TagStyle tagStyle = new TagStyle();
 
         EditorView editor = new EditorView();
-        TextAreaController controller =
-                new TextAreaController(model, tagStyle, editor.getTextArea());
-        FileService fileService = new FileService();
-        ButtonController buttonController = new ButtonController(model, fileService);
 
-        // Connect the existing buttons to the file actions.
+        // TODO(TeYo): this is kinda ugly, gotta change at some point
+        TextModel model = TextModel.GetModel();
+        model.OpenNote(model.BuildNote(""));
+        TextAreaController controller = new TextAreaController(tagStyle, editor.getTextArea());
+        ButtonController buttonController = new ButtonController(model);
+        ViewController viewController = new ViewController(model, buttonController);
+
+        // Connect the existing buttons to the file dialogs.
         editor.onSave(() -> {
-            buttonController
+            viewController
                     .handleSave(primaryStage)
                     .ifPresent(path -> {
                         editor.setFileName(path.getFileName().toString());
@@ -38,7 +39,7 @@ public class Main extends Application {
         });
 
         editor.onOpen(() -> {
-            buttonController
+            viewController
                     .handleOpen(primaryStage)
                     .ifPresent(path -> {
                         editor.setFileName(path.getFileName().toString());

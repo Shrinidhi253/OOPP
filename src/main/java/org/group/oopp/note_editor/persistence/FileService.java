@@ -18,7 +18,7 @@ public class FileService {
      * @param text the text to save
      * @throws IOException if the file cannot be written
      */
-    public void saveFile(Path path, String text) throws IOException {
+    public static void saveFile(Path path, String text) throws IOException {
         Files.writeString(path, text, StandardCharsets.UTF_8);
     }
 
@@ -29,7 +29,7 @@ public class FileService {
      * @return the text in the file
      * @throws IOException if the file cannot be read
      */
-    public String loadFile(Path path) throws IOException {
+    public static String loadFile(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }
 }
