@@ -20,13 +20,23 @@ public class TextModel {
         protected Note() {
             this.textSegments = new ArrayList<TextSegment>();
             this.tags = new Boolean[Tag.values().length];
+            for (int i = 0; i < tags.length; i++) {
+                tags[i] = false;
+            }
             this.dueDate = Optional.empty();
         }
 
         public void clear() {
             textSegments.clear();
             tags = new Boolean[Tag.values().length];
+            for (int i = 0; i < tags.length; i++) {
+                tags[i] = false;
+            }
             dueDate = Optional.empty();
+        }
+
+        public Boolean HasTag(Tag tag) {
+            return tags[tag.index()];
         }
     }
 
@@ -45,6 +55,7 @@ public class TextModel {
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
     private ArrayList<TextListener> textListeners;
+    private ArrayList<NoteListener> noteListeners;
 
     // This works on the currentNote
     private Optional<SegmentCursor> CursorToSegmentCursor(int cursor) {
@@ -64,6 +75,7 @@ public class TextModel {
         this.notes = new ArrayList<Note>();
         this.currentNote = Optional.empty();
         this.textListeners = new ArrayList<TextListener>();
+        this.noteListeners = new ArrayList<NoteListener>();
     }
 
     public static TextModel GetModel() {
@@ -113,6 +125,7 @@ public class TextModel {
             note.tags[tag.index()] = true;
         }
         notes.add(note);
+        UpdateNoteListeners();
         return note;
     }
 
@@ -148,6 +161,20 @@ public class TextModel {
     private void UpdateTextListeners() {
         for (TextListener listener : textListeners) {
             listener.OnTextChanged();
+        }
+    }
+
+    public void AddNoteListener(NoteListener listener) {
+        noteListeners.add(listener);
+    }
+
+    public void RemoveNoteListener(NoteListener listener) {
+        noteListeners.remove(listener);
+    }
+
+    private void UpdateNoteListeners() {
+        for (NoteListener listener : noteListeners) {
+            listener.OnNoteCountChanged();
         }
     }
 }
