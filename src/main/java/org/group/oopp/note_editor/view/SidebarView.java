@@ -93,16 +93,18 @@ public class SidebarView extends VBox implements NoteListener {
         for (Map.Entry<Tag, TreeItem<String>> entry : tagToTagView.entrySet()) {
             Tag tag = entry.getKey();
             TreeItem<String> tagView = entry.getValue();
+            tagView.getChildren().clear();
             for (TextModel.Note note : model.GetNoteIterable()) {
                 if (!note.HasTag(tag)) {
                     continue;
                 }
                 // TODO(TeYo): Notes currently don't have names, this will need to be changed once we add that
-                tagView.getChildren().addAll(new TreeItem<String>("temp"));
+                tagView.getChildren().addAll(new TreeItem<String>(note.GetName()));
             }   
         }
+        all.getChildren().clear();
         for (TextModel.Note note : model.GetNoteIterable()) {
-            all.getChildren().addAll(new TreeItem<String>("temp"));
+            all.getChildren().addAll(new TreeItem<String>(note.GetName()));
         }
     }
 }

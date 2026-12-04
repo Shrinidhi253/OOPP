@@ -39,6 +39,10 @@ public class TextModel {
         public Boolean HasTag(Tag tag) {
             return tags[tag.index()];
         }
+
+        public String GetName() {
+            return name;
+        }
     }
 
     public class SegmentCursor {
@@ -93,6 +97,7 @@ public class TextModel {
             note.tags[tag.index()] = true;
         }
         UpdateTextListeners();
+        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
     }
 
     public String GetText() {
@@ -127,6 +132,7 @@ public class TextModel {
         Note note = currentNote.get();
         note.name = name;
         UpdateTextListeners();
+        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
     }
 
     public Optional<Note> GetNote(int noteIndex) {
@@ -168,12 +174,14 @@ public class TextModel {
     public Note OpenNote(Note note) {
         currentNote = Optional.of(note);
         UpdateTextListeners();
+        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
         return note;
     }
 
     public void CloseNote(Note note) {
         currentNote = Optional.empty();
         UpdateTextListeners();
+        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
     }
 
     public void AddTextListener(TextListener listener) {
