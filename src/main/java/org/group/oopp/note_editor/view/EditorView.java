@@ -12,13 +12,11 @@ import javafx.scene.text.Font;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
 
-import org.group.oopp.note_editor.controller.ButtonController;
-
 public class EditorView extends VBox {
 
     private final InlineCssTextArea textArea;
 
-    public EditorView() {
+    public EditorView(Button saveButton, Button openButton) {
         super(10);
 
         // MITTENPANEL - TEXTEDITOR
@@ -33,9 +31,6 @@ public class EditorView extends VBox {
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-
-        Button openButton = new Button("Open");
-        Button saveButton = new Button("Save");
 
         toolbar.getChildren().addAll(
             fileName, spacer, openButton, saveButton
