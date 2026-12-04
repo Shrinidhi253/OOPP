@@ -1,10 +1,11 @@
+/* (C)2026 */
 package org.group.oopp.note_editor.controller;
 
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.model.TextModel;
-import org.group.oopp.note_editor.model.TextListener;
 import org.group.oopp.note_editor.model.HighlightedPiece;
 import org.group.oopp.note_editor.model.Highlighter;
+import org.group.oopp.note_editor.model.TextListener;
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.TagStyle;
 
 /**
@@ -35,18 +36,30 @@ public class TextAreaController implements TextListener {
      * Forwards the current text of the editor to the model.
      *
      * @param newText the full text of the note as it currently appears in the view
+     * /**
+     * Updates the active note when the user edits the text.
+     *
+     * @param newText the full text in the editor
      */
     public void OnEditorChanged(String newText) {
-        if (newText.length() == TextModel.GetModel().GetTextLength()) {
+        TextModel model = TextModel.GetModel();
+
+        if (newText.equals(model.GetText())) {
             return;
         }
-        TextModel.GetModel().SetText(newText); //Model will handle parsing tags when setText is called
+
+        model.SetText(newText);
     }
 
     /** Restyles the text according to what is retrieved from the model */
     @Override
     public void OnTextChanged() {
-        System.out.println();
+        // Show the active note's text in the editor.
+        String modelText = TextModel.GetModel().GetText();
+
+        if (!textArea.getText().equals(modelText)) {
+            textArea.replaceText(modelText);
+        }
         int textLength = textArea.getLength();
 
         for (HighlightedPiece piece : Highlighter.GetHighlightedPieces()) {
