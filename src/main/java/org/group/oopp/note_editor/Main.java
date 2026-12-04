@@ -5,7 +5,9 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import javafx.scene.control.Button;
 import org.group.oopp.note_editor.controller.TextAreaController;
+import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
@@ -18,11 +20,14 @@ public class Main extends Application {
     public void start(Stage primaryStage) {
         TagStyle tagStyle = new TagStyle();
 
-        EditorView editor = new EditorView();
+        ButtonController buttonController = new ButtonController();
+        Button saveButton = buttonController.BuildSaveButton(primaryStage);
+        Button openButton = buttonController.BuildOpenButton(primaryStage);
+        EditorView editor = new EditorView(saveButton, openButton);
 
         // TODO(TeYo): this is kinda ugly, gotta change at some point
         TextModel model = TextModel.GetModel();
-        model.OpenNote(model.BuildNote(""));
+        model.OpenNote(model.BuildNote("temp.txt", ""));
         TextAreaController controller = new TextAreaController(tagStyle, editor.getTextArea());
 
         // HUVUDLAYOUT - TRE FÄLT

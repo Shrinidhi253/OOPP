@@ -11,13 +11,15 @@ import org.group.oopp.note_editor.model.HighlightedPiece;
 
 public class TextModel {
     public class Note {
+        private String name;
         private ArrayList<TextSegment> textSegments;
 
         // tag info
         private Boolean[] tags;
         private Optional<LocalDate> dueDate;
 
-        protected Note() {
+        protected Note(final String name) {
+            this.name = name;
             this.textSegments = new ArrayList<TextSegment>();
             this.tags = new Boolean[Tag.values().length];
             this.dueDate = Optional.empty();
@@ -82,6 +84,15 @@ public class TextModel {
         UpdateTextListeners();
     }
 
+    public String GetText() {
+        Note note = currentNote.get();
+        StringBuilder sb = new StringBuilder();
+        for (TextSegment segment : note.textSegments) {
+            sb.append(segment.getText());
+        }
+        return sb.toString();
+    }
+
     public int GetTextLength() {
         Note note = currentNote.get();
         int result = 0;
@@ -89,6 +100,16 @@ public class TextModel {
             result += segment.getText().length();
         }
         return result;
+    }
+    
+    public String GetName() {
+        Note note = currentNote.get();
+        return note.name;
+    }
+
+    public void SetName(final String name) {
+        Note note = currentNote.get();
+        note.name = name;
     }
 
     public Optional<Note> GetNote(int noteIndex) {
@@ -104,8 +125,8 @@ public class TextModel {
     }
 
     // TODO(TeYo): Add handling of special notes, or figure out a nice way to do it
-    public Note BuildNote(final String text) {
-        Note note = new Note();
+    public Note BuildNote(final String name, final String text) {
+        Note note = new Note(name);
         FullParseResult parseResult = TagParser.Parse(text);
 
         note.textSegments = parseResult.segments;
