@@ -61,6 +61,7 @@ public class TextModel {
     private Optional<Note> currentNote;
     private ArrayList<TextListener> textListeners;
     private ArrayList<NoteListener> noteListeners;
+    private ArrayList<TempListener> tempListeners;
 
     // This works on the currentNote
     private Optional<SegmentCursor> CursorToSegmentCursor(int cursor) {
@@ -96,8 +97,7 @@ public class TextModel {
         for (Tag tag : parseResult.tags) {
             note.tags[tag.index()] = true;
         }
-        UpdateTextListeners();
-        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
+        UpdateTempListeners();
     }
 
     public String GetText() {
@@ -131,8 +131,7 @@ public class TextModel {
     public void SetName(final String name) {
         Note note = currentNote.get();
         note.name = name;
-        UpdateTextListeners();
-        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
+        UpdateTempListeners();
     }
 
     public Optional<Note> GetNote(int noteIndex) {
@@ -157,7 +156,7 @@ public class TextModel {
             note.tags[tag.index()] = true;
         }
         notes.add(note);
-        UpdateNoteListeners();
+        UpdateTempListeners();
         return note;
     }
 
@@ -173,15 +172,13 @@ public class TextModel {
     // TODO(TeYo): Ensure the note is within the notes ArrayList
     public Note OpenNote(Note note) {
         currentNote = Optional.of(note);
-        UpdateTextListeners();
-        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
+        UpdateTempListeners();
         return note;
     }
 
     public void CloseNote(Note note) {
         currentNote = Optional.empty();
-        UpdateTextListeners();
-        UpdateNoteListeners(); // TODO(TeYo): temp for MVP
+        UpdateTempListeners();
     }
 
     public void AddTextListener(TextListener listener) {
@@ -209,6 +206,20 @@ public class TextModel {
     private void UpdateNoteListeners() {
         for (NoteListener listener : noteListeners) {
             listener.OnNoteCountChanged();
+        }
+    }
+
+    public void AddTempListener(TempListener listener) {
+        tempListeners.add(listener);
+    }
+
+    public void RemoveTempListener(TempListener listener) {
+        tempListeners.remove(listener);
+    }
+
+    private void UpdateTempListeners() {
+        for (TempListener listener : tempListeners) {
+            listener.OnModelChanged();
         }
     }
 }
