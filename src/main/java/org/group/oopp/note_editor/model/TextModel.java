@@ -59,8 +59,6 @@ public class TextModel {
 
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
-    private ArrayList<TextListener> textListeners;
-    private ArrayList<NoteListener> noteListeners;
     private ArrayList<TempListener> tempListeners;
 
     // This works on the currentNote
@@ -80,8 +78,6 @@ public class TextModel {
     private TextModel() {
         this.notes = new ArrayList<Note>();
         this.currentNote = Optional.empty();
-        this.textListeners = new ArrayList<TextListener>();
-        this.noteListeners = new ArrayList<NoteListener>();
         this.tempListeners = new ArrayList<>();
     }
 
@@ -117,6 +113,10 @@ public class TextModel {
             result += segment.getText().length();
         }
         return result;
+    }
+
+    public boolean HasOpenNote() {
+        return currentNote.isPresent();
     }
 
     public String GetName() {
@@ -180,34 +180,6 @@ public class TextModel {
     public void CloseNote(Note note) {
         currentNote = Optional.empty();
         UpdateTempListeners();
-    }
-
-    public void AddTextListener(TextListener listener) {
-        textListeners.add(listener);
-    }
-
-    public void RemoveTextListener(TextListener listener) {
-        textListeners.remove(listener);
-    }
-
-    private void UpdateTextListeners() {
-        for (TextListener listener : textListeners) {
-            listener.OnTextChanged();
-        }
-    }
-
-    public void AddNoteListener(NoteListener listener) {
-        noteListeners.add(listener);
-    }
-
-    public void RemoveNoteListener(NoteListener listener) {
-        noteListeners.remove(listener);
-    }
-
-    private void UpdateNoteListeners() {
-        for (NoteListener listener : noteListeners) {
-            listener.OnNoteCountChanged();
-        }
     }
 
     public void AddTempListener(TempListener listener) {

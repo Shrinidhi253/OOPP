@@ -4,14 +4,14 @@ package org.group.oopp.note_editor.controller;
 import org.fxmisc.richtext.InlineCssTextArea;
 import org.group.oopp.note_editor.model.HighlightedPiece;
 import org.group.oopp.note_editor.model.Highlighter;
-import org.group.oopp.note_editor.model.TextListener;
+import org.group.oopp.note_editor.model.TempListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.TagStyle;
 
 /**
  * <p>The controller receives plain text from the view and forwards it to the {@link Model}
  */
-public class TextAreaController implements TextListener {
+public class TextAreaController implements TempListener {
 
     private final TagStyle style;
     private final InlineCssTextArea textArea;
@@ -28,7 +28,7 @@ public class TextAreaController implements TextListener {
         this.style = style;
         this.textArea = textArea;
 
-        TextModel.GetModel().AddTextListener(this);
+        TextModel.GetModel().AddTempListener(this);
         textArea.textProperty().addListener((obs, oldText, newText) -> OnEditorChanged(newText));
     }
 
@@ -51,9 +51,13 @@ public class TextAreaController implements TextListener {
         model.SetText(newText);
     }
 
-    /** Restyles the text according to what is retrieved from the model */
+    /** Refreshes the editor and restyles the text according to what is retrieved from the model */
     @Override
-    public void OnTextChanged() {
+    public void OnModelChanged() {
+        if (!TextModel.GetModel().HasOpenNote()) {
+            return;
+        }
+
         // Show the active note's text in the editor.
         String modelText = TextModel.GetModel().GetText();
 

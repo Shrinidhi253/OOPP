@@ -12,10 +12,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.model.TextListener;
+import org.group.oopp.note_editor.model.TempListener;
 import org.group.oopp.note_editor.model.TextModel;
 
-public class EditorView extends VBox implements TextListener {
+public class EditorView extends VBox implements TempListener {
 
     private final InlineCssTextArea textArea;
     private final Label fileName;
@@ -30,7 +30,7 @@ public class EditorView extends VBox implements TextListener {
         HBox toolbar = new HBox(10);
         toolbar.setAlignment(Pos.CENTER_LEFT);
 
-        fileName = new Label("Spring kickoff meeting.txt");
+        fileName = new Label("");
         fileName.setFont(Font.font("Arial", 14));
 
         Region spacer = new Region();
@@ -48,7 +48,7 @@ public class EditorView extends VBox implements TextListener {
 
         getChildren().addAll(toolbar, scrollPane);
         // Listen for changes to the active note.
-        TextModel.GetModel().AddTextListener(this);
+        TextModel.GetModel().AddTempListener(this);
     }
 
     public InlineCssTextArea getTextArea() {
@@ -59,7 +59,8 @@ public class EditorView extends VBox implements TextListener {
      * Updates the displayed filename when the model changes.
      */
     @Override
-    public void OnTextChanged() {
-        fileName.setText(TextModel.GetModel().GetName());
+    public void OnModelChanged() {
+        TextModel model = TextModel.GetModel();
+        fileName.setText(model.HasOpenNote() ? model.GetName() : "");
     }
 }

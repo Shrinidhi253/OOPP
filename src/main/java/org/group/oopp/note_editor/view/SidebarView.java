@@ -15,12 +15,12 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.NoteListener;
+import org.group.oopp.note_editor.model.TempListener;
 import org.group.oopp.note_editor.model.TextModel;
 
 // TODO(TeYo): add updates for when a single note changes its tags, something like an OnNoteTagsChanged(Note note) or something
 
-public class SidebarView extends VBox implements NoteListener {
+public class SidebarView extends VBox implements TempListener {
     private TreeItem<String> root;
     private TreeItem<String> all;
     private HashMap<Tag, TreeItem<String>> tagToTagView;
@@ -80,11 +80,12 @@ public class SidebarView extends VBox implements NoteListener {
                         searchField,
                         treeView);
 
+        TextModel.GetModel().AddTempListener(this);
         this.UpdateNotes(); // here in case there were already notes in the TextModel before this views creation
     }
 
     @Override
-    public void OnNoteCountChanged() {
+    public void OnModelChanged() {
         UpdateNotes();
     }
 
