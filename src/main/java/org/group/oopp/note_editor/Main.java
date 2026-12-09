@@ -13,6 +13,7 @@ import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
 import org.group.oopp.note_editor.view.TagStyle;
 import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.controller.KeyboardController;
 
 public class Main extends Application {
 
@@ -24,6 +25,7 @@ public class Main extends Application {
         Button saveButton = buttonController.BuildSaveButton(primaryStage);
         Button openButton = buttonController.BuildOpenButton(primaryStage);
         EditorView editor = new EditorView(saveButton, openButton);
+        new KeyboardController(editor.getTextArea(), saveButton);
 
         // TODO(TeYo): this is kinda ugly, gotta change at some point
         TextModel model = TextModel.GetModel();

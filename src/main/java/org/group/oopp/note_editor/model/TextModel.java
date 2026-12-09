@@ -82,6 +82,7 @@ public class TextModel {
         this.currentNote = Optional.empty();
         this.textListeners = new ArrayList<TextListener>();
         this.noteListeners = new ArrayList<NoteListener>();
+        this.tempListeners = new ArrayList<>();
     }
 
     public static TextModel GetModel() {
