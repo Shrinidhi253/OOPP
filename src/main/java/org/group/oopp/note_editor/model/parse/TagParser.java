@@ -45,14 +45,15 @@ public class TagParser {
 
         while (ptr < text.length()) {
             char ch = text.charAt(ptr);
-            if (!Character.isUpperCase(ch)) {
+            //Tags are matched case-insensitively, so count any letter run and let Tag.of
+            if (!Character.isLetter(ch)) {
                 break;
             }
             sb.append(ch);
             ptr++;
         }
         String str = sb.toString();
-        Optional<Tag> maybeTag = Tag.StringToTag(str);
+        Optional<Tag> maybeTag = Tag.of(str);
         if (maybeTag.isPresent()) {
             return Optional.of(new TagSegment(maybeTag.get(), str));
         } else {
