@@ -1,6 +1,7 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.model;
 
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Optional;
@@ -12,6 +13,7 @@ public class TextModel {
     public class Note {
         private String name;
         private ArrayList<TextSegment> textSegments;
+        private Path path;
 
         // tag info
         private Boolean[] tags;
@@ -38,6 +40,11 @@ public class TextModel {
 
         public Boolean HasTag(Tag tag) {
             return tags[tag.index()];
+        }
+
+        /** Returns the file path if the note is linked to a file. */
+        public Optional<Path> GetPath() {
+            return Optional.ofNullable(path);
         }
 
         public String GetName() {
@@ -86,15 +93,25 @@ public class TextModel {
     }
 
     // TODO(TeYo): handle occurances where no note is opened
+
+    /**
+     * Updates the text of the currently open note and notifies listeners.
+     *
+     * @param text the new text of the open note
+     */
     public void SetText(final String text) {
-        Note note = currentNote.get();
+        SetNoteText(currentNote.orElseThrow(), text);
+        UpdateTempListeners();
+    }
+
+    private void SetNoteText(Note note, String text) {
         FullParseResult parseResult = TagParser.Parse(text);
         note.clear();
         note.textSegments = parseResult.segments;
+
         for (Tag tag : parseResult.tags) {
             note.tags[tag.index()] = true;
         }
-        UpdateTempListeners();
     }
 
     public String GetText() {
@@ -117,6 +134,20 @@ public class TextModel {
 
     public boolean HasOpenNote() {
         return currentNote.isPresent();
+    }
+
+    /**
+     * Returns the currently open note.
+     *
+     * @return the active note, or empty if no note is open
+     */
+    public Optional<Note> GetCurrentNote() {
+        return currentNote;
+    }
+
+    /** Opens a blank draft with no file attached. */
+    public void NewDraft() {
+        OpenNote(new Note("Untitled"));
     }
 
     public String GetName() {
@@ -158,6 +189,30 @@ public class TextModel {
         }
         notes.add(note);
         UpdateTempListeners();
+        return note;
+    }
+
+    /**
+     * Registers a note for the given file or updates the note already linked to it.
+     *
+     * @param path the path to the note file
+     * @param text the text read from or saved to the file
+     * @return the note linked to the file
+     */
+    public Note RegisterFileNote(Path path, String text) {
+        Path normalizedPath = path.toAbsolutePath().normalize();
+
+        for (Note note : notes) {
+            if (normalizedPath.equals(note.path)) {
+                SetNoteText(note, text);
+                return note;
+            }
+        }
+
+        Note note = new Note(normalizedPath.getFileName().toString());
+        note.path = normalizedPath;
+        SetNoteText(note, text);
+        notes.add(note);
         return note;
     }
 

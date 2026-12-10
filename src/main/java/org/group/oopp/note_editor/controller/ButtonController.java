@@ -5,16 +5,14 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
-import java.util.Objects;
 import java.util.Optional;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Button;
-import javafx.event.ActionEvent;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.TextInputDialog;
 import javafx.stage.FileChooser;
-import javafx.stage.Window;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.FileService;
 
@@ -25,57 +23,57 @@ public class ButtonController {
     /**
      * Creates a controller for saving and opening notes.
      */
-    public ButtonController() {
-    }
+    public ButtonController() {}
 
     /**
-     * Saves the current note to a file.
+     * Saves the open note and links it to the saved file.
      *
      * @param path the file to save to
      * @throws IOException if the file cannot be written
      */
     public void SaveFile(Path path) throws IOException {
-        FileService.saveFile(path, TextModel.GetModel().GetText());
+        TextModel model = TextModel.GetModel();
+        String text = model.GetText();
+
+        FileService.saveFile(path, text);
+
+        TextModel.Note note = model.RegisterFileNote(path, text);
+        model.OpenNote(note);
     }
 
     /**
-     * Reads a file and replaces the current note in the model.
+     * Loads the file and opens the note linked to it.
      *
      * @param path the file to open
      * @throws IOException if the file cannot be read
      */
     public void OpenFile(Path path) throws IOException {
         String text = FileService.loadFile(path);
-        TextModel.GetModel().SetText(text);
+        TextModel model = TextModel.GetModel();
+        TextModel.Note note = model.RegisterFileNote(path, text);
+        model.OpenNote(note);
     }
 
     /**
-     * Lets the user choose a save location and file name.
-     * Adds the .txt extension if it is missing.
+     * Prompts for a filename in the meeting notes directory.
      *
      * @param owner the window that owns the dialog
-     * @return the chosen path, or empty if the user cancels
+     * @return the save path, or empty if cancelled or the filename is invalid
      */
     public Optional<Path> ChooseSaveFile(Window owner) {
-        FileChooser chooser = new FileChooser();
-        chooser.setTitle("Save notes");
-        chooser.setInitialFileName("notes.txt");
-        chooser.getExtensionFilters()
-                .add(new FileChooser.ExtensionFilter("Text files (*.txt)", "*.txt"));
+        Path directory = FileService.notesDirectory();
+        TextInputDialog dialog = new TextInputDialog("notes");
+        dialog.initOwner(owner);
+        dialog.setTitle("Save notes");
+        dialog.setHeaderText("Save to " + directory);
+        dialog.setContentText("Filename:");
 
-        File selectedFile = chooser.showSaveDialog(owner);
-
-        if (selectedFile == null) {
+        try {
+            return dialog.showAndWait().map(name -> FileService.notePath(directory, name));
+        } catch (IllegalArgumentException exception) {
+            ShowFileError(owner, "Save failed", "Invalid filename", exception);
             return Optional.empty();
         }
-
-        Path path = selectedFile.toPath();
-
-        if (!selectedFile.getName().toLowerCase(Locale.ROOT).endsWith(".txt")) {
-            path = path.resolveSibling(selectedFile.getName() + ".txt");
-        }
-
-        return Optional.of(path);
     }
 
     /**
@@ -86,7 +84,16 @@ public class ButtonController {
      * @return the saved path, or empty if cancelled or saving fails
      */
     public Optional<Path> HandleSave(Window owner) {
-        Optional<Path> selectedPath = ChooseSaveFile(owner);
+        Path directory = FileService.notesDirectory().toAbsolutePath().normalize();
+
+        Optional<Path> currentPath =
+                TextModel.GetModel()
+                        .GetCurrentNote()
+                        .flatMap(TextModel.Note::GetPath)
+                        .filter(path -> directory.equals(path.getParent()))
+                        .filter(path -> FileService.isNoteFileName(path.getFileName().toString()));
+
+        Optional<Path> selectedPath = currentPath.or(() -> ChooseSaveFile(owner));
 
         if (selectedPath.isEmpty()) {
             return Optional.empty();
@@ -94,7 +101,7 @@ public class ButtonController {
 
         Path path = selectedPath.get();
 
-        if (Files.exists(path)) {
+        if (currentPath.isEmpty() && Files.exists(path)) {
             Alert confirmation =
                     new Alert(
                             Alert.AlertType.CONFIRMATION,
@@ -114,6 +121,7 @@ public class ButtonController {
         }
 
         try {
+            Files.createDirectories(path.getParent());
             SaveFile(path);
             return Optional.of(path);
         } catch (IOException exception) {
@@ -123,24 +131,29 @@ public class ButtonController {
     }
 
     /**
-     * Lets the user choose a text file to open.
+     * Prompts the user to open a meeting note or an older text note.
      *
      * @param owner the window that owns the dialog
-     * @return the chosen path, or empty if the user cancels
+     * @return the selected file path, or empty if cancelled
      */
     public Optional<Path> ChooseOpenFile(Window owner) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Open notes");
-        chooser.getExtensionFilters()
-                .add(new FileChooser.ExtensionFilter("Text files (*.txt)", "*.txt"));
 
-        File selectedFile = chooser.showOpenDialog(owner);
-
-        if (selectedFile == null) {
-            return Optional.empty();
+        Path directory = FileService.notesDirectory();
+        if (Files.isDirectory(directory)) {
+            chooser.setInitialDirectory(directory.toFile());
         }
 
-        return Optional.of(selectedFile.toPath());
+        String notePattern = "*" + FileService.NOTE_EXTENSION;
+        chooser.getExtensionFilters()
+                .addAll(
+                        new FileChooser.ExtensionFilter(
+                                "Meeting notes (" + notePattern + ")", notePattern),
+                        new FileChooser.ExtensionFilter("Text files (*.txt)", "*.txt"));
+
+        File selectedFile = chooser.showOpenDialog(owner);
+        return Optional.ofNullable(selectedFile).map(File::toPath);
     }
 
     /**
@@ -176,7 +189,7 @@ public class ButtonController {
      * @param header a short description of the problem
      * @param exception the error containing more details
      */
-    private void ShowFileError(Window owner, String title, String header, IOException exception) {
+    private void ShowFileError(Window owner, String title, String header, Exception exception) {
 
         Alert error = new Alert(Alert.AlertType.ERROR, exception.getMessage(), ButtonType.OK);
         error.setTitle(title);
@@ -185,31 +198,55 @@ public class ButtonController {
         error.showAndWait();
     }
 
+    /**
+     * Loads the saved meeting notes into the model on startup.
+     *
+     * @param owner the window that owns any error dialogs
+     */
+    public void LoadSavedNotes(Window owner) {
+        TextModel model = TextModel.GetModel();
+
+        try {
+            for (Path path : FileService.listNoteFiles(FileService.notesDirectory())) {
+                try {
+                    String text = FileService.loadFile(path);
+                    model.RegisterFileNote(path, text);
+                } catch (IOException exception) {
+                    ShowFileError(
+                            owner,
+                            "Open failed",
+                            "Could not load " + path.getFileName(),
+                            exception);
+                }
+            }
+        } catch (IOException exception) {
+            ShowFileError(owner, "Open failed", "Could not list saved notes", exception);
+        }
+    }
+
     public Button BuildSaveButton(Stage stage) {
         Button save = new Button("Save");
-        save.setOnAction((ActionEvent e) -> {
-            OnSave(stage);
-        });
+        save.setOnAction(event -> HandleSave(stage));
         return save;
     }
 
     public Button BuildOpenButton(Stage stage) {
         Button open = new Button("Open");
-        open.setOnAction((ActionEvent e) -> {
-            OnOpen(stage);
-        });
+        open.setOnAction(event -> HandleOpen(stage));
         return open;
     }
 
-    private void OnSave(Stage stage) {
-        HandleSave(stage).ifPresent(path -> {
-            TextModel.GetModel().SetName(path.getFileName().toString());
-        });
+    /**
+     * Opens a note already loaded in the model.
+     *
+     * @param note the note selected in the sidebar
+     */
+    public void OpenNote(TextModel.Note note) {
+        TextModel.GetModel().OpenNote(note);
     }
 
-    private void OnOpen(Stage stage) {
-        HandleOpen(stage).ifPresent(path -> {
-            TextModel.GetModel().SetName(path.getFileName().toString());
-        });
+    /** Starts a new draft in the editor. */
+    public void NewNote() {
+        TextModel.GetModel().NewDraft();
     }
 }
