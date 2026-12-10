@@ -1,48 +1,103 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.model;
 
-import java.util.HashMap;
-import java.util.Optional;
+import java.util.*;
 
-public enum Tag {
-    // TODO(TeYo): actually properly implement custom tags
-    TODO("TODO"),
-    DUE("DUE"),
-    DEADLINE("DEADLINE"),
-    DECISION("DECISION"),
-    COMPLETED("COMPLETED"),
-    CUSTOM("");
+/**
+ * A Tag that can appear inside a note.
+ *
+ * <p>Every Tag is identified by its keyword and colour</p>
+ */
+public final class Tag {
 
-    private static HashMap<String, Tag> stringToTagMap;
-    private final String stringRepr;
+    //Declared before the constants: static fields initialise in textual order.
+    private static final Map<String, Tag> REGISTRY = new HashMap<>();
 
-    static {
-        stringToTagMap = new HashMap<>();
-        AddTagRepr("TODO", TODO);
-        AddTagRepr("DUE", DUE);
-        AddTagRepr("DEADLINE", DEADLINE);
-        AddTagRepr("DECISION", DECISION);
-        AddTagRepr("COMPLETED", COMPLETED);
+    // Built-in tags: always exist and cannot be removed.
+    public static final Tag TODO = createDefaultTag("TODO", "#ab713c");
+    public static final Tag DUE = createDefaultTag("DUE", "#9f3cb0");
+    public static final Tag DEADLINE = createDefaultTag("DEADLINE", "#b03c3c");
+    public static final Tag DECISION = createDefaultTag("DECISION", "#2f7d95");
+    public static final Tag COMPLETED = createDefaultTag("COMPLETED", "#4a7c59");
+
+    private final String keyword;
+    private final boolean isDefaultTag; //true if the tag is one of the default TODO, DUE, DEADLINE, etc
+    private String colour;
+
+    /**
+     * <p>Private Tag constructor which takes the following parameters</p>
+     * @param keyword the keyword that needs to be recognised as tag
+     * @param colour the colour associated with the tag
+     * @param isDefaultTag states whether the Tag being created is one of the default ones (TODO, DUE, DEADLINE, DECISION, COMPLETED)
+     * */
+    private Tag(final String keyword, final String colour, final boolean isDefaultTag) {
+        this.keyword = normalise(keyword);
+        this.colour = colour;
+        this.isDefaultTag = isDefaultTag;
     }
 
-    private static void AddTagRepr(String str, Tag tag) {
-        stringToTagMap.put(str, tag);
+
+    /**
+     * <p>Helper method to create a default {@code Tag} object</p>
+     * @return Returns the created default {@code Tag}
+     * */
+    private static Tag createDefaultTag(final String keyword, final String colour) {
+        Tag tag = new Tag(keyword, colour, true);
+        REGISTRY.put(keyword, tag);
+        return tag;
     }
 
-    public static Optional<Tag> StringToTag(final String str) {
-        return Optional.ofNullable(stringToTagMap.get(str));
+    /**
+     * <p>Helper method to create a custom {@code Tag} object</p>
+     * @return  Returns the created custom {@code Tag}
+     */
+    static Tag createCustomTag(final String keyword, final String colour) {
+        String key = normalise(keyword);
+
+        //If the tag exists already, return it
+        Tag existing = REGISTRY.get(key);
+        if (existing != null) {
+            return existing;
+        }
+        //Otherwise, create a new custom tag and add it to the registery
+        Tag tag = new Tag(key, colour, false);
+        REGISTRY.put(key, tag);
+        return tag;
     }
 
-    private Tag(final String stringRepr) {
-        this.stringRepr = stringRepr;
+    /**Removes a custom tag. Attempt to delete default tags throw an error.
+     * @throws {@code UnsupportedOperationsException} if a default tag is tried to remove
+     * */
+    static void removeTag(final Tag tag) throws UnsupportedOperationException{
+        if (!tag.isDefaultTag) {
+            REGISTRY.remove(tag.keyword);
+            return;
+        }
+        throw new UnsupportedOperationException("You cannot delete a default tag");
+
     }
 
-    public int index() {
-        return this.ordinal();
+
+    /**Helper method to remove leading/ trailing whitespaces and convert the keyword to uppercase
+     * */
+    private static String normalise(final String rawKeyword) {
+        return rawKeyword.strip().toUpperCase();
     }
 
-    // The string representation of the tag, this is how the tag is actually written within a note
-    public Optional<String> getStringRepr() {
-        return (stringRepr == "") ? Optional.empty() : Optional.of(stringRepr);
+    //Getters and setters
+    public void setColour(String colour) {
+        this.colour = colour
+    }
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public String getColour() {
+        return colour;
+    }
+
+    @Override
+    public String toString() {
+        return keyword;
     }
 }
