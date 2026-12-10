@@ -43,7 +43,7 @@ public final class Tag {
      * */
     private static Tag createDefaultTag(final String keyword, final String colour) {
         Tag tag = new Tag(keyword, colour, true);
-        REGISTRY.put(keyword, tag);
+        REGISTRY.put(tag.getKeyword(), tag);
         return tag;
     }
 
@@ -51,7 +51,7 @@ public final class Tag {
      * <p>Helper method to create a custom {@code Tag} object</p>
      * @return  Returns the created custom {@code Tag}
      */
-    static Tag createCustomTag(final String keyword, final String colour) {
+    public static Tag createCustomTag(final String keyword, final String colour) {
         String key = normalise(keyword);
 
         //If the tag exists already, return it
@@ -101,6 +101,18 @@ public final class Tag {
         return Optional.ofNullable(REGISTRY.get(normalise(keyword)));
     }
 
+    /**
+     * <p>Returns every registered tag (default and custom).</p>
+     *
+     * <p>Used by the views wherever they used to iterate over the enum with
+     * {@code Tag.values()}.</p>
+     *
+     * @return a copy of the registered tags
+     * */
+    public static List<Tag> all() {
+        return new ArrayList<>(REGISTRY.values());
+    }
+
     //Getters and setters
     public void setColour(String colour) {
         this.colour = colour;
@@ -111,6 +123,16 @@ public final class Tag {
 
     public String getColour() {
         return colour;
+    }
+
+    @Override
+    public boolean equals(final Object other) {
+        return other instanceof Tag tag && keyword.equals(tag.keyword);
+    }
+
+    @Override
+    public int hashCode() {
+        return keyword.hashCode();
     }
 
     @Override
