@@ -49,11 +49,8 @@ public class SidebarView extends VBox implements TempListener {
         setVgrow(treeView, Priority.ALWAYS);
         this.all = new TreeItem<String>("ALL");
         root.getChildren().addAll(all);
-        for (Tag tag : Tag.values()) {
-            if (!tag.getStringRepr().isPresent()) {
-                continue;
-            }
-            TreeItem<String> tagView = new TreeItem<String>(tag.getStringRepr().get());
+        for (Tag tag : Tag.all()) {
+            TreeItem<String> tagView = new TreeItem<String>(tag.getKeyword());
             root.getChildren().addAll(tagView);
             tagToTagView.put(tag, tagView);
         }
