@@ -81,12 +81,29 @@ public final class Tag {
     /**Helper method to remove leading/ trailing whitespaces and convert the keyword to uppercase
      * */
     private static String normalise(final String rawKeyword) {
-        return rawKeyword.strip().toUpperCase();
+        return rawKeyword.strip().toUpperCase(Locale.ROOT);
+    }
+
+    /**
+     * <p>Look up a tag based on its String keyword.</p>
+     *
+     * Returns an empty {@code Optional} if the keyword is null or
+     * no tag with that keyword has been registered.</p>
+     *
+     * @param keyword the keyword as it appears in the note text
+     * @return the matching tag, or empty if none is registered
+     * */
+    public static Optional<Tag> of(final String keyword) {
+        if (keyword == null) {
+            return Optional.empty();
+        }
+        //Return the keyword's tag if it exists otherwise Optional.empty()
+        return Optional.ofNullable(REGISTRY.get(normalise(keyword)));
     }
 
     //Getters and setters
     public void setColour(String colour) {
-        this.colour = colour
+        this.colour = colour;
     }
     public String getKeyword() {
         return keyword;

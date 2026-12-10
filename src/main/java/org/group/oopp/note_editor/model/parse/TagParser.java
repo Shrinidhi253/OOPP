@@ -52,7 +52,7 @@ public class TagParser {
             ptr++;
         }
         String str = sb.toString();
-        Optional<Tag> maybeTag = Tag.StringToTag(str);
+        Optional<Tag> maybeTag = Tag.of(str);
         if (maybeTag.isPresent()) {
             return Optional.of(new TagSegment(maybeTag.get(), str));
         } else {
