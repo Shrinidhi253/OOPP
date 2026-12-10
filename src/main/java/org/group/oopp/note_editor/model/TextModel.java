@@ -4,7 +4,9 @@ package org.group.oopp.note_editor.model;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.Set;
 import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
@@ -16,30 +18,24 @@ public class TextModel {
         private Path path;
 
         // tag info
-        private Boolean[] tags;
+        private Set<Tag> tags;
         private Optional<LocalDate> dueDate;
 
         protected Note(final String name) {
             this.name = name;
             this.textSegments = new ArrayList<TextSegment>();
-            this.tags = new Boolean[Tag.values().length];
-            for (int i = 0; i < tags.length; i++) {
-                tags[i] = false;
-            }
+            this.tags = new HashSet<>();
             this.dueDate = Optional.empty();
         }
 
         public void clear() {
             textSegments.clear();
-            tags = new Boolean[Tag.values().length];
-            for (int i = 0; i < tags.length; i++) {
-                tags[i] = false;
-            }
+            tags.clear();
             dueDate = Optional.empty();
         }
 
         public Boolean HasTag(Tag tag) {
-            return tags[tag.index()];
+            return tags.contains(tag);
         }
 
         /** Returns the file path if the note is linked to a file. */
@@ -110,7 +106,7 @@ public class TextModel {
         note.textSegments = parseResult.segments;
 
         for (Tag tag : parseResult.tags) {
-            note.tags[tag.index()] = true;
+            note.tags.add(tag);
         }
     }
 
@@ -185,7 +181,7 @@ public class TextModel {
 
         note.textSegments = parseResult.segments;
         for (Tag tag : parseResult.tags) {
-            note.tags[tag.index()] = true;
+            note.tags.add(tag);
         }
         notes.add(note);
         UpdateTempListeners();
