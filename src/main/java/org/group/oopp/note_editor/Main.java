@@ -22,10 +22,20 @@ public class Main extends Application {
         TagStyle tagStyle = new TagStyle();
 
         ButtonController buttonController = new ButtonController();
+
+
+        
         Button saveButton = buttonController.BuildSaveButton(primaryStage);
         Button openButton = buttonController.BuildOpenButton(primaryStage);
+        Button newNoteButton = buttonController.BuildNewNoteButton(primaryStage);
+
         EditorView editor = new EditorView(saveButton, openButton);
+
+
+
         new KeyboardController(editor.getTextArea(), saveButton);
+
+
 
         // TODO(TeYo): this is kinda ugly, gotta change at some point
         TextModel model = TextModel.GetModel();
@@ -35,7 +45,9 @@ public class Main extends Application {
         // HUVUDLAYOUT - TRE FÄLT
         BorderPane root = new BorderPane();
 
-        SidebarView sideBar = new SidebarView();
+        SidebarView sideBar = new SidebarView(newNoteButton);
+
+
         root.setLeft(sideBar);
         root.setCenter(editor);
         root.setRight(new RightPanelView());

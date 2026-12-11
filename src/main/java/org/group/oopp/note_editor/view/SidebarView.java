@@ -25,7 +25,7 @@ public class SidebarView extends VBox implements TempListener {
     private TreeItem<String> all;
     private HashMap<Tag, TreeItem<String>> tagToTagView;
 
-    public SidebarView() {
+    public SidebarView(Button newNote) {
         super(20);
 
         tagToTagView = new HashMap<Tag, TreeItem<String>>();
@@ -38,8 +38,8 @@ public class SidebarView extends VBox implements TempListener {
         Label appName = new Label("SKIP");
         appName.setFont(Font.font("Arial", 22));
 
-        Button newNote = new Button("+ New note");
-        newNote.setMaxWidth(Double.MAX_VALUE);
+        //Button newNote = new Button("+ New note");
+        //newNote.setMaxWidth(Double.MAX_VALUE);
 
         TextField searchField = new TextField();
         searchField.setPromptText("Search notes...");
