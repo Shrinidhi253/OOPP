@@ -16,6 +16,7 @@ public class TextModel {
         private String name;
         private ArrayList<TextSegment> textSegments;
         private Path path;
+        private String savedText = "";
 
         // tag info
         private Set<Tag> tags;
@@ -141,6 +142,11 @@ public class TextModel {
         return currentNote;
     }
 
+    /** Returns whether the current note differs from the text last opened or saved. */
+    public boolean HasUnsavedChanges() {
+        return currentNote.isPresent() && !GetText().equals(currentNote.orElseThrow().savedText);
+    }
+
     /** Opens a blank draft with no file attached. */
     public void NewDraft() {
         OpenNote(new Note("Untitled"));
@@ -201,6 +207,7 @@ public class TextModel {
         for (Note note : notes) {
             if (normalizedPath.equals(note.path)) {
                 SetNoteText(note, text);
+                note.savedText = text;
                 return note;
             }
         }
@@ -208,6 +215,7 @@ public class TextModel {
         Note note = new Note(normalizedPath.getFileName().toString());
         note.path = normalizedPath;
         SetNoteText(note, text);
+        note.savedText = text;
         notes.add(note);
         return note;
     }

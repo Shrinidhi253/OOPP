@@ -249,4 +249,59 @@ public class ButtonController {
     public void NewNote() {
         TextModel.GetModel().NewDraft();
     }
+
+
+
+    //MOSE------------------------
+
+    public Button BuildNewNoteButton(Stage stage) {
+        Button newNote = new Button("+ New Note");
+
+        newNote.setOnAction(e -> OnNewNote(stage));
+
+        return newNote;
+    }
+
+    private void OnNewNote(Stage stage) {
+        TextModel model = TextModel.GetModel();
+
+        // Kontrollera om det redan finns en öppen anteckning
+        if (model.HasUnsavedChanges()) {
+
+            ButtonType save = new ButtonType("Save");
+            ButtonType dontSave = new ButtonType("Don't Save");
+            ButtonType cancel = ButtonType.CANCEL;
+
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("New Note");
+            alert.setHeaderText("You have unsaved changes.");
+            alert.setContentText("Would you like to save it before creating a new note?");
+
+            alert.getButtonTypes().setAll(save, dontSave, cancel);
+            alert.initOwner(stage);
+
+            ButtonType answer = alert.showAndWait().orElse(cancel);
+
+            if (answer == save) {
+                Optional<Path> savedPath = HandleSave(stage);
+
+                // Avbryt om användaren avbryter eller om sparandet misslyckas
+                if (savedPath.isEmpty()) {
+                    return;
+                }
+
+
+            } else if (answer != dontSave) {
+                return;
+            }
+        }
+
+        // Skapa och öppna en ny tom anteckning
+        NewNote();
+    }
+
 }
+
+
+
+

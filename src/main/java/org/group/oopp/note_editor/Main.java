@@ -6,6 +6,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.controller.KeyboardController;
 import org.group.oopp.note_editor.controller.TextAreaController;
@@ -21,9 +22,15 @@ public class Main extends Application {
         TagStyle tagStyle = new TagStyle();
 
         ButtonController buttonController = new ButtonController();
+
         Button saveButton = buttonController.BuildSaveButton(primaryStage);
         Button openButton = buttonController.BuildOpenButton(primaryStage);
+        Button newNoteButton = buttonController.BuildNewNoteButton(primaryStage);
+
         EditorView editor = new EditorView(saveButton, openButton);
+
+
+
         new KeyboardController(editor.getTextArea(), saveButton);
 
         TextAreaController controller = new TextAreaController(tagStyle, editor.getTextArea());
@@ -32,13 +39,15 @@ public class Main extends Application {
         BorderPane root = new BorderPane();
 
         buttonController.LoadSavedNotes(primaryStage);
-        SidebarView sideBar =
-                new SidebarView(buttonController::OpenNote, buttonController::NewNote);
+        SidebarView sideBar = new SidebarView(buttonController::OpenNote, newNoteButton);
         buttonController.NewNote();
 
         root.setLeft(sideBar);
         root.setCenter(editor);
-        root.setRight(new RightPanelView());
+    
+        RightPanelView rightPanel = new RightPanelView();
+        TextModel.GetModel().AddTempListener(rightPanel);
+        root.setRight(rightPanel);
 
         // FÖNSTER
         Scene scene = new Scene(root, 1200, 750);
