@@ -50,7 +50,10 @@ public class Main extends Application {
 
         root.setLeft(sideBar);
         root.setCenter(editor);
-        root.setRight(new RightPanelView());
+    
+        RightPanelView rightPanel = new RightPanelView();
+        model.AddTempListener(rightPanel);
+        root.setRight(rightPanel);
 
         // FÖNSTER
         Scene scene = new Scene(root, 1200, 750);
