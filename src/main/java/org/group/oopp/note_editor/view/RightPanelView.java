@@ -1,18 +1,15 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.view;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Optional;
+import java.util.List;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
+import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.TextModel;
-import org.group.oopp.note_editor.model.segment.TextSegment;
-import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
 
@@ -60,62 +57,18 @@ public class RightPanelView extends VBox implements TempListener {
         return box;
     }
 
-    private String LineSegmentsToString(Tag tag, ArrayList<TextSegment> line) {
-        StringBuilder mainSb = new StringBuilder();
-        StringBuilder dateSb = new StringBuilder();
-        StringBuilder sb = mainSb;
-        for (TextSegment segment : line) {
-            if (segment.getTag().isPresent()) {
-                Tag segTag = segment.getTag().get();
-                sb = (segTag == Tag.DUE || segTag == Tag.DEADLINE) ? dateSb : mainSb;
-            } else {
-                sb.append(segment.getText());
-            }
-        }
-        return (tag == Tag.DUE || tag == Tag.DEADLINE) ? dateSb.toString() : mainSb.toString();
-    }
-
-    private boolean LineHasTag(Tag tag, ArrayList<TextSegment> line) {
-        boolean result = false;
-        for (TextSegment seg : line) {
-            Optional<Tag> maybeTag = seg.getTag();
-            if (!maybeTag.isPresent()) {
-                continue;
-            }
-            result = result || (maybeTag.get() == tag);
-        }
-        return result;
-    } 
-
     private void UpdateTagLines() {
         TextModel model = TextModel.GetModel();
-        ArrayList<ArrayList<TextSegment>> lines = new ArrayList<ArrayList<TextSegment>>();
-        ArrayList<TextSegment> lineBuilder = new ArrayList<TextSegment>();
+        List<NoteLine> lines = NoteLine.Split(model.GetTextSegmentIterable());
         ClearChildren();
-        for (TextSegment segment : model.GetTextSegmentIterable()) {
-            if (!(segment instanceof SpaceSegment)) {
-                lineBuilder.add(segment);
-                continue;
-            }
-            String str = segment.getText();
-            if (str.contains("\n")) {
-                lines.add(lineBuilder);
-                lineBuilder = new ArrayList<TextSegment>();
-            } else {
-                lineBuilder.add(segment);
-            }
-        }
-        if (!lineBuilder.isEmpty()) {
-            lines.add(lineBuilder);
-        }
         for (Tag tag : Tag.all()) {
             Text label = new Text(tag.getKeyword());
             label.setStyle("-fx-font-weight: bold;" + 
                            "-fx-fill:" + tag.getColour() + ";");
             tagOverview.getChildren().addAll(label);
             lines.forEach(line -> {
-                if (LineHasTag(tag, line)) {
-                    tagOverview.getChildren().addAll(BuildTagLine(LineSegmentsToString(tag, line)));
+                if (line.HasTag(tag)) {
+                    tagOverview.getChildren().addAll(BuildTagLine(line.TextFor(tag)));
                 }
             });
         }

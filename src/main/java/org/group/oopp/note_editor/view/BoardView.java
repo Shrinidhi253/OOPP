@@ -17,11 +17,10 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
+import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
-import org.group.oopp.note_editor.model.segment.SpaceSegment;
-import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.persistence.FileService;
 
 /**
@@ -80,13 +79,13 @@ public class BoardView extends ScrollPane {
                     String text = FileService.loadFile(file);
                     FullParseResult parseResult = TagParser.Parse(text);
 
-                    for (List<TextSegment> line : SplitLines(parseResult.segments)) {
+                    for (NoteLine line : NoteLine.Split(parseResult.segments)) {
                         for (Tag tag : DEFAULT_TAGS) {
-                            if (!LineHasTag(tag, line)) {
+                            if (!line.HasTag(tag)) {
                                 continue;
                             }
 
-                            String cardText = LineSegmentsToString(tag, line);
+                            String cardText = line.TextFor(tag).strip();
                             if (!cardText.isBlank()) {
                                 cards.get(tag).add(cardText);
                             }
@@ -101,59 +100,6 @@ public class BoardView extends ScrollPane {
         }
 
         return cards;
-    }
-
-    /** Splits the parsed note segments into lines. */
-    private List<List<TextSegment>> SplitLines(List<TextSegment> segments) {
-        List<List<TextSegment>> lines = new ArrayList<>();
-        List<TextSegment> currentLine = new ArrayList<>();
-
-        for (TextSegment segment : segments) {
-            if (segment instanceof SpaceSegment && segment.getText().contains("\n")) {
-                lines.add(currentLine);
-                currentLine = new ArrayList<>();
-            } else {
-                currentLine.add(segment);
-            }
-        }
-
-        lines.add(currentLine);
-        return lines;
-    }
-
-    /** Checks whether a line contains the given tag. */
-    private boolean LineHasTag(Tag tag, List<TextSegment> line) {
-        for (TextSegment segment : line) {
-            if (segment.getTag().isPresent() && segment.getTag().get() == tag) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Returns the line text shown on a card for the given tag, without the tag keyword itself.
-     */
-    private String LineSegmentsToString(Tag tag, List<TextSegment> line) {
-        StringBuilder mainText = new StringBuilder();
-        StringBuilder dateText = new StringBuilder();
-        StringBuilder current = mainText;
-
-        for (TextSegment segment : line) {
-            if (segment.getTag().isPresent()) {
-                Tag segmentTag = segment.getTag().get();
-                current =
-                        (segmentTag == Tag.DUE || segmentTag == Tag.DEADLINE)
-                                ? dateText
-                                : mainText;
-            } else {
-                current.append(segment.getText());
-            }
-        }
-
-        StringBuilder result =
-                (tag == Tag.DUE || tag == Tag.DEADLINE) ? dateText : mainText;
-        return result.toString().strip();
     }
 
     /** Builds one tag column with its header, count, and cards. */
