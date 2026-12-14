@@ -9,12 +9,16 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
 import org.group.oopp.note_editor.model.NoteLine;
-import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
+import org.group.oopp.note_editor.model.loading.NoteLinesLoadingStrategy;
 
 public class RightPanelView extends VBox implements TempListener {
     VBox tagOverview;
+
+    private final NoteLinesLoadingStrategy loadingStrategy = new LoaderForSingleNote();
 
     public RightPanelView() {
         super(15);
@@ -58,8 +62,7 @@ public class RightPanelView extends VBox implements TempListener {
     }
 
     private void UpdateTagLines() {
-        TextModel model = TextModel.GetModel();
-        List<NoteLine> lines = NoteLine.Split(model.GetTextSegmentIterable());
+        List<NoteLine> lines = loadingStrategy.Load();
         ClearChildren();
         for (Tag tag : Tag.all()) {
             Text label = new Text(tag.getKeyword());

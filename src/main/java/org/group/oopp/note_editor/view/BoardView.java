@@ -1,7 +1,6 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.view;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,9 +18,8 @@ import javafx.scene.layout.VBox;
 
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.parse.FullParseResult;
-import org.group.oopp.note_editor.model.parse.TagParser;
-import org.group.oopp.note_editor.persistence.FileService;
+import org.group.oopp.note_editor.model.loading.LoaderForDirectory;
+import org.group.oopp.note_editor.model.loading.NoteLinesLoadingStrategy;
 
 /**
  * The board view. Shows one column for each default tag in a horizontally scrollable area.
@@ -30,23 +28,22 @@ import org.group.oopp.note_editor.persistence.FileService;
 public class BoardView extends ScrollPane {
 
     private static final double COLUMN_WIDTH = 260;
-    private final String directoryRelativePath;
 
     //TODO: Default tags are hardcoded right now. But should probably use active tags after customising is implemented
     private static final List<Tag> DEFAULT_TAGS =
             List.of(Tag.DECISION, Tag.TODO, Tag.DEADLINE, Tag.DUE, Tag.COMPLETED);
 
+    private final NoteLinesLoadingStrategy loadingStrategy;
     private final HBox columns = new HBox(16);
 
     //If BoardView is created without any parameters, it loads from all files in the default MeetingNotes directory
     public BoardView() {
         this("");
-        showBoard();
     }
 
     /**@param directoryRelativePath - relative path of the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
     public BoardView(String directoryRelativePath) {
-        this.directoryRelativePath = directoryRelativePath;
+        loadingStrategy = new LoaderForDirectory(Path.of(directoryRelativePath));
         showBoard();
     }
 
@@ -75,40 +72,24 @@ public class BoardView extends ScrollPane {
         }
     }
 
-    /**
-     * Reads every note file in the notes root and collects the text of each tagged line
-     * under the matching tag.
-     */
+    /** Collects the text of each tagged line under the matching tag. */
     private Map<Tag, List<String>> LoadCards() {
         Map<Tag, List<String>> cards = new HashMap<>();
         for (Tag tag : DEFAULT_TAGS) {
             cards.put(tag, new ArrayList<>());
         }
 
-        try {
-            for (Path file : FileService.listNoteFilesIn(Path.of(directoryRelativePath))) {
-                try {
-                    String text = FileService.loadFile(file);
-                    FullParseResult parseResult = TagParser.Parse(text);
+        for (NoteLine line : loadingStrategy.Load()) {
+            for (Tag tag : DEFAULT_TAGS) {
+                if (!line.HasTag(tag)) {
+                    continue;
+                }
 
-                    for (NoteLine line : NoteLine.Split(parseResult.segments)) {
-                        for (Tag tag : DEFAULT_TAGS) {
-                            if (!line.HasTag(tag)) {
-                                continue;
-                            }
-
-                            String cardText = line.TextFor(tag).strip();
-                            if (!cardText.isBlank()) {
-                                cards.get(tag).add(cardText);
-                            }
-                        }
-                    }
-                } catch (IOException exception) {
-                    // Skip unreadable files; the board should still show the other notes.
+                String cardText = line.TextFor(tag).strip();
+                if (!cardText.isBlank()) {
+                    cards.get(tag).add(cardText);
                 }
             }
-        } catch (IOException exception) {
-            // The notes folder could not be listed; leave the columns empty.
         }
 
         return cards;
