@@ -30,15 +30,27 @@ import org.group.oopp.note_editor.persistence.FileService;
 public class BoardView extends ScrollPane {
 
     private static final double COLUMN_WIDTH = 260;
+    private final String directoryRelativePath;
 
     //TODO: Default tags are hardcoded right now. But should probably use active tags after customising is implemented
     private static final List<Tag> DEFAULT_TAGS =
             List.of(Tag.DECISION, Tag.TODO, Tag.DEADLINE, Tag.DUE, Tag.COMPLETED);
 
-    private final HBox columns;
+    private final HBox columns = new HBox(16);
 
+    //If BoardView is created without any parameters, it loads from all files in the default MeetingNotes directory
     public BoardView() {
-        columns = new HBox(16);
+        this("");
+        showBoard();
+    }
+
+    /**@param directoryRelativePath - relative path of the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
+    public BoardView(String directoryRelativePath) {
+        this.directoryRelativePath = directoryRelativePath;
+        showBoard();
+    }
+
+    private void showBoard() {
         columns.setPadding(new Insets(20));
         columns.setAlignment(Pos.TOP_LEFT);
 
@@ -74,7 +86,7 @@ public class BoardView extends ScrollPane {
         }
 
         try {
-            for (Path file : FileService.listNoteFilesIn(Path.of(""))) {
+            for (Path file : FileService.listNoteFilesIn(Path.of(directoryRelativePath))) {
                 try {
                     String text = FileService.loadFile(file);
                     FullParseResult parseResult = TagParser.Parse(text);
