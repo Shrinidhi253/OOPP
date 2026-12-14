@@ -108,6 +108,11 @@ public class EditorView extends VBox implements TempListener {
 
         boolean showBoard = boardButton.isSelected();
 
+        if (showBoard) {
+            // Re-read the saved notes so the board reflects the latest files.
+            boardView.Refresh();
+        }
+
         boardView.setVisible(showBoard);
         boardView.setManaged(showBoard);
         scrollPane.setVisible(!showBoard);
