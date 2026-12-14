@@ -10,6 +10,7 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import org.fxmisc.flowless.VirtualizedScrollPane;
@@ -20,6 +21,8 @@ import org.group.oopp.note_editor.model.TextModel;
 public class EditorView extends VBox implements TempListener {
 
     private final InlineCssTextArea textArea;
+    private final VirtualizedScrollPane<InlineCssTextArea> scrollPane;
+    private final BoardView boardView;
     private final Label fileName;
     private final ToggleButton notesButton;
     private final ToggleButton boardButton;
@@ -58,10 +61,8 @@ public class EditorView extends VBox implements TempListener {
                 oldToggle.setSelected(true);
                 return;
             }
-            UpdateViewToggleStyle(); //This updates the style everytime you switch between notes and board
+            UpdateViewState(); //This updates the style and visible view everytime you switch between notes and board
         });
-
-        UpdateViewToggleStyle(); //This styles the toggle when you first run
 
         HBox viewSwitch = new HBox(notesButton, boardButton); //Add the toggle buttons to the view.
 
@@ -72,10 +73,17 @@ public class EditorView extends VBox implements TempListener {
         textArea.setWrapText(true);
         textArea.setStyle("-fx-font-family: Arial; -fx-font-size: 16px;");
 
-        VirtualizedScrollPane<InlineCssTextArea> scrollPane = new VirtualizedScrollPane<>(textArea);
-        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+        scrollPane = new VirtualizedScrollPane<>(textArea);
+        boardView = new BoardView();
 
-        getChildren().addAll(toolbar, scrollPane);
+        // Only one of the notes editor and the board is visible at a time.
+        StackPane content = new StackPane(scrollPane, boardView);
+        VBox.setVgrow(content, Priority.ALWAYS);
+
+        getChildren().addAll(toolbar, content);
+
+        UpdateViewState(); //This styles the toggle and shows the notes view when you first run
+
         // Listen for changes to the active note.
         TextModel.GetModel().AddTempListener(this);
     }
@@ -90,6 +98,24 @@ public class EditorView extends VBox implements TempListener {
 
     public ToggleButton getBoardButton() {
         return boardButton;
+    }
+
+    /**
+     * Shows the view matching the selected toggle and updates the switch styling.
+     */
+    private void UpdateViewState() {
+        UpdateViewToggleStyle();
+
+        boolean showBoard = boardButton.isSelected();
+
+        boardView.setVisible(showBoard);
+        boardView.setManaged(showBoard);
+        scrollPane.setVisible(!showBoard);
+        scrollPane.setManaged(!showBoard); //setManaged false makes sure that board can occupy the space that was previously notesView's
+
+        // The board only shows the view switch, Open and Save.
+        fileName.setVisible(!showBoard);
+        fileName.setManaged(!showBoard);
     }
 
     /**
