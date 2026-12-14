@@ -1,8 +1,8 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.view;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -14,23 +14,28 @@ import javafx.scene.control.TreeView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
-import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
 import org.group.oopp.note_editor.model.TextModel;
 
-// TODO(TeYo): add updates for when a single note changes its tags, something like an
-// OnNoteTagsChanged(Note note) or something
-
+/** Displays saved notes and recently opened files in the sidebar. */
 public class SidebarView extends VBox implements TempListener {
     private TreeItem<String> root;
     private TreeItem<String> all;
     private TreeView<String> treeView;
-    private HashMap<Tag, TreeItem<String>> tagToTagView;
+    private final TreeItem<String> recent = new TreeItem<>("RECENT NOTES");
+    private final List<TextModel.Note> recentNotes = new ArrayList<>();
+    private List<TextModel.Note> displayedFiles = List.of();
+    private TextModel.Note activeNote;
+    private boolean updatingTree;
 
+    /**
+     * Creates the sidebar for browsing and opening notes.
+     *
+     * @param openNoteAction the action used to open a selected note
+     * @param newNote the button that starts a new note
+     */
     public SidebarView(Consumer<TextModel.Note> openNoteAction, Button newNote) {
         super(20);
-
-        tagToTagView = new HashMap<Tag, TreeItem<String>>();
 
         // VÄNSTER PANEL
         setPadding(new Insets(20));
@@ -51,7 +56,8 @@ public class SidebarView extends VBox implements TempListener {
         treeView.getSelectionModel()
                 .selectedItemProperty()
                 .addListener((observable, previous, selected) -> {
-                    if (selected instanceof NoteItem item
+                    if (!updatingTree
+                            && selected instanceof NoteItem item
                             && TextModel.GetModel().GetCurrentNote().orElse(null) != item.note) {
                         Platform.runLater(() -> {
                             if (treeView.getSelectionModel().getSelectedItem() == item) {
@@ -62,29 +68,12 @@ public class SidebarView extends VBox implements TempListener {
                 });
 
         setVgrow(treeView, Priority.ALWAYS);
-        this.all = new TreeItem<String>("ALL");
-        root.getChildren().addAll(all);
-        for (Tag tag : Tag.all()) {
-            TreeItem<String> tagView = new TreeItem<String>(tag.getKeyword());
-            root.getChildren().addAll(tagView);
-            tagToTagView.put(tag, tagView);
-        }
-
-        /*
-        Label projectsTitle = new Label("PROJECTS");
-
-        Button project1 = new Button("📁 OOP Project");
-        Button meeting = new Button("Spring kickoff meeting");
-        Button planning = new Button("Project planning");
-        Button research = new Button("User research");
-
-        Label recentTitle = new Label("RECENT NOTES");
-
-        Button weekly = new Button("Weekly catch-up");
-        Button workshop = new Button("Design workshop");
-        Button course = new Button("Course meeting");
-        */
-
+        this.all = new TreeItem<>("ALL NOTES");
+        root.getChildren().setAll(List.of(all, recent));
+        root.setExpanded(true);
+        treeView.setShowRoot(false);
+        all.setExpanded(true);
+        recent.setExpanded(true);
         getChildren().addAll(appName, newNote, searchField, treeView);
 
         TextModel.GetModel().AddTempListener(this);
@@ -106,36 +95,53 @@ public class SidebarView extends VBox implements TempListener {
         UpdateNotes();
     }
 
+    /** Refreshes the file lists and tracks the three most recently opened files. */
     private void UpdateNotes() {
         TextModel model = TextModel.GetModel();
-        for (Map.Entry<Tag, TreeItem<String>> entry : tagToTagView.entrySet()) {
-            Tag tag = entry.getKey();
-            TreeItem<String> tagView = entry.getValue();
-            tagView.getChildren().clear();
-            for (TextModel.Note note : model.GetNoteIterable()) {
-                if (!note.HasTag(tag)) {
-                    continue;
-                }
-                // TODO(TeYo): Notes currently don't have names, this will need to be changed once
-                // we add that
-                tagView.getChildren().addAll(new NoteItem(note));
-                TextModel.Note activeNote = model.GetCurrentNote().orElse(null);
+        TextModel.Note currentNote = model.GetCurrentNote().orElse(null);
 
-                for (TreeItem<String> row : all.getChildren()) {
-                    if (row instanceof NoteItem item && item.note == activeNote) {
-                        root.setExpanded(true);
-                        all.setExpanded(true);
-                        treeView.getSelectionModel().select(row);
-                        return;
-                    }
-                }
-
-                treeView.getSelectionModel().clearSelection();
+        List<TextModel.Note> files = new ArrayList<>();
+        for (TextModel.Note note : model.GetNoteIterable()) {
+            if (note.GetPath().isPresent()) {
+                files.add(note);
             }
         }
-        all.getChildren().clear();
-        for (TextModel.Note note : model.GetNoteIterable()) {
-            all.getChildren().addAll(new NoteItem(note));
+
+        if (currentNote == activeNote && files.equals(displayedFiles)) {
+            return;
+        }
+
+        if (currentNote != activeNote && currentNote != null && currentNote.GetPath().isPresent()) {
+            recentNotes.remove(currentNote);
+            recentNotes.addFirst(currentNote);
+            if (recentNotes.size() > 3) {
+                recentNotes.removeLast();
+            }
+        }
+
+        TreeItem<String> selected = treeView.getSelectionModel().getSelectedItem();
+        boolean selectedFromRecent = selected != null && selected.getParent() == recent;
+
+        activeNote = currentNote;
+        displayedFiles = files;
+        updatingTree = true;
+
+        try {
+            all.getChildren().setAll(files.stream().map(NoteItem::new).toList());
+            recent.getChildren().setAll(recentNotes.stream().map(NoteItem::new).toList());
+
+            treeView.getSelectionModel().clearSelection();
+            TreeItem<String> section = selectedFromRecent || !all.isExpanded() ? recent : all;
+            if (section.isExpanded()) {
+                for (TreeItem<String> row : section.getChildren()) {
+                    if (row instanceof NoteItem item && item.note == currentNote) {
+                        treeView.getSelectionModel().select(row);
+                        break;
+                    }
+                }
+            }
+        } finally {
+            updatingTree = false;
         }
     }
 }
