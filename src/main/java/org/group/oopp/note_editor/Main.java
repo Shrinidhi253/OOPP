@@ -6,10 +6,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
-import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.controller.KeyboardController;
 import org.group.oopp.note_editor.controller.TextAreaController;
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
@@ -29,8 +29,6 @@ public class Main extends Application {
 
         EditorView editor = new EditorView(saveButton, openButton);
 
-
-
         new KeyboardController(editor.getTextArea(), saveButton);
 
         TextAreaController controller = new TextAreaController(tagStyle, editor.getTextArea());
@@ -39,17 +37,23 @@ public class Main extends Application {
         BorderPane root = new BorderPane();
 
         buttonController.LoadSavedNotes(primaryStage);
-        SidebarView sideBar = new SidebarView(buttonController::OpenNote, newNoteButton);
+        Button openFolderButton = buttonController.BuildOpenFolderButton(primaryStage);
+        SidebarView sideBar =
+                new SidebarView(
+                        buttonController::OpenNote,
+                        newNoteButton,
+                        openFolderButton,
+                        buttonController.GetActiveNotesDirectory());
         buttonController.NewNote();
 
         root.setLeft(sideBar);
         root.setCenter(editor);
-    
+
         RightPanelView rightPanel = new RightPanelView();
         TextModel.GetModel().AddTempListener(rightPanel);
         root.setRight(rightPanel);
 
-        //The side panels are only part of the notes view, not the board view.
+        // The side panels are only part of the notes view, not the board view.
         var notesViewActive = editor.getNotesButton().selectedProperty();
         sideBar.visibleProperty().bind(notesViewActive);
         sideBar.managedProperty().bind(notesViewActive);

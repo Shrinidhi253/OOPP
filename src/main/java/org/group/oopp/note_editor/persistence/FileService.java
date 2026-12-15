@@ -3,8 +3,13 @@ package org.group.oopp.note_editor.persistence;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
@@ -29,7 +34,8 @@ public class FileService {
         Path subFolderPath = root.resolve(relativeDirectory).normalize();
 
         if (!subFolderPath.startsWith(root)) {
-            throw new IllegalArgumentException("Folder must be inside the meeting notes directory.");
+            throw new IllegalArgumentException(
+                    "Folder must be inside the meeting notes directory.");
         }
 
         return subFolderPath;
@@ -58,12 +64,12 @@ public class FileService {
         Path selected = directory.toRealPath();
 
         if (!selected.startsWith(root) || !Files.isDirectory(selected)) {
-            throw new IOException(
-                    "Please select a folder within MeetingNotes.");
+            throw new IOException("Please select a folder within MeetingNotes.");
         }
 
         return selected;
     }
+
     /**
      * Validates that a file is located within MeetingNotes.
      *
@@ -87,8 +93,6 @@ public class FileService {
 
         return file;
     }
-
-
 
     /**
      * Builds a path for a meeting note, adding the file extension if needed.
@@ -122,22 +126,60 @@ public class FileService {
         return fileName.toLowerCase(Locale.ROOT).endsWith(NOTE_EXTENSION);
     }
 
-    /** Lists the saved meeting notes in the given directory. */
+    /**
+     * Lists the meeting notes directly inside a folder within MeetingNotes.
+     * @param directory the folder to list
+     * @return the sorted paths to the meeting notes
+     * @throws IOException if the folder is invalid or cannot be read
+     */
     public static List<Path> listNoteFiles(Path directory) throws IOException {
-        Files.createDirectories(directory);
+        Path validatedDirectory = validateNotesDirectory(directory);
 
-        try (Stream<Path> paths = Files.list(directory)) {
-            return paths.filter(Files::isRegularFile)
+        try (Stream<Path> paths = Files.list(validatedDirectory)) {
+            return paths.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
                     .filter(path -> isNoteFileName(path.getFileName().toString()))
                     .sorted()
                     .toList();
         }
     }
 
+    /**
+     * Lists the meeting notes in a folder and its subfolders.
+     *
+     * @param directory the folder to scan
+     * @return the note paths sorted by path
+     * @throws IOException if the folder cannot be scanned
+     */
+    public static List<Path> listNoteFilesInTree(Path directory) throws IOException {
+        Path root = validateNotesDirectory(directory);
+        List<Path> notes = new ArrayList<>();
+
+        Files.walkFileTree(
+                root,
+                new SimpleFileVisitor<Path>() {
+                    @Override
+                    public FileVisitResult preVisitDirectory(
+                            Path folder, BasicFileAttributes attributes) throws IOException {
+                        return folder.equals(folder.toRealPath())
+                                ? FileVisitResult.CONTINUE
+                                : FileVisitResult.SKIP_SUBTREE;
+                    }
+
+                    @Override
+                    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                        if (attributes.isRegularFile()
+                                && isNoteFileName(file.getFileName().toString())) {
+                            notes.add(file);
+                        }
+                        return FileVisitResult.CONTINUE;
+                    }
+                });
+
+        return notes.stream().sorted().toList();
+    }
 
     public static void saveFile(Path path, String text) throws IOException {
         Files.writeString(path, text, StandardCharsets.UTF_8);
-
     }
 
     public static String loadFile(Path path) throws IOException {
