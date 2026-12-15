@@ -27,10 +27,10 @@ Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED
 
 2. **Extract the downloaded `.zip` folder to your preferred directory**<br><br>
 
-   > [!TIP]
-   >
-   > Alternatively, you can also clone the repository by running<br>
-   > `git clone https://github.com/Shrinidhi253/OOPP.git` on your terminal  in your preferred directory.
+> [!TIP]
+>
+> Alternatively, you can also clone the repository by running<br>
+> `git clone https://github.com/Shrinidhi253/OOPP.git` on your terminal  in your preferred directory.
 
 3. **Open the directory where the code resides on your terminal**
     ```bash
@@ -46,9 +46,11 @@ Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED
     # run the application
     .\mvnw.cmd clean javafx:run   
     ```
-   > [!IMPORTANT]
-   > **Keep the terminal open while using the application.** <br>
-   > To end the session, close the application window. If necessary, press `Ctrl+C` in the terminal to stop the running process.
+> [!IMPORTANT]
+>
+> **Keep the terminal open while using the application.** <br>
+> To end the session, close the application window. If necessary, press `Ctrl+C` in the terminal to stop the running process.
+
 ## Repo structure
 | File/ Folder | Purpose |
 | --------------- | ----------------------------------------------- |
