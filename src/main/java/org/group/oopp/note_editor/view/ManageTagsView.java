@@ -2,8 +2,10 @@
 
 package org.group.oopp.note_editor.view;
 
+import java.io.IOException;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.persistence.TagFileService;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -93,11 +95,14 @@ public class ManageTagsView {
 
             try {
                 Tag.createCustomTag(keyword, selectedColour);
+                new TagFileService().saveTags();
                 tagInput.clear();
                 RefreshList();
                 UpdateModel();
             } catch (IllegalArgumentException exception) {
                 ShowError(exception.getMessage());
+            } catch (IOException exception) {
+                ShowError("Could not save tags: " + exception.getMessage());
             }
         });
 

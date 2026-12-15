@@ -48,12 +48,35 @@ public class TagFileService {
             return;
         }
 
+        writeTags(path);
+    }
+
+    /**
+     * Writes all currently registered tags to the tags file in the meeting notes directory.
+     *
+     * @throws IOException if the file cannot be written
+     */
+    public void saveTags() throws IOException {
+        saveTags(tagsFilePath());
+    }
+
+    /**
+     * Writes all currently registered tags to the given tags file, replacing any existing content.
+     *
+     * @param path the path of the tags file to write
+     * @throws IOException if the file cannot be written
+     */
+    public void saveTags(Path path) throws IOException {
         //Create the parent MeetingNotes directory. If it already exists, nothing happens.
         Path parent = path.getParent();
         if (parent != null) {
             Files.createDirectories(parent);
         }
 
+        writeTags(path);
+    }
+
+    private void writeTags(Path path) throws IOException {
         //Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
         for (Tag tag : Tag.all()) {
