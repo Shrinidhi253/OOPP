@@ -25,16 +25,12 @@ import org.group.oopp.note_editor.model.loading.LoaderForDirectory;
 import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
 
 /**
- * The board view. Shows one column for each default tag in a horizontally scrollable area.
+ * The board view. Shows one column for each active tag in a horizontally scrollable area.
  * Each card is a line from a saved note that contains that tag.
  */
 public class BoardView extends ScrollPane implements TempListener {
 
     private static final double COLUMN_WIDTH = 260;
-
-    //TODO: Default tags are hardcoded right now. But should probably use active tags after customising is implemented
-    private static final List<Tag> DEFAULT_TAGS =
-            List.of(Tag.DECISION, Tag.TODO, Tag.DEADLINE, Tag.COMPLETED);
 
     private final Path relativeDirectory;
     private final HBox columns = new HBox(16);
@@ -71,10 +67,11 @@ public class BoardView extends ScrollPane implements TempListener {
      * the currently open note so unsaved edits are shown too.
      */
     public void Refresh() {
-        Map<Tag, List<String>> cards = LoadCards();
+        List<Tag> tags = Tag.all(); //get tags fresh everytime you refresh because new tags could have been added.
+        Map<Tag, List<String>> cards = LoadCards(tags);
 
         columns.getChildren().clear();
-        for (Tag tag : DEFAULT_TAGS) {
+        for (Tag tag : tags) {
             columns.getChildren().add(BuildColumn(tag, cards.get(tag)));
         }
     }
@@ -88,9 +85,9 @@ public class BoardView extends ScrollPane implements TempListener {
     }
 
     /** Collects the text of each tagged line under the matching tag. */
-    private Map<Tag, List<String>> LoadCards() {
+    private Map<Tag, List<String>> LoadCards(List<Tag> tags) {
         Map<Tag, List<String>> cards = new HashMap<>();
-        for (Tag tag : DEFAULT_TAGS) {
+        for (Tag tag : tags) {
             cards.put(tag, new ArrayList<>());
         }
 
@@ -107,7 +104,7 @@ public class BoardView extends ScrollPane implements TempListener {
         }
 
         for (NoteLine line : lines) {
-            for (Tag tag : DEFAULT_TAGS) {
+            for (Tag tag : tags) {
                 if (!line.HasTag(tag)) {
                     continue;
                 }
