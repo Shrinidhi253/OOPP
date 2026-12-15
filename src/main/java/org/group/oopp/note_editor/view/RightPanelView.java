@@ -13,12 +13,12 @@ import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
-import org.group.oopp.note_editor.model.loading.NoteLinesLoadingStrategy;
+import org.group.oopp.note_editor.model.loading.NoteLinesLoader;
 
 public class RightPanelView extends VBox implements TempListener {
     VBox tagOverview;
 
-    private final NoteLinesLoadingStrategy loadingStrategy = new LoaderForSingleNote();
+    private final NoteLinesLoader loader = new LoaderForSingleNote();
 
     public RightPanelView() {
         super(15);
@@ -62,7 +62,7 @@ public class RightPanelView extends VBox implements TempListener {
     }
 
     private void UpdateTagLines() {
-        List<NoteLine> lines = loadingStrategy.Load();
+        List<NoteLine> lines = loader.Load();
         ClearChildren();
         for (Tag tag : Tag.all()) {
             Text label = new Text(tag.getKeyword());

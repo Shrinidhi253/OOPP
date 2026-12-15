@@ -7,7 +7,7 @@ import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.TextModel;
 
 /** Loads the note lines of the currently open note. */
-public final class LoaderForSingleNote implements NoteLinesLoadingStrategy {
+public final class LoaderForSingleNote implements NoteLinesLoader {
 
     @Override
     public List<NoteLine> Load() {

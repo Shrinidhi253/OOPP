@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,22 +19,24 @@ import javafx.scene.layout.VBox;
 
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.loading.LoaderForDirectory;
-import org.group.oopp.note_editor.model.loading.NoteLinesLoadingStrategy;
+import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
 
 /**
  * The board view. Shows one column for each default tag in a horizontally scrollable area.
  * Each card is a line from a saved note that contains that tag.
  */
-public class BoardView extends ScrollPane {
+public class BoardView extends ScrollPane implements TempListener {
 
     private static final double COLUMN_WIDTH = 260;
 
     //TODO: Default tags are hardcoded right now. But should probably use active tags after customising is implemented
     private static final List<Tag> DEFAULT_TAGS =
-            List.of(Tag.DECISION, Tag.TODO, Tag.DEADLINE, Tag.DUE, Tag.COMPLETED);
+            List.of(Tag.DECISION, Tag.TODO, Tag.DEADLINE, Tag.COMPLETED);
 
-    private final NoteLinesLoadingStrategy loadingStrategy;
+    private final Path relativeDirectory;
     private final HBox columns = new HBox(16);
 
     //If BoardView is created without any parameters, it loads from all files in the default MeetingNotes directory
@@ -43,8 +46,9 @@ public class BoardView extends ScrollPane {
 
     /**@param directoryRelativePath - relative path of the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
     public BoardView(String directoryRelativePath) {
-        loadingStrategy = new LoaderForDirectory(Path.of(directoryRelativePath));
+        relativeDirectory = Path.of(directoryRelativePath);
         showBoard();
+        TextModel.GetModel().AddTempListener(this);
     }
 
     private void showBoard() {
@@ -62,13 +66,24 @@ public class BoardView extends ScrollPane {
         Refresh();
     }
 
-    /** Reloads all columns from the notes saved in the MeetingNotes folder. */
+    /**
+     * Reloads all columns from the saved notes in the MeetingNotes folder, using the live text of
+     * the currently open note so unsaved edits are shown too.
+     */
     public void Refresh() {
         Map<Tag, List<String>> cards = LoadCards();
 
         columns.getChildren().clear();
         for (Tag tag : DEFAULT_TAGS) {
             columns.getChildren().add(BuildColumn(tag, cards.get(tag)));
+        }
+    }
+
+    /** Refreshes the board while it is visible when the model changes. */
+    @Override
+    public void OnModelChanged() {
+        if (isVisible()) {
+            Refresh();
         }
     }
 
@@ -79,7 +94,19 @@ public class BoardView extends ScrollPane {
             cards.put(tag, new ArrayList<>());
         }
 
-        for (NoteLine line : loadingStrategy.Load()) {
+        Optional<TextModel.Note> currentNote = TextModel.GetModel().GetCurrentNote();
+        Optional<Path> currentPath = currentNote.flatMap(TextModel.Note::GetPath);
+
+        List<NoteLine> lines = new ArrayList<>();
+        //Add lines from all files (except the current one) in the directory
+        lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).Load());
+
+        if (currentNote.isPresent()) {
+            //Use the model's live text instead of the saved copy of the open note.
+            lines.addAll(new LoaderForSingleNote().Load());
+        }
+
+        for (NoteLine line : lines) {
             for (Tag tag : DEFAULT_TAGS) {
                 if (!line.HasTag(tag)) {
                     continue;
