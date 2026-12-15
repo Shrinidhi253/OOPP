@@ -1,6 +1,7 @@
 /* (C)2026 */
 package org.group.oopp.note_editor;
 
+import java.io.IOException;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -10,6 +11,7 @@ import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.controller.KeyboardController;
 import org.group.oopp.note_editor.controller.TextAreaController;
+import org.group.oopp.note_editor.persistence.TagFileService;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
@@ -18,7 +20,9 @@ import org.group.oopp.note_editor.view.TagStyle;
 public class Main extends Application {
 
     @Override
-    public void start(Stage primaryStage) {
+    public void start(Stage primaryStage) throws IOException {
+        new TagFileService().createTagsFile();
+
         TagStyle tagStyle = new TagStyle();
 
         ButtonController buttonController = new ButtonController();
