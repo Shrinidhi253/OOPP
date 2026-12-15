@@ -2,8 +2,12 @@
 package org.group.oopp.note_editor.view;
 
 import java.util.List;
+import java.util.Optional;
 import javafx.geometry.Insets;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
@@ -30,8 +34,11 @@ public class RightPanelView extends VBox implements TempListener {
 
         tagOverview = new VBox(12);
         tagOverview.setPadding(new Insets(15));
-        tagOverview.setStyle("-fx-background-color: white;" +
-                             "-fx-background-radius: 10;");
+        tagOverview.setStyle(
+                "-fx-background-color: white;" +
+                "-fx-background-radius: 10;"
+        );
+
         AddTitle();
 
         getChildren().addAll(tagOverview);
@@ -41,7 +48,85 @@ public class RightPanelView extends VBox implements TempListener {
     private void AddTitle() {
         Label title = new Label("Tag Overview");
         title.setFont(Font.font("Arial", 17));
-        tagOverview.getChildren().addAll(title);
+
+        Button manageTagsButton = new Button("Manage Tags");
+
+        manageTagsButton.setMaxWidth(Double.MAX_VALUE);
+
+        manageTagsButton.setOnAction(event -> {
+            ManageTagsView manageTags = new ManageTagsView();
+            manageTags.Show();
+        });
+
+        tagOverview.getChildren().addAll(
+            title,
+            manageTagsButton
+        );
+    }
+
+
+    /**
+     * Opens a dialog where the user can create a custom tag.
+     */
+    private void CreateCustomTag() {
+
+        TextInputDialog dialog = new TextInputDialog();
+
+        dialog.setTitle("Create Custom Tag");
+        dialog.setHeaderText("Create your own tag");
+        dialog.setContentText("Enter tag name:");
+
+        Optional<String> result = dialog.showAndWait();
+
+        if (result.isEmpty()) {
+            return;
+        }
+
+        String keyword = result.get().strip();
+
+        // Check that the name is not empty
+        if (keyword.isEmpty()) {
+            ShowTagError("Tag name cannot be empty.");
+            return;
+        }
+
+        // Check that the name only contains letters
+        if (!keyword.matches("\\p{L}+")) {
+            ShowTagError(
+                    "Tag names can only contain letters and cannot contain spaces."
+            );
+            return;
+        }
+
+        // Check whether the tag already exists
+        if (Tag.of(keyword).isPresent()) {
+            ShowTagError("This tag already exists.");
+            return;
+        }
+
+        // Create the custom tag with the default pink colour
+        Tag.createCustomTag(keyword, Tag.CUSTOM_TAG_COLOUR);
+
+        // Reparse the current note so the new tag is recognised immediately
+        TextModel model = TextModel.GetModel();
+
+        if (model.HasOpenNote()) {
+            model.SetText(model.GetText());
+        }
+    }
+
+    /**
+     * Shows an error when the user enters an invalid tag.
+     */
+    private void ShowTagError(String message) {
+
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+
+        alert.setTitle("Invalid Tag");
+        alert.setHeaderText("Could not create custom tag");
+        alert.setContentText(message);
+
+        alert.showAndWait();
     }
 
     private void ClearChildren() {
@@ -53,11 +138,15 @@ public class RightPanelView extends VBox implements TempListener {
         Label text = new Label(line);
         text.setFont(Font.font("Arial", 15));
         text.setWrapText(true);
+
         VBox box = new VBox(12);
-        //box.setPadding(new Insets(15));
         box.getChildren().addAll(text);
-        box.setStyle("-fx-background-color: #F8F9FB;" +
-                     "-fx-background-radius: 5;");
+
+        box.setStyle(
+                "-fx-background-color: #F8F9FB;" +
+                "-fx-background-radius: 5;"
+        );
+
         return box;
     }
 
