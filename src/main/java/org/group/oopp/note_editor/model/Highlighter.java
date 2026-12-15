@@ -1,11 +1,8 @@
 package org.group.oopp.note_editor.model;
 
-import org.group.oopp.note_editor.model.TextModel;
-import org.group.oopp.note_editor.model.segment.TextSegment;
-import org.group.oopp.note_editor.model.HighlightedPiece;
-
-import java.util.List;
 import java.util.ArrayList;
+
+import org.group.oopp.note_editor.model.segment.TextSegment;
 
 public class Highlighter
 {

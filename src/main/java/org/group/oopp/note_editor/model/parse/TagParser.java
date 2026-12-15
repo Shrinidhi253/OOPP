@@ -2,6 +2,7 @@
 package org.group.oopp.note_editor.model.parse;
 
 import java.util.Optional;
+
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
@@ -94,22 +95,33 @@ public class TagParser {
         throw new Exception("TagParser: Impossible to reach exception.");
     }
 
+    
     public static FullParseResult Parse(final String text) {
+
         FullParseResult result = new FullParseResult();
 
         int ptr = 0;
+
         while (ptr < text.length()) {
-            TextSegment segment = null;
-            // TODO(TeYo): figure out exactly what to do with this shit
+
+            TextSegment segment;
+
             try {
                 segment = ParseAny(ptr, text);
             } catch (Exception e) {
+                throw new IllegalStateException(
+                    "Could not parse text at position " + ptr, e
+                );
             }
+
             Optional<Tag> maybeTag = segment.getTag();
+
             if (maybeTag.isPresent()) {
                 result.tags.add(maybeTag.get());
             }
+
             result.segments.add(segment);
+
             ptr += segment.getLength();
         }
 

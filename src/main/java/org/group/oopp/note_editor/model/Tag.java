@@ -1,19 +1,19 @@
-/* (C)2026 */
+
 package org.group.oopp.note_editor.model;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 
-/**
- * A Tag that can appear inside a note.
- *
- * <p>Every Tag is identified by its keyword and colour</p>
- */
 public final class Tag {
 
-    //Declared before the constants: static fields initialise in textual order.
-    private static final Map<String, Tag> REGISTRY = new HashMap<>();
+    private static final Map<String, Tag> REGISTRY = new LinkedHashMap<>();
 
-    // Built-in tags: always exist and cannot be removed.
+    public static final String CUSTOM_TAG_COLOUR = "#E78AB5";
+
     public static final Tag TODO = createDefaultTag("TODO", "#ab713c");
     public static final Tag DUE = createDefaultTag("DUE", "#9f3cb0");
     public static final Tag DEADLINE = createDefaultTag("DEADLINE", "#b03c3c");
@@ -21,102 +21,82 @@ public final class Tag {
     public static final Tag COMPLETED = createDefaultTag("COMPLETED", "#4a7c59");
 
     private final String keyword;
-    private final boolean isDefaultTag; //true if the tag is one of the default TODO, DUE, DEADLINE, etc
+    private final boolean isDefaultTag;
     private String colour;
 
-    /**
-     * <p>Private Tag constructor which takes the following parameters</p>
-     * @param keyword the keyword that needs to be recognised as tag
-     * @param colour the colour associated with the tag
-     * @param isDefaultTag states whether the Tag being created is one of the default ones (TODO, DUE, DEADLINE, DECISION, COMPLETED)
-     * */
-    private Tag(final String keyword, final String colour, final boolean isDefaultTag) {
+    private Tag(String keyword, String colour, boolean isDefaultTag) {
         this.keyword = normalise(keyword);
         this.colour = colour;
         this.isDefaultTag = isDefaultTag;
     }
 
-
-    /**
-     * <p>Helper method to create a default {@code Tag} object</p>
-     * @return Returns the created default {@code Tag}
-     * */
-    private static Tag createDefaultTag(final String keyword, final String colour) {
+    private static Tag createDefaultTag(String keyword, String colour) {
         Tag tag = new Tag(keyword, colour, true);
         REGISTRY.put(tag.getKeyword(), tag);
         return tag;
     }
 
-    /**
-     * <p>Helper method to create a custom {@code Tag} object</p>
-     * @return  Returns the created custom {@code Tag}
-     */
-    public static Tag createCustomTag(final String keyword, final String colour) {
+    public static Tag createCustomTag(String keyword, String colour) {
+
+        if (keyword == null || keyword.isBlank()) {
+            throw new IllegalArgumentException("Tag name cannot be empty.");
+        }
+
         String key = normalise(keyword);
 
-        //If the tag exists already, return it
-        Tag existing = REGISTRY.get(key);
-        if (existing != null) {
-            return existing;
+        if (!key.matches("\\p{L}+")) {
+            throw new IllegalArgumentException(
+                "Tag names can only contain letters.");
         }
-        //Otherwise, create a new custom tag and add it to the registery
+
+        if (REGISTRY.containsKey(key)) {
+            throw new IllegalArgumentException("Tag already exists.");
+        }
+
         Tag tag = new Tag(key, colour, false);
         REGISTRY.put(key, tag);
+
         return tag;
     }
 
-    /**Removes a custom tag. Attempt to delete default tags throw an error.
-     * @throws {@code UnsupportedOperationsException} if a default tag is tried to remove
-     * */
-    static void removeTag(final Tag tag) throws UnsupportedOperationException{
-        if (!tag.isDefaultTag) {
-            REGISTRY.remove(tag.keyword);
+    public static void removeTag(Tag tag) {
+
+        if (tag == null) {
             return;
         }
-        throw new UnsupportedOperationException("You cannot delete a default tag");
 
+        if (tag.isDefaultTag) {
+            throw new UnsupportedOperationException(
+                "Default tags cannot be deleted.");
+        }
+
+        REGISTRY.remove(tag.keyword);
     }
 
-
-    /**Helper method to remove leading/ trailing whitespaces and convert the keyword to uppercase
-     * */
-    private static String normalise(final String rawKeyword) {
-        return rawKeyword.strip().toUpperCase(Locale.ROOT);
+    public boolean isDefaultTag() {
+        return isDefaultTag;
     }
 
-    /**
-     * <p>Look up a tag based on its String keyword.</p>
-     *
-     * Returns an empty {@code Optional} if the keyword is null or
-     * no tag with that keyword has been registered.</p>
-     *
-     * @param keyword the keyword as it appears in the note text
-     * @return the matching tag, or empty if none is registered
-     * */
-    public static Optional<Tag> of(final String keyword) {
+    private static String normalise(String keyword) {
+        return keyword.strip().toUpperCase(Locale.ROOT);
+    }
+
+    public static Optional<Tag> of(String keyword) {
         if (keyword == null) {
             return Optional.empty();
         }
-        //Return the keyword's tag if it exists otherwise Optional.empty()
+
         return Optional.ofNullable(REGISTRY.get(normalise(keyword)));
     }
 
-    /**
-     * <p>Returns every registered tag (default and custom).</p>
-     *
-     * <p>Used by the views wherever they used to iterate over the enum with
-     * {@code Tag.values()}.</p>
-     *
-     * @return a copy of the registered tags
-     * */
     public static List<Tag> all() {
         return new ArrayList<>(REGISTRY.values());
     }
 
-    //Getters and setters
     public void setColour(String colour) {
         this.colour = colour;
     }
+
     public String getKeyword() {
         return keyword;
     }
@@ -126,8 +106,9 @@ public final class Tag {
     }
 
     @Override
-    public boolean equals(final Object other) {
-        return other instanceof Tag tag && keyword.equals(tag.keyword);
+    public boolean equals(Object other) {
+        return other instanceof Tag tag
+            && keyword.equals(tag.keyword);
     }
 
     @Override
