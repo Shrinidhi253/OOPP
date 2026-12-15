@@ -18,6 +18,35 @@ public class FileService {
     }
 
     /**
+     * Gets the path of a specific sub-folder within the main MeetingNotes folder
+     *
+     * @param relativeDirectory the folder path relative to the notes root
+     * @return the absolute, normalized folder path
+     * @throws IllegalArgumentException if the path points outside the notes root
+     */
+    public static Path getSubFolderPath(Path relativeDirectory) {
+        Path root = notesDirectory().toAbsolutePath().normalize();
+        Path subFolderPath = root.resolve(relativeDirectory).normalize();
+
+        if (!subFolderPath.startsWith(root)) {
+            throw new IllegalArgumentException("Folder must be inside the meeting notes directory.");
+        }
+
+        return subFolderPath;
+    }
+
+    /**
+     * Lists the saved meeting notes in a folder inside the notes root.
+     *
+     * @param relativeDirectory the folder path relative to the notes root
+     * @return the note files directly inside that folder, sorted by path
+     * @throws IOException if the folder cannot be listed
+     */
+    public static List<Path> listNoteFilesIn(Path relativeDirectory) throws IOException {
+        return listNoteFiles(getSubFolderPath(relativeDirectory));
+    }
+
+    /**
      * Builds a path for a meeting note, adding the file extension if needed.
      *
      * @param directory the directory where the note will be saved

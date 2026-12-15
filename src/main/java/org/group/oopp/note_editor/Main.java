@@ -49,6 +49,13 @@ public class Main extends Application {
         TextModel.GetModel().AddTempListener(rightPanel);
         root.setRight(rightPanel);
 
+        //The side panels are only part of the notes view, not the board view.
+        var notesViewActive = editor.getNotesButton().selectedProperty();
+        sideBar.visibleProperty().bind(notesViewActive);
+        sideBar.managedProperty().bind(notesViewActive);
+        rightPanel.visibleProperty().bind(notesViewActive);
+        rightPanel.managedProperty().bind(notesViewActive);
+
         // FÖNSTER
         Scene scene = new Scene(root, 1200, 750);
 
