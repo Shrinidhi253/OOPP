@@ -47,6 +47,50 @@ public class FileService {
     }
 
     /**
+     * Validates that a directory is located within MeetingNotes.
+     *
+     * @param directory the selected directory
+     * @return the validated directory path
+     * @throws IOException if the directory is invalid or inaccessible
+     */
+    public static Path validateNotesDirectory(Path directory) throws IOException {
+        Path root = Files.createDirectories(notesDirectory()).toRealPath();
+        Path selected = directory.toRealPath();
+
+        if (!selected.startsWith(root) || !Files.isDirectory(selected)) {
+            throw new IOException(
+                    "Please select a folder within MeetingNotes.");
+        }
+
+        return selected;
+    }
+    /**
+     * Validates that a file is located within MeetingNotes.
+     *
+     * @param path the file path
+     * @return the validated file path
+     * @throws IOException if the path is invalid
+     */
+    public static Path validateNotePath(Path path) throws IOException {
+        Path normalizedPath = path.toAbsolutePath().normalize();
+
+        if (normalizedPath.getParent() == null) {
+            throw new IOException("Invalid file path.");
+        }
+
+        Path directory = validateNotesDirectory(normalizedPath.getParent());
+        Path file = directory.resolve(normalizedPath.getFileName());
+
+        if (Files.isSymbolicLink(file)) {
+            throw new IOException("Symbolic links are not supported.");
+        }
+
+        return file;
+    }
+
+
+
+    /**
      * Builds a path for a meeting note, adding the file extension if needed.
      *
      * @param directory the directory where the note will be saved
@@ -90,8 +134,10 @@ public class FileService {
         }
     }
 
+
     public static void saveFile(Path path, String text) throws IOException {
         Files.writeString(path, text, StandardCharsets.UTF_8);
+
     }
 
     public static String loadFile(Path path) throws IOException {
