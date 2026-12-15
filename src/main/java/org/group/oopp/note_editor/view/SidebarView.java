@@ -1,8 +1,11 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.view;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -27,15 +30,23 @@ public class SidebarView extends VBox implements TempListener {
     private List<TextModel.Note> displayedFiles = List.of();
     private TextModel.Note activeNote;
     private boolean updatingTree;
+    private final Path notesRoot;
+    private final Map<Path, Boolean> folderExpansion = new HashMap<>();
 
     /**
      * Creates the sidebar for browsing and opening notes.
-     *
      * @param openNoteAction the action used to open a selected note
      * @param newNote the button that starts a new note
+     * @param openFolder the button that opens the folder chooser
+     * @param notesRoot the root MeetingNotes directory
      */
-    public SidebarView(Consumer<TextModel.Note> openNoteAction, Button newNote) {
+    public SidebarView(
+            Consumer<TextModel.Note> openNoteAction,
+            Button newNote,
+            Button openFolder,
+            Path notesRoot) {
         super(20);
+        this.notesRoot = notesRoot;
 
         // VÄNSTER PANEL
         setPadding(new Insets(20));
@@ -46,6 +57,7 @@ public class SidebarView extends VBox implements TempListener {
         appName.setFont(Font.font("Arial", 22));
 
         newNote.setMaxWidth(Double.MAX_VALUE);
+        openFolder.setMaxWidth(Double.MAX_VALUE);
 
         TextField searchField = new TextField();
         searchField.setPromptText("Search notes...");
@@ -74,7 +86,7 @@ public class SidebarView extends VBox implements TempListener {
         treeView.setShowRoot(false);
         all.setExpanded(true);
         recent.setExpanded(true);
-        getChildren().addAll(appName, newNote, searchField, treeView);
+        getChildren().addAll(appName, newNote, openFolder, searchField, treeView);
 
         TextModel.GetModel().AddTempListener(this);
         this.UpdateNotes(); // here in case there were already notes in the TextModel before
@@ -95,19 +107,80 @@ public class SidebarView extends VBox implements TempListener {
         UpdateNotes();
     }
 
+    /** Rebuilds All Notes from the saved paths of the displayed notes. */
+    private void RebuildAllNotes(List<TextModel.Note> files) {
+        Map<Path, TreeItem<String>> folderRows = new HashMap<>();
+        folderRows.put(notesRoot, all);
+        all.getChildren().clear();
+
+        for (TextModel.Note note : files) {
+            Path directory = note.GetPath().orElseThrow().getParent();
+            GetFolderRow(directory, folderRows).getChildren().add(new NoteItem(note));
+        }
+    }
+
+    /** Finds or creates the folder row, including its parent folders. */
+    private TreeItem<String> GetFolderRow(Path directory, Map<Path, TreeItem<String>> folderRows) {
+        if (directory == null || !directory.startsWith(notesRoot)) {
+            return all;
+        }
+
+        TreeItem<String> existing = folderRows.get(directory);
+        if (existing != null) {
+            return existing;
+        }
+
+        TreeItem<String> parent = GetFolderRow(directory.getParent(), folderRows);
+        TreeItem<String> folder = new TreeItem<>(directory.getFileName().toString());
+        folder.setExpanded(folderExpansion.getOrDefault(directory, true));
+        folder.expandedProperty()
+                .addListener((observable, previous, expanded) ->
+                        folderExpansion.put(directory, expanded));
+
+        folderRows.put(directory, folder);
+        parent.getChildren().add(folder);
+        return folder;
+    }
+
+    /** Selects the active note if its row is visible in the given section. */
+    private boolean SelectVisibleNote(TreeItem<String> section, TextModel.Note note) {
+        if (!section.isExpanded() || note == null) {
+            return false;
+        }
+
+        for (TreeItem<String> row : section.getChildren()) {
+            if (row instanceof NoteItem item && item.note == note) {
+                treeView.getSelectionModel().select(row);
+                return true;
+            }
+
+            if (SelectVisibleNote(row, note)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Refreshes the file lists and tracks the three most recently opened files. */
     private void UpdateNotes() {
         TextModel model = TextModel.GetModel();
         TextModel.Note currentNote = model.GetCurrentNote().orElse(null);
 
-        List<TextModel.Note> files = new ArrayList<>();
-        for (TextModel.Note note : model.GetNoteIterable()) {
-            if (note.GetPath().isPresent()) {
-                files.add(note);
-            }
-        }
+        List<TextModel.Note> files =
+                model.GetFolderNotes()
+                        .orElseGet(() -> {
+                            List<TextModel.Note> savedNotes = new ArrayList<>();
+                            for (TextModel.Note note : model.GetNoteIterable()) {
+                                if (note.GetPath().isPresent()) {
+                                    savedNotes.add(note);
+                                }
+                            }
+                            return savedNotes;
+                        });
 
-        if (currentNote == activeNote && files.equals(displayedFiles)) {
+        boolean filesChanged = !files.equals(displayedFiles);
+        if (currentNote == activeNote && !filesChanged) {
             return;
         }
 
@@ -127,18 +200,15 @@ public class SidebarView extends VBox implements TempListener {
         updatingTree = true;
 
         try {
-            all.getChildren().setAll(files.stream().map(NoteItem::new).toList());
+            if (filesChanged) {
+                RebuildAllNotes(files);
+            }
             recent.getChildren().setAll(recentNotes.stream().map(NoteItem::new).toList());
 
             treeView.getSelectionModel().clearSelection();
-            TreeItem<String> section = selectedFromRecent || !all.isExpanded() ? recent : all;
-            if (section.isExpanded()) {
-                for (TreeItem<String> row : section.getChildren()) {
-                    if (row instanceof NoteItem item && item.note == currentNote) {
-                        treeView.getSelectionModel().select(row);
-                        break;
-                    }
-                }
+            TreeItem<String> preferredSection = selectedFromRecent ? recent : all;
+            if (!SelectVisibleNote(preferredSection, currentNote)) {
+                SelectVisibleNote(selectedFromRecent ? all : recent, currentNote);
             }
         } finally {
             updatingTree = false;

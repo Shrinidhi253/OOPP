@@ -5,11 +5,17 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextInputDialog;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -23,21 +29,37 @@ public class ButtonController {
     /**
      * Creates a controller for saving and opening notes.
      */
+    private Path activeNotesDirectory = FileService.notesDirectory();
+
     public ButtonController() {}
 
     /**
-     * Saves the open note and links it to the saved file.
+     * Saves the open note and adds it to the active folder's list when applicable.
      *
      * @param path the file to save to
-     * @throws IOException if the file cannot be written
+     * @throws IOException if the path is invalid or the file cannot be written
      */
     public void SaveFile(Path path) throws IOException {
+        Path validatedPath = FileService.validateNotePath(path);
         TextModel model = TextModel.GetModel();
         String text = model.GetText();
 
-        FileService.saveFile(path, text);
+        FileService.saveFile(validatedPath, text);
+        TextModel.Note note = model.RegisterFileNote(validatedPath, text);
 
-        TextModel.Note note = model.RegisterFileNote(path, text);
+        if (validatedPath.getParent().equals(activeNotesDirectory)
+                && FileService.isNoteFileName(validatedPath.getFileName().toString())) {
+            model.GetFolderNotes()
+                    .filter(notes -> !notes.contains(note))
+                    .ifPresent(notes -> {
+                        List<TextModel.Note> updatedNotes = new ArrayList<>(notes);
+                        updatedNotes.add(note);
+                        updatedNotes.sort(
+                                Comparator.comparing(item -> item.GetPath().orElseThrow()));
+                        model.SetFolderNotes(updatedNotes);
+                    });
+        }
+
         model.OpenNote(note);
     }
 
@@ -55,13 +77,13 @@ public class ButtonController {
     }
 
     /**
-     * Prompts for a filename in the meeting notes directory.
+     * Prompts for a filename in the active notes directory
      *
      * @param owner the window that owns the dialog
      * @return the save path, or empty if cancelled or the filename is invalid
      */
     public Optional<Path> ChooseSaveFile(Window owner) {
-        Path directory = FileService.notesDirectory();
+        Path directory = activeNotesDirectory;
         TextInputDialog dialog = new TextInputDialog("notes");
         dialog.initOwner(owner);
         dialog.setTitle("Save notes");
@@ -84,15 +106,11 @@ public class ButtonController {
      * @return the saved path, or empty if cancelled or saving fails
      */
     public Optional<Path> HandleSave(Window owner) {
-        Path directory = FileService.notesDirectory().toAbsolutePath().normalize();
-
         Optional<Path> currentPath =
                 TextModel.GetModel()
                         .GetCurrentNote()
                         .flatMap(TextModel.Note::GetPath)
-                        .filter(path -> directory.equals(path.getParent()))
-                        .filter(path -> FileService.isNoteFileName(path.getFileName().toString()));
-
+                        .filter(this::CanSaveToCurrentPath);
         Optional<Path> selectedPath = currentPath.or(() -> ChooseSaveFile(owner));
 
         if (selectedPath.isEmpty()) {
@@ -121,12 +139,31 @@ public class ButtonController {
         }
 
         try {
-            Files.createDirectories(path.getParent());
+
             SaveFile(path);
             return Optional.of(path);
         } catch (IOException exception) {
             ShowFileError(owner, "Save failed", "Could not save your notes", exception);
             return Optional.empty();
+        }
+    }
+
+    /**
+     * Checks whether the open note can be saved back to its file.
+     *
+     * @param path the file linked to the open note
+     * @return whether the path points to a meeting note within MeetingNotes
+     */
+    private boolean CanSaveToCurrentPath(Path path) {
+        if (!FileService.isNoteFileName(path.getFileName().toString())) {
+            return false;
+        }
+
+        try {
+            FileService.validateNotePath(path);
+            return true;
+        } catch (IOException exception) {
+            return false;
         }
     }
 
@@ -204,24 +241,53 @@ public class ButtonController {
      * @param owner the window that owns any error dialogs
      */
     public void LoadSavedNotes(Window owner) {
-        TextModel model = TextModel.GetModel();
-
         try {
-            for (Path path : FileService.listNoteFiles(FileService.notesDirectory())) {
-                try {
-                    String text = FileService.loadFile(path);
-                    model.RegisterFileNote(path, text);
-                } catch (IOException exception) {
-                    ShowFileError(
-                            owner,
-                            "Open failed",
-                            "Could not load " + path.getFileName(),
-                            exception);
-                }
-            }
+            activeNotesDirectory = FileService.validateNotesDirectory(FileService.notesDirectory());
+            LoadNotesInFolder(owner, activeNotesDirectory);
         } catch (IOException exception) {
             ShowFileError(owner, "Open failed", "Could not list saved notes", exception);
         }
+    }
+
+    /** Returns the directory currently selected for browsing and saving notes. */
+    public Path GetActiveNotesDirectory() {
+        return activeNotesDirectory;
+    }
+
+    /**
+     * Loads the notes in a folder and reuses notes already in the model.
+     *
+     * @param owner the window that owns any error dialogs
+     * @param directory the folder to read
+     * @return the notes found in the folder
+     * @throws IOException if the folder cannot be listed
+     */
+    private List<TextModel.Note> LoadNotesInFolder(Window owner, Path directory)
+            throws IOException {
+        TextModel model = TextModel.GetModel();
+        Map<Path, TextModel.Note> existingNotes = new HashMap<>();
+
+        for (TextModel.Note note : model.GetNoteIterable()) {
+            note.GetPath().ifPresent(path -> existingNotes.put(path, note));
+        }
+
+        List<TextModel.Note> folderNotes = new ArrayList<>();
+        for (Path path : FileService.listNoteFilesInTree(directory)) {
+            TextModel.Note note = existingNotes.get(path);
+            if (note != null) {
+                folderNotes.add(note);
+                continue;
+            }
+
+            try {
+                folderNotes.add(model.RegisterFileNote(path, FileService.loadFile(path)));
+            } catch (IOException exception) {
+                ShowFileError(
+                        owner, "Open failed", "Could not load " + path.getFileName(), exception);
+            }
+        }
+
+        return folderNotes;
     }
 
     public Button BuildSaveButton(Stage stage) {
@@ -234,6 +300,50 @@ public class ButtonController {
         Button open = new Button("Open");
         open.setOnAction(event -> HandleOpen(stage));
         return open;
+    }
+
+    /**
+     * Creates the button that opens the folder chooser.
+     *
+     * @param stage the window that owns the chooser
+     * @return the Open Folder button
+     */
+    public Button BuildOpenFolderButton(Stage stage) {
+        Button openFolder = new Button("Open Folder");
+        openFolder.setOnAction(event -> HandleOpenFolder(stage));
+        return openFolder;
+    }
+
+    /**
+     * Lets the user select an existing folder within MeetingNotes.
+     *
+     * @param owner the window that owns the chooser and any error dialog
+     */
+    private void HandleOpenFolder(Window owner) {
+        DirectoryChooser chooser = new DirectoryChooser();
+        chooser.setTitle("Open MeetingNotes folder");
+
+        Path initialDirectory =
+                Files.isDirectory(activeNotesDirectory)
+                        ? activeNotesDirectory
+                        : FileService.notesDirectory();
+        if (Files.isDirectory(initialDirectory)) {
+            chooser.setInitialDirectory(initialDirectory.toFile());
+        }
+
+        File selectedFolder = chooser.showDialog(owner);
+        if (selectedFolder == null) {
+            return;
+        }
+
+        try {
+            Path directory = FileService.validateNotesDirectory(selectedFolder.toPath());
+            List<TextModel.Note> notes = LoadNotesInFolder(owner, directory);
+            activeNotesDirectory = directory;
+            TextModel.GetModel().SetFolderNotes(notes);
+        } catch (IOException exception) {
+            ShowFileError(owner, "Open failed", "Could not open the selected folder", exception);
+        }
     }
 
     /**
@@ -250,9 +360,7 @@ public class ButtonController {
         TextModel.GetModel().NewDraft();
     }
 
-
-
-    //MOSE------------------------
+    // MOSE------------------------
 
     public Button BuildNewNoteButton(Stage stage) {
         Button newNote = new Button("+ New Note");
@@ -290,7 +398,6 @@ public class ButtonController {
                     return;
                 }
 
-
             } else if (answer != dontSave) {
                 return;
             }
@@ -299,9 +406,4 @@ public class ButtonController {
         // Skapa och öppna en ny tom anteckning
         NewNote();
     }
-
 }
-
-
-
-
