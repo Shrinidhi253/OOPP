@@ -15,20 +15,19 @@ public final class Tag {
 
     // Built-in tags: always exist and cannot be removed.
     public static final Tag TODO = createDefaultTag("TODO", "#ab713c");
-    public static final Tag DUE = createDefaultTag("DUE", "#9f3cb0");
     public static final Tag DEADLINE = createDefaultTag("DEADLINE", "#b03c3c");
     public static final Tag DECISION = createDefaultTag("DECISION", "#2f7d95");
     public static final Tag COMPLETED = createDefaultTag("COMPLETED", "#4a7c59");
 
     private final String keyword;
-    private final boolean isDefaultTag; //true if the tag is one of the default TODO, DUE, DEADLINE, etc
+    private final boolean isDefaultTag; //true if the tag is one of the default TODO, DEADLINE, etc
     private String colour;
 
     /**
      * <p>Private Tag constructor which takes the following parameters</p>
      * @param keyword the keyword that needs to be recognised as tag
      * @param colour the colour associated with the tag
-     * @param isDefaultTag states whether the Tag being created is one of the default ones (TODO, DUE, DEADLINE, DECISION, COMPLETED)
+     * @param isDefaultTag states whether the Tag being created is one of the default ones (TODO, DEADLINE, DECISION, COMPLETED)
      * */
     private Tag(final String keyword, final String colour, final boolean isDefaultTag) {
         this.keyword = normalise(keyword);

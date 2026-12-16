@@ -7,6 +7,7 @@ import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.WordSegment;
+import org.group.oopp.note_editor.model.segment.DateSegment;
 
 // This class is a singleton since it's designed to be stateless, only really being a container for
 // the Parse method.
@@ -94,15 +95,50 @@ public class TagParser {
         throw new Exception("TagParser: Impossible to reach exception.");
     }
 
-    public static FullParseResult Parse(final String text) {
-        FullParseResult result = new FullParseResult();
-
-        int ptr = 0;
+    private static TextSegment ParseDate(int startPtr, final String text) {
+        int ptr = startPtr;
+        StringBuilder sb = new StringBuilder();
         while (ptr < text.length()) {
             TextSegment segment = null;
-            // TODO(TeYo): figure out exactly what to do with this shit
             try {
                 segment = ParseAny(ptr, text);
+            } catch (Exception e) {
+            }
+            if (segment instanceof SpaceSegment 
+                    && segment.getText().contains("\n")) {
+                break;
+            }
+            if (segment.getTag().isPresent()) {
+                break;
+            }
+            sb.append(segment.getText());
+            ptr += segment.getLength();
+        }
+        return new DateSegment(sb.toString());
+    }
+
+    private static boolean ShouldParseDate(Optional<TextSegment> lastSegment) {
+        if (!lastSegment.isPresent()) {
+            return false;
+        }
+        if (lastSegment.get().getTag().isPresent()) {
+            return lastSegment.get().getTag().get() == Tag.DEADLINE;
+        }
+        return false;
+    }
+
+    public static FullParseResult Parse(final String text) {
+        FullParseResult result = new FullParseResult();
+        int ptr = 0;
+        TextSegment segment = null;
+        while (ptr < text.length()) {    
+            // TODO(TeYo): figure out exactly what to do with this shit
+            try {
+                if (ShouldParseDate(Optional.ofNullable(segment))) {
+                    segment = ParseDate(ptr, text);
+                } else {
+                    segment = ParseAny(ptr, text);
+                }
             } catch (Exception e) {
             }
             Optional<Tag> maybeTag = segment.getTag();

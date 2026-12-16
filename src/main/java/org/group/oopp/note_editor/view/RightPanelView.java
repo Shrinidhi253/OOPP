@@ -67,12 +67,12 @@ public class RightPanelView extends VBox implements TempListener {
         for (TextSegment segment : line) {
             if (segment.getTag().isPresent()) {
                 Tag segTag = segment.getTag().get();
-                sb = (segTag == Tag.DUE || segTag == Tag.DEADLINE) ? dateSb : mainSb;
+                sb = (segTag == Tag.DEADLINE) ? dateSb : mainSb;
             } else {
                 sb.append(segment.getText());
             }
         }
-        return (tag == Tag.DUE || tag == Tag.DEADLINE) ? dateSb.toString() : mainSb.toString();
+        return (tag == Tag.DEADLINE) ? dateSb.toString() : mainSb.toString();
     }
 
     private boolean LineHasTag(Tag tag, ArrayList<TextSegment> line) {
