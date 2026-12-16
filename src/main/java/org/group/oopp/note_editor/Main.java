@@ -3,14 +3,17 @@ package org.group.oopp.note_editor;
 
 import java.io.IOException;
 import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
-import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.controller.KeyboardController;
 import org.group.oopp.note_editor.controller.TextAreaController;
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.TagFileService;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
@@ -35,8 +38,6 @@ public class Main extends Application {
 
         EditorView editor = new EditorView(saveButton, openButton);
 
-
-
         new KeyboardController(editor.getTextArea(), saveButton);
 
         TextAreaController controller = new TextAreaController(tagStyle, editor.getTextArea());
@@ -56,12 +57,12 @@ public class Main extends Application {
 
         root.setLeft(sideBar);
         root.setCenter(editor);
-    
+
         RightPanelView rightPanel = new RightPanelView();
         TextModel.GetModel().AddTempListener(rightPanel);
         root.setRight(rightPanel);
 
-        //The side panels are only part of the notes view, not the board view.
+        // The side panels are only part of the notes view, not the board view.
         var notesViewActive = editor.getNotesButton().selectedProperty();
         sideBar.visibleProperty().bind(notesViewActive);
         sideBar.managedProperty().bind(notesViewActive);
@@ -69,9 +70,14 @@ public class Main extends Application {
         rightPanel.managedProperty().bind(notesViewActive);
 
         // FÖNSTER
-        Scene scene = new Scene(root, 1200, 750);
+        Button helpButton = editor.BuildHelpButton();
+        StackPane windowContent = new StackPane(root, helpButton);
+        StackPane.setAlignment(helpButton, Pos.TOP_RIGHT);
+        StackPane.setMargin(helpButton, new Insets(20, 20, 0, 0));
 
-        primaryStage.setTitle("SKIP - Text Editor");
+        Scene scene = new Scene(windowContent, 1200, 750);
+
+        primaryStage.setTitle("Meetly - Text Editor");
         primaryStage.setScene(scene);
         primaryStage.setMinWidth(900);
         primaryStage.setMinHeight(600);
