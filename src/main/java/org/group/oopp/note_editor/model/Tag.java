@@ -12,6 +12,9 @@ public final class Tag {
 
     private static final Map<String, Tag> REGISTRY = new LinkedHashMap<>();
 
+    private static final List<String> DEFAULT_KEYWORDS =
+        List.of("TODO", "DUE", "DEADLINE", "DECISION", "COMPLETED");
+
     public static final String CUSTOM_TAG_COLOUR = "#E78AB5";
 
     public static final Tag TODO = createDefaultTag("TODO", "#ab713c");
@@ -57,6 +60,33 @@ public final class Tag {
         REGISTRY.put(key, tag);
 
         return tag;
+    }
+
+    /**
+     * Returns the default tags used to create a new tags file.
+     *
+     * @return the default tags
+     */
+    public static List<Tag> getDefaultTags() {
+        return List.of(TODO, DUE, DEADLINE, DECISION, COMPLETED);
+    }
+
+    /**
+     * Replaces all registered tags with the given, loaded tag tagConfigs.
+     *
+     * @param tagConfigs the tag tagConfigs to register
+     */
+    public static void replaceAll(List<TagConfiguration> tagConfigs) {
+        REGISTRY.clear();
+
+        for (TagConfiguration tagConfig : tagConfigs) {
+            String key = normalise(tagConfig.keyword());
+            REGISTRY.put(key, new Tag(key, tagConfig.colour(), isDefaultKeyword(key)));
+        }
+    }
+
+    private static boolean isDefaultKeyword(String keyword) {
+        return DEFAULT_KEYWORDS.contains(keyword);
     }
 
     public static void removeTag(Tag tag) {

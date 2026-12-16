@@ -21,7 +21,9 @@ public class Main extends Application {
 
     @Override
     public void start(Stage primaryStage) throws IOException {
-        new TagFileService().createTagsFile();
+        TagFileService tagFiles = new TagFileService();
+        tagFiles.createTagsFile();
+        tagFiles.loadTags();
 
         TagStyle tagStyle = new TagStyle();
 
