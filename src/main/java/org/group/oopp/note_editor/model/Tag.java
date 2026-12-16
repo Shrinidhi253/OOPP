@@ -97,7 +97,7 @@ public final class Tag {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(REGISTRY.get(normalise(keyword)));
+        return Optional.ofNullable(REGISTRY.get(keyword));
     }
 
     public static List<Tag> all() {
