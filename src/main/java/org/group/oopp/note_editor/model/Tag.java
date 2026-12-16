@@ -62,7 +62,7 @@ public final class Tag {
      * @return the default tags
      */
     public static List<Tag> getDefaultTags() {
-        return List.of(TODO, DUE, DEADLINE, DECISION, COMPLETED);
+        return List.of(TODO, DEADLINE, DECISION, COMPLETED);
     }
 
     /**

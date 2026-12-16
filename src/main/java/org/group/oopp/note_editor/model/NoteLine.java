@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.segment.InvalidSegment;
 
 /**
  * <p>One line of a note together with the tags that appear on it.</p>
@@ -59,8 +60,8 @@ public final class NoteLine {
     /**
      * Returns this line's text for the given tag, without the tag keyword itself.
      *
-     * <p>e.g. {@code DUE} and {@code DEADLINE} use the text after their tag, so a line like
-     * {@code "TODO Buy milk DUE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"20 March"</b> for DUE.
+     * <p>e.g. {@code DEADLINE} use the text after their tag, so a line like
+     * {@code "TODO Buy milk DEADLINE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"\"Buy milk\": 20 March"</b> for DEADLINE.
      * </p>
      */
     public String TextFor(Tag tag) {
@@ -69,19 +70,19 @@ public final class NoteLine {
         StringBuilder current = mainText;
 
         for (TextSegment segment : segments) {
+            if (segment instanceof InvalidSegment) {
+                continue;
+            }
             if (segment.getTag().isPresent()) {
                 Tag segmentTag = segment.getTag().get();
-                current =
-                        (Tag.DUE.equals(segmentTag) || Tag.DEADLINE.equals(segmentTag))
-                                ? dateText
-                                : mainText;
+                if (!mainText.isEmpty()) {
+                    current = (Tag.DEADLINE.equals(segmentTag)) ? dateText : mainText;
+                }
             } else {
                 current.append(segment.getText());
             }
         }
-
-        StringBuilder result =
-                (Tag.DUE.equals(tag) || Tag.DEADLINE.equals(tag)) ? dateText : mainText;
-        return result.toString();
+        dateText.insert(0, "\"" + mainText.toString() + "\": ");
+        return (Tag.DEADLINE.equals(tag)) ? dateText.toString() : mainText.toString();
     }
 }

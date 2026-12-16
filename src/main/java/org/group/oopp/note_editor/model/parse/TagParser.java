@@ -9,6 +9,7 @@ import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.WordSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
+import org.group.oopp.note_editor.model.segment.InvalidSegment;
 
 // This class is a singleton since it's designed to be stateless, only really being a container for
 // the Parse method.
@@ -123,7 +124,7 @@ public class TagParser {
             return false;
         }
         if (lastSegment.get().getTag().isPresent()) {
-            return lastSegment.get().getTag().get() == Tag.DEADLINE;
+            return lastSegment.get().getTag().get().equals(Tag.DEADLINE);
         }
         return false;
     }
@@ -133,7 +134,9 @@ public class TagParser {
         FullParseResult result = new FullParseResult();
         int ptr = 0;
         TextSegment segment = null;
-        while (ptr < text.length()) {    
+        boolean hasParsedAWordSegment = false;
+        boolean validWordsFinished = false;
+        while (ptr < text.length()) {
             // TODO(TeYo): figure out exactly what to do with this shit
             try {
                 if (ShouldParseDate(Optional.ofNullable(segment))) {
@@ -148,12 +151,17 @@ public class TagParser {
             }
 
             Optional<Tag> maybeTag = segment.getTag();
-
+            hasParsedAWordSegment |= segment instanceof WordSegment;
             if (maybeTag.isPresent()) {
+                validWordsFinished |= hasParsedAWordSegment;
                 result.tags.add(maybeTag.get());
             }
-
-            result.segments.add(segment);
+            
+            if (validWordsFinished && segment instanceof WordSegment) {
+                result.segments.add(new InvalidSegment(segment));
+            } else {
+                result.segments.add(segment);
+            }
 
             ptr += segment.getLength();
         }

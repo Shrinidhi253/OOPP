@@ -152,23 +152,6 @@ public class RightPanelView extends VBox implements TempListener {
         return box;
     }
 
-    private String LineSegmentsToString(Tag tag, ArrayList<TextSegment> line) {
-        StringBuilder mainSb = new StringBuilder();
-        StringBuilder dateSb = new StringBuilder();
-        for (TextSegment segment : line) {
-            if (segment.getTag().isPresent()) {
-                continue;
-            }
-            if (segment instanceof DateSegment) {
-                dateSb.append(segment.getText());
-            } else {
-                mainSb.append(segment.getText());
-            }
-        }
-        dateSb.insert(0, "\"" + mainSb.toString() + "\": ");
-        return (tag == Tag.DEADLINE) ? dateSb.toString() : mainSb.toString();
-    }        
-
     private void UpdateTagLines() {
         List<NoteLine> lines = loader.Load();
         ClearChildren();
