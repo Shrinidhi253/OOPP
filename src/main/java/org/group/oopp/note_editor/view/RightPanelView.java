@@ -13,6 +13,7 @@ import javafx.scene.text.Text;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
+import org.group.oopp.note_editor.model.segment.DateSegment;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
 
@@ -63,15 +64,17 @@ public class RightPanelView extends VBox implements TempListener {
     private String LineSegmentsToString(Tag tag, ArrayList<TextSegment> line) {
         StringBuilder mainSb = new StringBuilder();
         StringBuilder dateSb = new StringBuilder();
-        StringBuilder sb = mainSb;
         for (TextSegment segment : line) {
             if (segment.getTag().isPresent()) {
-                Tag segTag = segment.getTag().get();
-                sb = (segTag == Tag.DEADLINE) ? dateSb : mainSb;
+                continue;
+            }
+            if (segment instanceof DateSegment) {
+                dateSb.append(segment.getText());
             } else {
-                sb.append(segment.getText());
+                mainSb.append(segment.getText());
             }
         }
+        dateSb.insert(0, "\"" + mainSb.toString() + "\": ");
         return (tag == Tag.DEADLINE) ? dateSb.toString() : mainSb.toString();
     }
 
