@@ -8,6 +8,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TagConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -34,5 +36,32 @@ class TagFileServiceTest {
         assertTrue(lines.contains("DEADLINE,#b03c3c"));
         assertTrue(lines.contains("DECISION,#2f7d95"));
         assertTrue(lines.contains("COMPLETED,#4a7c59"));
+    }
+
+    //Loading replaces the whole registry with what is in the file, ignoring
+    //the header and malformed rows. Defaults are restored afterwards so the
+    //shared static Tag registry does not leak into other tests.
+    @Test
+    void loadsTagsFromFileIntoRegistry(@TempDir Path directory) throws IOException {
+        TagFileService service = new TagFileService();
+        Path file = directory.resolve(TagFileService.TAGS_FILE_NAME);
+        String csv = "keyword,colour\nTODO,#ab713c\nWORK,#3498DB\nbroken row\nBAD,#nothex\n";
+        Files.writeString(file, csv);
+
+        List<TagConfiguration> defaults =
+                Tag.getDefaultTags().stream()
+                        .map(tag -> new TagConfiguration(tag.getKeyword(), tag.getColour()))
+                        .toList();
+
+        try {
+            service.loadTags(file);
+
+            assertTrue(Tag.of("TODO").isPresent());
+            assertTrue(Tag.of("WORK").isPresent());
+            assertEquals("#3498DB", Tag.of("WORK").get().getColour());
+            assertEquals(2, Tag.all().size());
+        } finally {
+            Tag.replaceAll(defaults);
+        }
     }
 }
