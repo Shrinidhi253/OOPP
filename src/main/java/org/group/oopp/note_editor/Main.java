@@ -1,6 +1,7 @@
 /* (C)2026 */
 package org.group.oopp.note_editor;
 
+import java.io.IOException;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -10,6 +11,7 @@ import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.controller.KeyboardController;
 import org.group.oopp.note_editor.controller.TextAreaController;
+import org.group.oopp.note_editor.persistence.TagFileService;
 import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.RightPanelView;
 import org.group.oopp.note_editor.view.SidebarView;
@@ -18,7 +20,11 @@ import org.group.oopp.note_editor.view.TagStyle;
 public class Main extends Application {
 
     @Override
-    public void start(Stage primaryStage) {
+    public void start(Stage primaryStage) throws IOException {
+        TagFileService tagFiles = new TagFileService();
+        tagFiles.createTagsFile();
+        tagFiles.loadTags();
+
         TagStyle tagStyle = new TagStyle();
 
         ButtonController buttonController = new ButtonController();
@@ -39,7 +45,13 @@ public class Main extends Application {
         BorderPane root = new BorderPane();
 
         buttonController.LoadSavedNotes(primaryStage);
-        SidebarView sideBar = new SidebarView(buttonController::OpenNote, newNoteButton);
+        Button openFolderButton = buttonController.BuildOpenFolderButton(primaryStage);
+        SidebarView sideBar =
+                new SidebarView(
+                        buttonController::OpenNote,
+                        newNoteButton,
+                        openFolderButton,
+                        buttonController.GetActiveNotesDirectory());
         buttonController.NewNote();
 
         root.setLeft(sideBar);
@@ -48,6 +60,13 @@ public class Main extends Application {
         RightPanelView rightPanel = new RightPanelView();
         TextModel.GetModel().AddTempListener(rightPanel);
         root.setRight(rightPanel);
+
+        //The side panels are only part of the notes view, not the board view.
+        var notesViewActive = editor.getNotesButton().selectedProperty();
+        sideBar.visibleProperty().bind(notesViewActive);
+        sideBar.managedProperty().bind(notesViewActive);
+        rightPanel.visibleProperty().bind(notesViewActive);
+        rightPanel.managedProperty().bind(notesViewActive);
 
         // FÖNSTER
         Scene scene = new Scene(root, 1200, 750);

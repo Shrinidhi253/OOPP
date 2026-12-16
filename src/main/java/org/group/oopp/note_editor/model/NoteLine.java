@@ -1,0 +1,87 @@
+/* (C)2026 */
+package org.group.oopp.note_editor.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.group.oopp.note_editor.model.segment.SpaceSegment;
+import org.group.oopp.note_editor.model.segment.TextSegment;
+
+/**
+ * <p>One line of a note together with the tags that appear on it.</p>
+ *
+ * <p>{@link TextSegment}s are small pieces of words/characters produced by the parser, e.g. buy, DEADLINE, " " (space) etc.
+ * A single {@code NoteLine} owns only the segments in that line.</p>
+ */
+public final class NoteLine {
+    private final List<TextSegment> segments;
+
+    private NoteLine(List<TextSegment> segments) {
+        this.segments = segments;
+    }
+
+    /** Splits parsed note segments into lines.
+     *
+     * @param segments -
+     * @return list of {@code NoteLine}s - Each {@code NoteLine} is a group of segments in a single line on the note.
+     * */
+    public static List<NoteLine> Split(Iterable<TextSegment> segments) {
+        List<NoteLine> lines = new ArrayList<>();
+        List<TextSegment> currentLine = new ArrayList<>();
+
+        for (TextSegment segment : segments) {
+            //if encountered a new-line character, add the current list of segments as a single NoteLine to the lines list.
+            if (segment instanceof SpaceSegment && segment.getText().contains("\n")) {
+                lines.add(new NoteLine(currentLine));
+                currentLine = new ArrayList<>(); //reset the current line segments list
+            } else {
+                currentLine.add(segment);
+            }
+        }
+
+        if (!currentLine.isEmpty()) { //to make sure that the line tracked at the end of the loop is also added
+            lines.add(new NoteLine(currentLine));
+        }
+
+        return lines;
+    }
+
+    /** Returns whether this line contains the given tag. */
+    public boolean HasTag(Tag tag) {
+        for (TextSegment segment : segments) {
+            if (segment.getTag().isPresent() && segment.getTag().get() == tag) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Returns this line's text for the given tag, without the tag keyword itself.
+     *
+     * <p>e.g. {@code DUE} and {@code DEADLINE} use the text after their tag, so a line like
+     * {@code "TODO Buy milk DUE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"20 March"</b> for DUE.
+     * </p>
+     */
+    public String TextFor(Tag tag) {
+        StringBuilder mainText = new StringBuilder();
+        StringBuilder dateText = new StringBuilder();
+        StringBuilder current = mainText;
+
+        for (TextSegment segment : segments) {
+            if (segment.getTag().isPresent()) {
+                Tag segmentTag = segment.getTag().get();
+                current =
+                        (Tag.DUE.equals(segmentTag) || Tag.DEADLINE.equals(segmentTag))
+                                ? dateText
+                                : mainText;
+            } else {
+                current.append(segment.getText());
+            }
+        }
+
+        StringBuilder result =
+                (Tag.DUE.equals(tag) || Tag.DEADLINE.equals(tag)) ? dateText : mainText;
+        return result.toString();
+    }
+}
