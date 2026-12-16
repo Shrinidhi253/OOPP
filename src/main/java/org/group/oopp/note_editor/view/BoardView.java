@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -16,7 +15,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
@@ -35,7 +33,8 @@ public class BoardView extends ScrollPane implements TempListener {
     private final Path relativeDirectory;
     private final HBox columns = new HBox(16);
 
-    //If BoardView is created without any parameters, it loads from all files in the default MeetingNotes directory
+    // If BoardView is created without any parameters, it loads from all files in the default
+    // MeetingNotes directory
     public BoardView() {
         this("");
     }
@@ -54,7 +53,7 @@ public class BoardView extends ScrollPane implements TempListener {
         setContent(columns);
         setFitToHeight(true);
 
-        //Scroll only if the content doesn't fit
+        // Scroll only if the content doesn't fit
         setHbarPolicy(ScrollBarPolicy.AS_NEEDED);
         setVbarPolicy(ScrollBarPolicy.AS_NEEDED);
         setStyle("-fx-background: #f4f4f6; -fx-background-color: #f4f4f6;");
@@ -67,7 +66,9 @@ public class BoardView extends ScrollPane implements TempListener {
      * the currently open note so unsaved edits are shown too.
      */
     public void Refresh() {
-        List<Tag> tags = Tag.all(); //get tags fresh everytime you refresh because new tags could have been added.
+        List<Tag> tags =
+                Tag.all(); // get tags fresh everytime you refresh because new tags could have
+        // been added.
         Map<Tag, List<String>> cards = LoadCards(tags);
 
         columns.getChildren().clear();
@@ -94,12 +95,21 @@ public class BoardView extends ScrollPane implements TempListener {
         Optional<TextModel.Note> currentNote = TextModel.GetModel().GetCurrentNote();
         Optional<Path> currentPath = currentNote.flatMap(TextModel.Note::GetPath);
 
-        List<NoteLine> lines = new ArrayList<>();
-        //Add lines from all files (except the current one) in the directory
-        lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).Load());
+        Optional<List<TextModel.Note>> folderNotes = TextModel.GetModel().GetFolderNotes();
+        Optional<List<Path>> selectedFiles =
+                folderNotes.map(
+                        notes -> notes.stream().flatMap(note -> note.GetPath().stream()).toList());
 
-        if (currentNote.isPresent()) {
-            //Use the model's live text instead of the saved copy of the open note.
+        List<NoteLine> lines = new ArrayList<>();
+        // Add lines from all files (except the current one) in the directory
+        lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).Load(selectedFiles));
+
+        if (currentNote.isPresent()
+                && (currentPath.isEmpty()
+                        || folderNotes
+                                .map(notes -> notes.contains(currentNote.get()))
+                                .orElse(true))) {
+            // Use the model's live text instead of the saved copy of the open note.
             lines.addAll(new LoaderForSingleNote().Load());
         }
 
@@ -123,25 +133,25 @@ public class BoardView extends ScrollPane implements TempListener {
     private VBox BuildColumn(Tag tag, List<String> cards) {
         Label title = new Label(tag.getKeyword());
         title.setStyle(
-                "-fx-text-fill: " + tag.getColour() + ";"
+                "-fx-text-fill: "
+                        + tag.getColour()
+                        + ";"
                         + "-fx-font-family: Arial;"
                         + "-fx-font-size: 15px;"
                         + "-fx-font-weight: bold;");
 
-        //Shows number of lines with that tag.
+        // Shows number of lines with that tag.
         Label count = new Label(String.valueOf(cards.size()));
         count.setStyle(
-                "-fx-text-fill: #6b6b76;"
-                        + "-fx-font-family: Arial;"
-                        + "-fx-font-size: 13px;");
+                "-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 
-        Region spacer = new Region(); //Invisible region to space the title and the count
+        Region spacer = new Region(); // Invisible region to space the title and the count
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
         HBox header = new HBox(title, spacer, count);
         header.setAlignment(Pos.CENTER_LEFT);
 
-        //The line below the header
+        // The line below the header
         Region accentLine = new Region();
         accentLine.setMinHeight(2);
         accentLine.setPrefHeight(2);
@@ -170,9 +180,7 @@ public class BoardView extends ScrollPane implements TempListener {
         label.setWrapText(true);
         label.setMaxWidth(Double.MAX_VALUE);
         label.setStyle(
-                "-fx-text-fill: #1e1e1e;"
-                        + "-fx-font-family: Arial;"
-                        + "-fx-font-size: 13px;");
+                "-fx-text-fill: #1e1e1e;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 
         VBox card = new VBox(label);
         card.setPadding(new Insets(10));

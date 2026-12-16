@@ -5,6 +5,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import org.group.oopp.note_editor.model.parse.FullParseResult;
@@ -63,6 +64,7 @@ public class TextModel {
 
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
+    private Optional<List<Note>> folderNotes = Optional.empty();
     private ArrayList<TempListener> tempListeners;
 
     // This works on the currentNote
@@ -178,6 +180,21 @@ public class TextModel {
 
     public Iterable<Note> GetNoteIterable() {
         return notes;
+    }
+
+    /** Returns the notes in the selected folder, if a folder has been selected. */
+    public Optional<List<Note>> GetFolderNotes() {
+        return folderNotes;
+    }
+
+    /**
+     * Updates the selected folder's notes and notifies the views.
+     *
+     * @param notes the notes loaded from the selected folder
+     */
+    public void SetFolderNotes(List<Note> notes) {
+        folderNotes = Optional.of(List.copyOf(notes));
+        UpdateTempListeners();
     }
 
     // TODO(TeYo): Add handling of special notes, or figure out a nice way to do it

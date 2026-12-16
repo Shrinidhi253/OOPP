@@ -45,7 +45,13 @@ public class Main extends Application {
         BorderPane root = new BorderPane();
 
         buttonController.LoadSavedNotes(primaryStage);
-        SidebarView sideBar = new SidebarView(buttonController::OpenNote, newNoteButton);
+        Button openFolderButton = buttonController.BuildOpenFolderButton(primaryStage);
+        SidebarView sideBar =
+                new SidebarView(
+                        buttonController::OpenNote,
+                        newNoteButton,
+                        openFolderButton,
+                        buttonController.GetActiveNotesDirectory());
         buttonController.NewNote();
 
         root.setLeft(sideBar);
