@@ -9,6 +9,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
@@ -171,27 +172,71 @@ public class EditorView extends VBox implements TempListener {
         Label instructions =
                 new Label(
                         """
-                        Write and save a note
-                        Click + New Note to start a note or Open to pick up where you left off.
-                        Click Save when you're ready. While editing, you can also use Ctrl+S
-                        on Windows or Cmd+S on Mac.
+                                1. Write and save your first note
 
-                        Track actions and decisions
-                        Start a line with a tag to make it easier to find later.
+                                Click Notes at the top of the window, then click inside the white
+                                editor and start typing. Click + New Note on the left whenever
+                                you want to start a separate note.
 
-                        TODO Send the agenda before Friday
-                        DECISION Move the next meeting to Monday
+                                Click Save in the toolbar. The first time you save, enter a name,
+                                such as Weekly Planning, and confirm. To find that note later,
+                                click its name in the left sidebar or use Open in the toolbar.
 
-                        Use Manage Tags to create your own tags and choose their colors.
+                                While typing, you can also press Ctrl+S on Windows or Cmd+S on Mac.
 
-                        Find tagged lines
-                        Switch to Board to see your tagged lines grouped by tag.
-                        Switch back to Notes to continue writing.
+
+                                2. Mark tasks, decisions, and deadlines
+
+                                A tag helps you find an important line later in Tag Overview or
+                                on the Board. Start the line with a tag, then write your note.
+
+                                TODO Send the agenda
+                                DECISION Move the next meeting to Monday
+                                COMPLETED Share last week's notes with the team
+
+                                Write tags in all capital letters. Use TODO instead of todo or
+                                todO. The rest of the line can be written normally.
+
+                                Use one main tag per line. DEADLINE is the only built-in tag
+                                you can add alongside another tag on the same line. Write
+                                DEADLINE after the task or decision, then enter the date.
+
+                                TODO Send the agenda DEADLINE 20 December
+
+                                On the Board, the task appears under TODO. You can also find
+                                the task and its date under DEADLINE.
+
+                                If you have a task and a decision, give each its own line:
+
+                                TODO Send the agenda
+                                DECISION Move the next meeting to Monday
+
+                                3. Find tagged lines on the Board
+
+                                Click Board at the top of the window. Look for “Send the agenda” in the TODO column. The Board groups tagged lines
+                                from your notes so you can review tasks and decisions in one place.
+
+                                Scroll sideways if you don’t see the column you’re looking for.
+                                Click Notes to return to the editor.
+
+
+                                4. Create your own tag
+
+                                In Notes, click Manage Tags in the right sidebar. Enter a name
+                                using letters only, such as QUESTION. Pick a color and click
+                                Add Tag. You can now use it in a note:
+
+                                QUESTION Who will lead the next meeting?
                         """);
         instructions.setWrapText(true);
         instructions.setPrefWidth(420);
 
-        dialog.getDialogPane().setContent(instructions);
+        ScrollPane guide = new ScrollPane(instructions);
+        guide.setFitToWidth(true);
+        guide.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        guide.setPrefViewportWidth(460);
+        guide.setPrefViewportHeight(360);
+        dialog.getDialogPane().setContent(guide);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         dialog.showAndWait();
     }
