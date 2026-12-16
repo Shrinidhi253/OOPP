@@ -12,9 +12,6 @@ public final class Tag {
 
     private static final Map<String, Tag> REGISTRY = new LinkedHashMap<>();
 
-    private static final List<String> DEFAULT_KEYWORDS =
-        List.of("TODO", "DUE", "DEADLINE", "DECISION", "COMPLETED");
-
     public static final String CUSTOM_TAG_COLOUR = "#E78AB5";
 
     public static final Tag TODO = createDefaultTag("TODO", "#ab713c");
@@ -24,17 +21,15 @@ public final class Tag {
     public static final Tag COMPLETED = createDefaultTag("COMPLETED", "#4a7c59");
 
     private final String keyword;
-    private final boolean isDefaultTag;
     private String colour;
 
-    private Tag(String keyword, String colour, boolean isDefaultTag) {
+    private Tag(String keyword, String colour) {
         this.keyword = normalise(keyword);
         this.colour = colour;
-        this.isDefaultTag = isDefaultTag;
     }
 
     private static Tag createDefaultTag(String keyword, String colour) {
-        Tag tag = new Tag(keyword, colour, true);
+        Tag tag = new Tag(keyword, colour);
         REGISTRY.put(tag.getKeyword(), tag);
         return tag;
     }
@@ -56,7 +51,7 @@ public final class Tag {
             throw new IllegalArgumentException("Tag already exists.");
         }
 
-        Tag tag = new Tag(key, colour, false);
+        Tag tag = new Tag(key, colour);
         REGISTRY.put(key, tag);
 
         return tag;
@@ -81,12 +76,8 @@ public final class Tag {
 
         for (TagConfiguration tagConfig : tagConfigs) {
             String key = normalise(tagConfig.keyword());
-            REGISTRY.put(key, new Tag(key, tagConfig.colour(), isDefaultKeyword(key)));
+            REGISTRY.put(key, new Tag(key, tagConfig.colour()));
         }
-    }
-
-    private static boolean isDefaultKeyword(String keyword) {
-        return DEFAULT_KEYWORDS.contains(keyword);
     }
 
     public static void removeTag(Tag tag) {
@@ -95,16 +86,7 @@ public final class Tag {
             return;
         }
 
-        if (tag.isDefaultTag) {
-            throw new UnsupportedOperationException(
-                "Default tags cannot be deleted.");
-        }
-
         REGISTRY.remove(tag.keyword);
-    }
-
-    public boolean isDefaultTag() {
-        return isDefaultTag;
     }
 
     private static String normalise(String keyword) {

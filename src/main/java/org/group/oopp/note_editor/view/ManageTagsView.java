@@ -160,18 +160,15 @@ public class ManageTagsView {
 
             row.getChildren().addAll(colourCircle, tagName, spacer);
 
-            // Only custom tags can be deleted
-            if (!tag.isDefaultTag()) {
-                Button deleteButton = new Button("Delete");
-                deleteButton.setStyle(
-                    "-fx-background-color: #F5CCCC;" +
-                    "-fx-text-fill: #8B0000;"
-                );
+            Button deleteButton = new Button("Delete");
+            deleteButton.setStyle(
+                "-fx-background-color: #F5CCCC;" +
+                "-fx-text-fill: #8B0000;"
+            );
 
-                deleteButton.setOnAction(event -> DeleteTag(tag));
+            deleteButton.setOnAction(event -> DeleteTag(tag));
 
-                row.getChildren().add(deleteButton);
-            }
+            row.getChildren().add(deleteButton);
 
             tagList.getChildren().add(row);
         }
