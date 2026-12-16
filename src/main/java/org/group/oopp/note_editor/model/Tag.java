@@ -21,17 +21,15 @@ public final class Tag {
     public static final Tag COMPLETED = createDefaultTag("COMPLETED", "#4a7c59");
 
     private final String keyword;
-    private final boolean isDefaultTag;
     private String colour;
 
-    private Tag(String keyword, String colour, boolean isDefaultTag) {
+    private Tag(String keyword, String colour) {
         this.keyword = normalise(keyword);
         this.colour = colour;
-        this.isDefaultTag = isDefaultTag;
     }
 
     private static Tag createDefaultTag(String keyword, String colour) {
-        Tag tag = new Tag(keyword, colour, true);
+        Tag tag = new Tag(keyword, colour);
         REGISTRY.put(tag.getKeyword(), tag);
         return tag;
     }
@@ -53,10 +51,33 @@ public final class Tag {
             throw new IllegalArgumentException("Tag already exists.");
         }
 
-        Tag tag = new Tag(key, colour, false);
+        Tag tag = new Tag(key, colour);
         REGISTRY.put(key, tag);
 
         return tag;
+    }
+
+    /**
+     * Returns the default tags used to create a new tags file.
+     *
+     * @return the default tags
+     */
+    public static List<Tag> getDefaultTags() {
+        return List.of(TODO, DUE, DEADLINE, DECISION, COMPLETED);
+    }
+
+    /**
+     * Replaces all registered tags with the given, loaded tag tagConfigs.
+     *
+     * @param tagConfigs the tag tagConfigs to register
+     */
+    public static void replaceAll(List<TagConfiguration> tagConfigs) {
+        REGISTRY.clear();
+
+        for (TagConfiguration tagConfig : tagConfigs) {
+            String key = normalise(tagConfig.keyword());
+            REGISTRY.put(key, new Tag(key, tagConfig.colour()));
+        }
     }
 
     public static void removeTag(Tag tag) {
@@ -65,16 +86,7 @@ public final class Tag {
             return;
         }
 
-        if (tag.isDefaultTag) {
-            throw new UnsupportedOperationException(
-                "Default tags cannot be deleted.");
-        }
-
         REGISTRY.remove(tag.keyword);
-    }
-
-    public boolean isDefaultTag() {
-        return isDefaultTag;
     }
 
     private static String normalise(String keyword) {

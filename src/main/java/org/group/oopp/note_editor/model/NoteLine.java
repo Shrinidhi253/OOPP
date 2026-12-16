@@ -72,7 +72,7 @@ public final class NoteLine {
             if (segment.getTag().isPresent()) {
                 Tag segmentTag = segment.getTag().get();
                 current =
-                        (segmentTag == Tag.DUE || segmentTag == Tag.DEADLINE)
+                        (Tag.DUE.equals(segmentTag) || Tag.DEADLINE.equals(segmentTag))
                                 ? dateText
                                 : mainText;
             } else {
@@ -80,7 +80,8 @@ public final class NoteLine {
             }
         }
 
-        StringBuilder result = (tag == Tag.DUE || tag == Tag.DEADLINE) ? dateText : mainText;
+        StringBuilder result =
+                (Tag.DUE.equals(tag) || Tag.DEADLINE.equals(tag)) ? dateText : mainText;
         return result.toString();
     }
 }

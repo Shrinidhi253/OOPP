@@ -2,8 +2,10 @@
 
 package org.group.oopp.note_editor.view;
 
+import java.io.IOException;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.persistence.TagFileService;
 
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -93,11 +95,14 @@ public class ManageTagsView {
 
             try {
                 Tag.createCustomTag(keyword, selectedColour);
+                new TagFileService().saveTags();
                 tagInput.clear();
                 RefreshList();
                 UpdateModel();
             } catch (IllegalArgumentException exception) {
                 ShowError(exception.getMessage());
+            } catch (IOException exception) {
+                ShowError("Could not save tags: " + exception.getMessage());
             }
         });
 
@@ -155,18 +160,15 @@ public class ManageTagsView {
 
             row.getChildren().addAll(colourCircle, tagName, spacer);
 
-            // Only custom tags can be deleted
-            if (!tag.isDefaultTag()) {
-                Button deleteButton = new Button("Delete");
-                deleteButton.setStyle(
-                    "-fx-background-color: #F5CCCC;" +
-                    "-fx-text-fill: #8B0000;"
-                );
+            Button deleteButton = new Button("Delete");
+            deleteButton.setStyle(
+                "-fx-background-color: #F5CCCC;" +
+                "-fx-text-fill: #8B0000;"
+            );
 
-                deleteButton.setOnAction(event -> DeleteTag(tag));
+            deleteButton.setOnAction(event -> DeleteTag(tag));
 
-                row.getChildren().add(deleteButton);
-            }
+            row.getChildren().add(deleteButton);
 
             tagList.getChildren().add(row);
         }
@@ -174,6 +176,14 @@ public class ManageTagsView {
 
     private void DeleteTag(Tag tag) {
         Tag.removeTag(tag);
+
+        //Update tags.csv with the deletion
+        try {
+            new TagFileService().saveTags();
+        } catch (IOException exception) {
+            ShowError("Could not save tags: " + exception.getMessage());
+        }
+
         RefreshList();
         UpdateModel();
     }
@@ -186,8 +196,8 @@ public class ManageTagsView {
 
     private void ShowError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Invalid Tag");
-        alert.setHeaderText("Could not create tag");
+        alert.setTitle("Tag Error");
+        alert.setHeaderText("Could not update tags");
         alert.setContentText(message);
         alert.showAndWait();
     }
