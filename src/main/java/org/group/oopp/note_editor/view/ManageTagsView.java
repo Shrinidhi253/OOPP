@@ -179,6 +179,14 @@ public class ManageTagsView {
 
     private void DeleteTag(Tag tag) {
         Tag.removeTag(tag);
+
+        //Update tags.csv with the deletion
+        try {
+            new TagFileService().saveTags();
+        } catch (IOException exception) {
+            ShowError("Could not save tags: " + exception.getMessage());
+        }
+
         RefreshList();
         UpdateModel();
     }
@@ -191,8 +199,8 @@ public class ManageTagsView {
 
     private void ShowError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle("Invalid Tag");
-        alert.setHeaderText("Could not create tag");
+        alert.setTitle("Tag Error");
+        alert.setHeaderText("Could not update tags");
         alert.setContentText(message);
         alert.showAndWait();
     }
