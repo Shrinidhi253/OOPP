@@ -49,7 +49,7 @@ public class TagParser {
 
         while (ptr < text.length()) {
             char ch = text.charAt(ptr);
-            //Tags are matched case-insensitively, so count any letter run and let TagRegistry.getTagOf
+            //Tags are case-sensitive, so only an exact keyword match is accepted by getTagOf.
             if (!Character.isLetter(ch)) {
                 break;
             }

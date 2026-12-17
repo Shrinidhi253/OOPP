@@ -51,7 +51,7 @@ public final class NoteLine {
     /** Returns whether this line contains the given tag. */
     public boolean HasTag(Tag tag) {
         for (TextSegment segment : segments) {
-            if (segment.getTag().isPresent() && segment.getTag().get() == tag) {
+            if (segment.getTag().isPresent() && segment.getTag().get().equals(tag)) {
                 return true;
             }
         }
