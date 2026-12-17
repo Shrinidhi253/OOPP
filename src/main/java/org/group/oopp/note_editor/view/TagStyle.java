@@ -15,14 +15,6 @@ public class TagStyle {
     private final String defaultHex = "#000000";
     private final String invalidHex = "#bab3b9";
 
-    public String getDefaultColour() {
-        return defaultHex;
-    }
-
-    public void setTagColour(Tag tag, String hex) {
-        tag.setColour(hex);
-    }
-
     /**@return the tag's hex colour*/
     public String getTagColour(Tag tag) {
         return tag.getColour();

@@ -2,24 +2,17 @@
 package org.group.oopp.note_editor.view;
 
 import java.util.List;
-import java.util.Optional;
 import javafx.geometry.Insets;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TextInputDialog;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
 import org.group.oopp.note_editor.model.TextModel;
-import org.group.oopp.note_editor.model.segment.TextSegment;
-import org.group.oopp.note_editor.model.segment.SpaceSegment;
-import org.group.oopp.note_editor.model.segment.DateSegment;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
-import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
 import org.group.oopp.note_editor.model.loading.NoteLinesLoader;
 
@@ -66,71 +59,6 @@ public class RightPanelView extends VBox implements TempListener {
             title,
             manageTagsButton
         );
-    }
-
-
-    /**
-     * Opens a dialog where the user can create a custom tag.
-     */
-    private void CreateCustomTag() {
-
-        TextInputDialog dialog = new TextInputDialog();
-
-        dialog.setTitle("Create Custom Tag");
-        dialog.setHeaderText("Create your own tag");
-        dialog.setContentText("Enter tag name:");
-
-        Optional<String> result = dialog.showAndWait();
-
-        if (result.isEmpty()) {
-            return;
-        }
-
-        String keyword = result.get().strip();
-
-        // Check that the name is not empty
-        if (keyword.isEmpty()) {
-            ShowTagError("Tag name cannot be empty.");
-            return;
-        }
-
-        // Check that the name only contains letters
-        if (!keyword.matches("\\p{L}+")) {
-            ShowTagError(
-                    "Tag names can only contain letters and cannot contain spaces."
-            );
-            return;
-        }
-
-        // Check whether the tag already exists
-        if (Tag.of(keyword).isPresent()) {
-            ShowTagError("This tag already exists.");
-            return;
-        }
-
-        // Create the custom tag with the default pink colour
-        Tag.createCustomTag(keyword, Tag.CUSTOM_TAG_COLOUR);
-
-        // Reparse the current note so the new tag is recognised immediately
-        TextModel model = TextModel.GetModel();
-
-        if (model.HasOpenNote()) {
-            model.SetText(model.GetText());
-        }
-    }
-
-    /**
-     * Shows an error when the user enters an invalid tag.
-     */
-    private void ShowTagError(String message) {
-
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-
-        alert.setTitle("Invalid Tag");
-        alert.setHeaderText("Could not create custom tag");
-        alert.setContentText(message);
-
-        alert.showAndWait();
     }
 
     private void ClearChildren() {

@@ -48,10 +48,6 @@ public class ManageTagsView {
         this.model = null;
     }
 
-    public ManageTagsView(TextModel model) {
-        this.model = model;
-    }
-
     public void Show() {
         stage = new Stage();
         stage.setTitle("Manage Tags");

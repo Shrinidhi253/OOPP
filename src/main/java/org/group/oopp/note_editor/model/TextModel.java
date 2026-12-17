@@ -36,10 +36,6 @@ public class TextModel {
             dueDate = Optional.empty();
         }
 
-        public Boolean HasTag(Tag tag) {
-            return tags.contains(tag);
-        }
-
         /** Returns the file path if the note is linked to a file. */
         public Optional<Path> GetPath() {
             return Optional.ofNullable(path);
@@ -50,36 +46,12 @@ public class TextModel {
         }
     }
 
-    public class SegmentCursor {
-        public TextSegment segment;
-        public int internalCursor;
-
-        protected SegmentCursor(TextSegment segment, int internalCursor) {
-            this.segment = segment;
-            this.internalCursor = internalCursor;
-        }
-    }
-
     private static TextModel self = new TextModel();
 
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
     private Optional<List<Note>> folderNotes = Optional.empty();
     private ArrayList<TempListener> tempListeners;
-
-    // This works on the currentNote
-    private Optional<SegmentCursor> CursorToSegmentCursor(int cursor) {
-        int length = 0;
-        Note note = currentNote.get();
-        for (TextSegment segment : note.textSegments) {
-            if (length + segment.getLength() > cursor) {
-                length += segment.getLength();
-                continue;
-            }
-            return Optional.of(new SegmentCursor(segment, cursor - length));
-        }
-        return Optional.empty();
-    }
 
     private TextModel() {
         this.notes = new ArrayList<Note>();
@@ -122,15 +94,6 @@ public class TextModel {
         return sb.toString();
     }
 
-    public int GetTextLength() {
-        Note note = currentNote.get();
-        int result = 0;
-        for (TextSegment segment : note.textSegments) {
-            result += segment.getText().length();
-        }
-        return result;
-    }
-
     public boolean HasOpenNote() {
         return currentNote.isPresent();
     }
@@ -157,25 +120,6 @@ public class TextModel {
     public String GetName() {
         Note note = currentNote.get();
         return note.name;
-    }
-
-    /**
-     * Updates the active note's name and notifies the views.
-     *
-     * @param name the new name of the note
-     */
-    public void SetName(final String name) {
-        Note note = currentNote.get();
-        note.name = name;
-        UpdateTempListeners();
-    }
-
-    public Optional<Note> GetNote(int noteIndex) {
-        assert (noteIndex > 0);
-        if (noteIndex >= notes.size()) {
-            return Optional.empty();
-        }
-        return Optional.of(notes.get(noteIndex));
     }
 
     public Iterable<Note> GetNoteIterable() {
@@ -253,17 +197,8 @@ public class TextModel {
         return note;
     }
 
-    public void CloseNote(Note note) {
-        currentNote = Optional.empty();
-        UpdateTempListeners();
-    }
-
     public void AddTempListener(TempListener listener) {
         tempListeners.add(listener);
-    }
-
-    public void RemoveTempListener(TempListener listener) {
-        tempListeners.remove(listener);
     }
 
     private void UpdateTempListeners() {
