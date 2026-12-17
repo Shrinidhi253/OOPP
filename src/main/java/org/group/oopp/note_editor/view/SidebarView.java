@@ -14,6 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
@@ -38,12 +39,14 @@ public class SidebarView extends VBox implements NoteListener {
      * Creates the sidebar for browsing and opening notes.
      * @param openNoteAction the action used to open a selected note
      * @param newNote the button that starts a new note
+     * @param openFile the button that opens a single note file
      * @param openFolder the button that opens the folder chooser
      * @param notesRoot the root MeetingNotes directory
      */
     public SidebarView(
             Consumer<Note> openNoteAction,
             Button newNote,
+            Button openFile,
             Button openFolder,
             Path notesRoot) {
         super(20);
@@ -58,7 +61,12 @@ public class SidebarView extends VBox implements NoteListener {
         appName.setFont(Font.font("Arial", 22));
 
         newNote.setMaxWidth(Double.MAX_VALUE);
+        openFile.setMaxWidth(Double.MAX_VALUE);
         openFolder.setMaxWidth(Double.MAX_VALUE);
+
+        VBox openActions = new VBox(5, openFile, openFolder);
+        HBox.setHgrow(openFile, Priority.ALWAYS);
+        HBox.setHgrow(openFolder, Priority.ALWAYS);
 
         TextField searchField = new TextField();
         searchField.setPromptText("Search notes...");
@@ -87,7 +95,7 @@ public class SidebarView extends VBox implements NoteListener {
         treeView.setShowRoot(false);
         all.setExpanded(true);
         recent.setExpanded(true);
-        getChildren().addAll(appName, newNote, openFolder, searchField, treeView);
+        getChildren().addAll(appName, newNote, openActions, searchField, treeView);
 
         TextModel.GetModel().AddNoteListener(this);
         this.UpdateNotes(); // here in case there were already notes in the TextModel before

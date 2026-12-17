@@ -26,6 +26,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
+import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
@@ -39,7 +40,7 @@ public class EditorView extends VBox implements NoteListener {
     private final ToggleButton notesButton;
     private final ToggleButton boardButton;
 
-    public EditorView(Button saveButton, Button openButton) {
+    public EditorView(Button saveButton) {
         super(10);
 
         // MITTENPANEL - TEXTEDITOR
@@ -81,7 +82,7 @@ public class EditorView extends VBox implements NoteListener {
 
         HBox viewSwitch = new HBox(notesButton, boardButton); // Add the toggle buttons to the view.
 
-        toolbar.getChildren().addAll(fileName, spacer, viewSwitch, openButton, saveButton);
+        toolbar.getChildren().addAll(fileName, spacer, viewSwitch, saveButton);
         // Leave room for the help button when the Board fills the window.
         toolbar.paddingProperty()
                 .bind(
@@ -179,17 +180,17 @@ public class EditorView extends VBox implements NoteListener {
                         16,
                         BuildHelpSection(
                                 "1. Write and save your first note",
-                                """
+                                String.format("""
                                 Click Notes at the top of the window, then click inside the white
                                 editor and start typing. Click + New Note on the left whenever
                                 you want to start a separate note.
 
                                 Click Save in the toolbar. The first time you save, enter a name,
                                 such as Weekly Planning, and confirm. To find that note later,
-                                click its name in the left sidebar or use Open in the toolbar.
+                                click its name in the left sidebar or click "%s Open File".
 
                                 While typing, you can also press Ctrl+S on Windows or Cmd+S on Mac.
-                                """),
+                                """, ButtonController.fileIcon)),
                         BuildHelpSection(
                                 "2. Mark tasks, decisions, and deadlines",
                                 """
@@ -234,7 +235,18 @@ public class EditorView extends VBox implements NoteListener {
                                 Add Tag. You can now use it in a note:
 
                                 QUESTION Who will lead the next meeting?
-                                """));
+                                """),
+                        BuildHelpSection(
+                                "5. Saving to and opening folders",
+                                String.format("""
+                                By default all your notes are saved to the "~/MeetingNotes" directory.
+                                If you want to organise your notes, click on "%s Open Folder" and navigate to the
+                                folder where you want to save your note.
+                                
+                                When you have a folder opened, the board view will load notes only from that specific folder.  
+                                """, ButtonController.folderIcon)
+                                )
+                        );
         instructions.setPadding(new Insets(12));
         ScrollPane guide = new ScrollPane(instructions);
         guide.setFitToWidth(true);
@@ -315,7 +327,7 @@ public class EditorView extends VBox implements NoteListener {
                 !showBoard); // setManaged false makes sure that board can occupy the space that was
         // previously notesView's
 
-        // The board only shows the view switch, Open and Save.
+        // The board only shows the view switch and Save.
         fileName.setVisible(!showBoard);
         fileName.setManaged(!showBoard);
     }

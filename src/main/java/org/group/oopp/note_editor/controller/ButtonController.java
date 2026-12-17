@@ -31,6 +31,8 @@ public class ButtonController {
      * Creates a controller for saving and opening notes.
      */
     private Path activeNotesDirectory = FileService.notesDirectory();
+    public static final String fileIcon = "\uD83D\uDDCB";
+    public static final String folderIcon = "\uD83D\uDDC0";
 
     public ButtonController() {}
 
@@ -298,7 +300,7 @@ public class ButtonController {
     }
 
     public Button BuildOpenButton(Stage stage) {
-        Button open = new Button("Open file");
+        Button open = new Button(ButtonController.fileIcon + " Open File");
         open.setOnAction(event -> HandleOpen(stage));
         return open;
     }
@@ -310,7 +312,7 @@ public class ButtonController {
      * @return the Open Folder button
      */
     public Button BuildOpenFolderButton(Stage stage) {
-        Button openFolder = new Button("Open Folder");
+        Button openFolder = new Button(ButtonController.folderIcon + " Open Folder");
         openFolder.setOnAction(event -> HandleOpenFolder(stage));
         return openFolder;
     }

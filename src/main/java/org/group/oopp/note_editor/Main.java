@@ -36,7 +36,7 @@ public class Main extends Application {
         Button openButton = buttonController.BuildOpenButton(primaryStage);
         Button newNoteButton = buttonController.BuildNewNoteButton(primaryStage);
 
-        EditorView editor = new EditorView(saveButton, openButton);
+        EditorView editor = new EditorView(saveButton);
 
         new KeyboardController(editor.getTextArea(), saveButton);
 
@@ -51,6 +51,7 @@ public class Main extends Application {
                 new SidebarView(
                         buttonController::OpenNote,
                         newNoteButton,
+                        openButton,
                         openFolderButton,
                         buttonController.GetActiveNotesDirectory());
         buttonController.NewNote();
