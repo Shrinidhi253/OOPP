@@ -106,6 +106,8 @@ public class TagParser {
             try {
                 segment = ParseAny(ptr, text);
             } catch (Exception e) {
+                // No parser could consume this position; stop reading the date.
+                break;
             }
             if (segment instanceof SpaceSegment 
                     && segment.getText().contains("\n")) {

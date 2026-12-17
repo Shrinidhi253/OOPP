@@ -60,10 +60,12 @@ public final class LoaderForDirectory implements NoteLinesLoader {
                     lines.addAll(NoteLine.Split(parseResult.segments));
                 } catch (IOException exception) {
                     // Skip unreadable files; the other notes should still be shown.
+                    continue;
                 }
             }
         } catch (IOException exception) {
             // The folder could not be listed; return the lines collected so far.
+            return lines;
         }
 
         return lines;
