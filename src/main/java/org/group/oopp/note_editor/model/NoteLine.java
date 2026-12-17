@@ -7,6 +7,7 @@ import java.util.List;
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.InvalidSegment;
+import org.group.oopp.note_editor.model.segment.DateSegment;
 
 /**
  * <p>One line of a note together with the tags that appear on it.</p>
@@ -67,22 +68,19 @@ public final class NoteLine {
     public String TextFor(Tag tag) {
         StringBuilder mainText = new StringBuilder();
         StringBuilder dateText = new StringBuilder();
-        StringBuilder current = mainText;
 
         for (TextSegment segment : segments) {
-            if (segment instanceof InvalidSegment) {
+            if (segment instanceof InvalidSegment
+                    || segment.getTag().isPresent()) {
                 continue;
             }
-            if (segment.getTag().isPresent()) {
-                Tag segmentTag = segment.getTag().get();
-                if (!mainText.isEmpty()) {
-                    current = (Tag.DEADLINE.equals(segmentTag)) ? dateText : mainText;
-                }
+            if (segment instanceof DateSegment) {
+                dateText.append(segment.getText());
             } else {
-                current.append(segment.getText());
+                mainText.append(segment.getText());
             }
         }
-        dateText.insert(0, "\"" + mainText.toString() + "\": ");
-        return (Tag.DEADLINE.equals(tag)) ? dateText.toString() : mainText.toString();
+        dateText.insert(0, "\"" + mainText.toString().trim() + "\": ");
+        return (Tag.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
     }
 }
