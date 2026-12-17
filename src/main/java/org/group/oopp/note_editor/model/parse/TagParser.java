@@ -3,8 +3,8 @@ package org.group.oopp.note_editor.model.parse;
 
 import java.util.Optional;
 
-import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TagRegistry;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;

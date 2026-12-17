@@ -2,7 +2,7 @@
 package org.group.oopp.note_editor.model.parse;
 
 import java.util.ArrayList;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 
 // This is an interface packet between the TagParser and the TextModel, DO NOT CHANGE.

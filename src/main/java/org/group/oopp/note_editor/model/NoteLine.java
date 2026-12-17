@@ -8,6 +8,8 @@ import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.InvalidSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 
 /**
  * <p>One line getTagOf a note together with the tags that appear on it.</p>

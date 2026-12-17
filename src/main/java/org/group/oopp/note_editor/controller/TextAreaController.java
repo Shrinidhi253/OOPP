@@ -2,8 +2,8 @@
 package org.group.oopp.note_editor.controller;
 
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.model.HighlightedPiece;
-import org.group.oopp.note_editor.model.Highlighter;
+import org.group.oopp.note_editor.model.highlight.HighlightedPiece;
+import org.group.oopp.note_editor.model.highlight.Highlighter;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.TagStyle;

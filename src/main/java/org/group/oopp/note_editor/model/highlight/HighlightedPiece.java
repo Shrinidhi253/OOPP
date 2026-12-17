@@ -1,5 +1,7 @@
 /* (C)2026 */
-package org.group.oopp.note_editor.model;
+package org.group.oopp.note_editor.model.highlight;
+
+import org.group.oopp.note_editor.model.tag.Tag;
 
 import java.util.Optional;
 

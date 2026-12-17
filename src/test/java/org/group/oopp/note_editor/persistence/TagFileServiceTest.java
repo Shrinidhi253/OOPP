@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 import org.group.oopp.note_editor.model.TagConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

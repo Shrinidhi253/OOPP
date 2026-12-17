@@ -9,7 +9,7 @@ import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

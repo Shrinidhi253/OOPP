@@ -2,7 +2,7 @@
 package org.group.oopp.note_editor.model.segment;
 
 import java.util.Optional;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 
 public abstract class TextSegment {
     protected String text;

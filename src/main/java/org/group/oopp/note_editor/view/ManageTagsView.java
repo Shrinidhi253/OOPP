@@ -3,8 +3,8 @@
 package org.group.oopp.note_editor.view;
 
 import java.io.IOException;
-import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TagRegistry;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.TagFileService;
 

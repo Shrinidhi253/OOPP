@@ -1,5 +1,5 @@
 /* (C)2026 */
-package org.group.oopp.note_editor.model;
+package org.group.oopp.note_editor.model.tag;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

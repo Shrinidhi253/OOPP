@@ -6,8 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TagRegistry;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 
 /**
  * Persists the tag registry to a CSV file inside the meeting notes directory.

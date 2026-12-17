@@ -16,7 +16,7 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.stage.Window;
-import org.group.oopp.note_editor.model.TagRegistry;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 
 /** Builds the help button and shows the tutorial dialog. */
 public final class HelpView {

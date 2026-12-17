@@ -2,7 +2,7 @@
 package org.group.oopp.note_editor.view;
 
 import java.util.Optional;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 
 /**
  * <p>Applies tag colours to the editor text.</p>

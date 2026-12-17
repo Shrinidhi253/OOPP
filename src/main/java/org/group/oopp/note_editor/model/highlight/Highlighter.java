@@ -1,7 +1,8 @@
-package org.group.oopp.note_editor.model;
+package org.group.oopp.note_editor.model.highlight;
 
 import java.util.ArrayList;
 
+import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.InvalidSegment;
 

@@ -2,7 +2,7 @@
 package org.group.oopp.note_editor.model.segment;
 
 import java.util.Optional;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 
 // TODO(TeYo): add an actual date representation within this type
 public class DateSegment extends TextSegment {
