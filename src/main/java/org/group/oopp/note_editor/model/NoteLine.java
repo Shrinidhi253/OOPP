@@ -6,6 +6,8 @@ import java.util.List;
 
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.segment.InvalidSegment;
+import org.group.oopp.note_editor.model.segment.DateSegment;
 
 /**
  * <p>One line of a note together with the tags that appear on it.</p>
@@ -59,29 +61,26 @@ public final class NoteLine {
     /**
      * Returns this line's text for the given tag, without the tag keyword itself.
      *
-     * <p>e.g. {@code DUE} and {@code DEADLINE} use the text after their tag, so a line like
-     * {@code "TODO Buy milk DUE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"20 March"</b> for DUE.
+     * <p>e.g. {@code DEADLINE} use the text after their tag, so a line like
+     * {@code "TODO Buy milk DEADLINE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"\"Buy milk\": 20 March"</b> for DEADLINE.
      * </p>
      */
     public String TextFor(Tag tag) {
         StringBuilder mainText = new StringBuilder();
         StringBuilder dateText = new StringBuilder();
-        StringBuilder current = mainText;
 
         for (TextSegment segment : segments) {
-            if (segment.getTag().isPresent()) {
-                Tag segmentTag = segment.getTag().get();
-                current =
-                        (Tag.DUE.equals(segmentTag) || Tag.DEADLINE.equals(segmentTag))
-                                ? dateText
-                                : mainText;
+            if (segment instanceof InvalidSegment
+                    || segment.getTag().isPresent()) {
+                continue;
+            }
+            if (segment instanceof DateSegment) {
+                dateText.append(segment.getText());
             } else {
-                current.append(segment.getText());
+                mainText.append(segment.getText());
             }
         }
-
-        StringBuilder result =
-                (Tag.DUE.equals(tag) || Tag.DEADLINE.equals(tag)) ? dateText : mainText;
-        return result.toString();
+        dateText.insert(0, "\"" + mainText.toString().trim() + "\": ");
+        return (Tag.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
     }
 }

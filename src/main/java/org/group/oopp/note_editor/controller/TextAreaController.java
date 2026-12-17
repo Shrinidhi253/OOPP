@@ -71,7 +71,7 @@ public class TextAreaController implements TempListener {
             int end = Math.min(piece.end(), textLength);
 
             if (start < end) {
-                String css = style.getCssStyle(piece.tag());
+                String css = piece.isInvalid() ? style.getInvalidCssStyle() : style.getCssStyle(piece.tag());
                 textArea.setStyle(start, end, css);
             }
         }

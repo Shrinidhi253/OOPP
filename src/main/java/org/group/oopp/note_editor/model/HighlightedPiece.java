@@ -16,4 +16,4 @@ import java.util.Optional;
  * @param end   index after the last character (exclusive)
  * @param tag   the tag this range represents, or empty for plain text
  */
-public record HighlightedPiece(int start, int end, Optional<Tag> tag) {}
+public record HighlightedPiece(int start, int end, Optional<Tag> tag, boolean isInvalid) {}
