@@ -7,7 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TagConfiguration;
+import org.group.oopp.note_editor.model.TagRegistry;
 
 /**
  * Persists the tag registry to a CSV file inside the meeting notes directory.
@@ -58,7 +58,7 @@ public class TagFileService {
 
         //Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
-        for (Tag tag : Tag.getDefaultTags()) {
+        for (Tag tag : TagRegistry.getDefaultTags()) {
             csv.append(tag.getKeyword()).append(',').append(tag.getColour()).append('\n');
         }
 
@@ -108,7 +108,7 @@ public class TagFileService {
      * @throws IOException if the file cannot be read
      */
     public void loadTags(Path path) throws IOException {
-        List<TagConfiguration> tagsConfigs = new ArrayList<>();
+        List<Tag> tags = new ArrayList<>();
 
         //Go through all lines in the file (specified by the path, i.e. the tags.csv file)
         for (String line : Files.readAllLines(path)) {
@@ -120,20 +120,20 @@ public class TagFileService {
             String keyword = parts[0].trim();
             String colour = parts[1].trim();
 
-            //check that the keyword and colour match the required formats before adding them to tagsConfigs list
+            //check that the keyword and colour match the required formats before adding them to tags list
             if (keyword.matches("\\p{L}+") && colour.matches("#[0-9A-Fa-f]{6}")) {
-                tagsConfigs.add(new TagConfiguration(keyword, colour));
+                tags.add(new Tag(keyword, colour));
             }
         }
 
-        //Ask Tag to replace it's current registry with the loaded tags.
-        Tag.replaceAll(tagsConfigs);
+        //Ask TagRegistry to replace its current registry with the loaded tags.
+        TagRegistry.replaceAll(tags);
     }
 
     private void writeTags(Path path) throws IOException {
         //Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
-        for (Tag tag : Tag.all()) {
+        for (Tag tag : TagRegistry.all()) {
             csv.append(tag.getKeyword()).append(',').append(tag.getColour()).append('\n');
         }
 

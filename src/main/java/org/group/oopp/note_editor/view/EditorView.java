@@ -26,7 +26,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 
@@ -277,7 +277,7 @@ public class EditorView extends VBox implements NoteListener {
             body.getChildren().add(new Text(text.substring(position, tags.start())));
 
             Text tag = new Text(tags.group());
-            tag.setStyle(tagStyle.getCssStyle(Tag.of(tags.group())));
+            tag.setStyle(tagStyle.getCssStyle(TagRegistry.of(tags.group())));
             body.getChildren().add(tag);
 
             position = tags.end();

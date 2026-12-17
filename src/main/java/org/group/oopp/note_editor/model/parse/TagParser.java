@@ -4,6 +4,7 @@ package org.group.oopp.note_editor.model.parse;
 import java.util.Optional;
 
 import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
@@ -48,7 +49,7 @@ public class TagParser {
 
         while (ptr < text.length()) {
             char ch = text.charAt(ptr);
-            //Tags are matched case-insensitively, so count any letter run and let Tag.of
+            //Tags are matched case-insensitively, so count any letter run and let TagRegistry.of
             if (!Character.isLetter(ch)) {
                 break;
             }
@@ -56,7 +57,7 @@ public class TagParser {
             ptr++;
         }
         String str = sb.toString();
-        Optional<Tag> maybeTag = Tag.of(str);
+        Optional<Tag> maybeTag = TagRegistry.of(str);
         if (maybeTag.isPresent()) {
             return Optional.of(new TagSegment(maybeTag.get(), str));
         } else {
@@ -124,7 +125,7 @@ public class TagParser {
             return false;
         }
         if (lastSegment.get().getTag().isPresent()) {
-            return lastSegment.get().getTag().get().equals(Tag.DEADLINE);
+            return lastSegment.get().getTag().get().equals(TagRegistry.DEADLINE);
         }
         return false;
     }

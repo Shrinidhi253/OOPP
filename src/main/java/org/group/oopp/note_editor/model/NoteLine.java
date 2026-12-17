@@ -81,6 +81,6 @@ public final class NoteLine {
             }
         }
         dateText.insert(0, "\"" + mainText.toString().trim() + "\": ");
-        return (Tag.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
+        return (TagRegistry.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
     }
 }

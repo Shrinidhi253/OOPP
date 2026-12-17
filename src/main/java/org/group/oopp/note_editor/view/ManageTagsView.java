@@ -4,6 +4,7 @@ package org.group.oopp.note_editor.view;
 
 import java.io.IOException;
 import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.TagFileService;
 
@@ -90,7 +91,7 @@ public class ManageTagsView {
             String keyword = tagInput.getText().trim();
 
             try {
-                Tag.createCustomTag(keyword, selectedColour);
+                TagRegistry.createCustomTag(keyword, selectedColour);
                 new TagFileService().saveTags();
                 tagInput.clear();
                 RefreshList();
@@ -141,7 +142,7 @@ public class ManageTagsView {
     private void RefreshList() {
         tagList.getChildren().clear();
 
-        for (Tag tag : Tag.all()) {
+        for (Tag tag : TagRegistry.all()) {
             HBox row = new HBox(10);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(5));
@@ -171,7 +172,7 @@ public class ManageTagsView {
     }
 
     private void DeleteTag(Tag tag) {
-        Tag.removeTag(tag);
+        TagRegistry.removeTag(tag);
 
         //Update tags.csv with the deletion
         try {

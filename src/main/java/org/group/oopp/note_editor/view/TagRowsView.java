@@ -12,6 +12,7 @@ import javafx.scene.text.Text;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.loading.LoaderForActiveNote;
 import org.group.oopp.note_editor.model.loading.NoteLinesLoader;
@@ -83,7 +84,7 @@ public class TagRowsView extends VBox implements NoteListener {
     private void UpdateTagLines() {
         List<NoteLine> lines = loader.Load();
         ClearChildren();
-        for (Tag tag : Tag.all()) {
+        for (Tag tag : TagRegistry.all()) {
             Text label = new Text(tag.getKeyword());
             label.setStyle("-fx-font-weight: bold;" + 
                            "-fx-fill:" + tag.getColour() + ";");

@@ -18,6 +18,7 @@ import javafx.scene.layout.VBox;
 import org.group.oopp.note_editor.model.Note;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.loading.LoaderForDirectory;
@@ -67,9 +68,7 @@ public class BoardView extends ScrollPane implements NoteListener {
      * the currently open note so unsaved edits are shown too.
      */
     public void Refresh() {
-        List<Tag> tags =
-                Tag.all(); // get tags fresh everytime you refresh because new tags could have
-        // been added.
+        List<Tag> tags = TagRegistry.all(); // get tags fresh everytime you refresh because new tags could have been added.
         Map<Tag, List<String>> cards = LoadCards(tags);
 
         columns.getChildren().clear();
