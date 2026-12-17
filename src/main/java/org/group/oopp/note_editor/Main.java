@@ -19,6 +19,7 @@ import org.group.oopp.note_editor.view.EditorView;
 import org.group.oopp.note_editor.view.TagRowsView;
 import org.group.oopp.note_editor.view.SidebarView;
 import org.group.oopp.note_editor.view.TagStyle;
+import org.group.oopp.note_editor.view.ToolbarButtons;
 
 public class Main extends Application {
 
@@ -32,9 +33,9 @@ public class Main extends Application {
 
         ButtonController buttonController = new ButtonController();
 
-        Button saveButton = buttonController.BuildSaveButton(primaryStage);
-        Button openButton = buttonController.BuildOpenButton(primaryStage);
-        Button newNoteButton = buttonController.BuildNewNoteButton(primaryStage);
+        Button saveButton = ToolbarButtons.BuildSaveButton(() -> buttonController.HandleSave(primaryStage));
+        Button openButton = ToolbarButtons.BuildOpenButton(() -> buttonController.HandleOpen(primaryStage));
+        Button newNoteButton = ToolbarButtons.BuildNewNoteButton(() -> buttonController.OnNewNote(primaryStage));
 
         EditorView editor = new EditorView(saveButton);
 
@@ -46,7 +47,9 @@ public class Main extends Application {
         BorderPane root = new BorderPane();
 
         buttonController.LoadSavedNotes(primaryStage);
-        Button openFolderButton = buttonController.BuildOpenFolderButton(primaryStage);
+        Button openFolderButton =
+                ToolbarButtons.BuildOpenFolderButton(
+                        () -> buttonController.HandleOpenFolder(primaryStage));
         SidebarView sideBar =
                 new SidebarView(
                         buttonController::OpenNote,

@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextInputDialog;
 import javafx.stage.DirectoryChooser;
@@ -31,8 +30,6 @@ public class ButtonController {
      * Creates a controller for saving and opening notes.
      */
     private Path activeNotesDirectory = FileService.notesDirectory();
-    public static final String fileIcon = "\uD83D\uDDCB";
-    public static final String folderIcon = "\uD83D\uDDC0";
 
     public ButtonController() {}
 
@@ -293,36 +290,12 @@ public class ButtonController {
         return folderNotes;
     }
 
-    public Button BuildSaveButton(Stage stage) {
-        Button save = new Button("Save");
-        save.setOnAction(event -> HandleSave(stage));
-        return save;
-    }
-
-    public Button BuildOpenButton(Stage stage) {
-        Button open = new Button(ButtonController.fileIcon + " Open File");
-        open.setOnAction(event -> HandleOpen(stage));
-        return open;
-    }
-
-    /**
-     * Creates the button that opens the folder chooser.
-     *
-     * @param stage the window that owns the chooser
-     * @return the Open Folder button
-     */
-    public Button BuildOpenFolderButton(Stage stage) {
-        Button openFolder = new Button(ButtonController.folderIcon + " Open Folder");
-        openFolder.setOnAction(event -> HandleOpenFolder(stage));
-        return openFolder;
-    }
-
     /**
      * Lets the user select an existing folder within MeetingNotes.
      *
      * @param owner the window that owns the chooser and any error dialog
      */
-    private void HandleOpenFolder(Window owner) {
+    public void HandleOpenFolder(Window owner) {
         DirectoryChooser chooser = new DirectoryChooser();
         chooser.setTitle("Open MeetingNotes folder");
 
@@ -365,15 +338,12 @@ public class ButtonController {
 
     // MOSE------------------------
 
-    public Button BuildNewNoteButton(Stage stage) {
-        Button newNote = new Button("+ New Note");
-
-        newNote.setOnAction(e -> OnNewNote(stage));
-
-        return newNote;
-    }
-
-    private void OnNewNote(Stage stage) {
+    /**
+     * Asks about unsaved changes before starting a new note.
+     *
+     * @param stage the window that owns the confirmation dialog
+     */
+    public void OnNewNote(Stage stage) {
         TextModel model = TextModel.GetModel();
 
         // Kontrollera om det redan finns en öppen anteckning

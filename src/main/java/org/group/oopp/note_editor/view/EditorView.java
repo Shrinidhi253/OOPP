@@ -26,7 +26,6 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.controller.ButtonController;
 import org.group.oopp.note_editor.model.TagRegistry;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
@@ -190,7 +189,7 @@ public class EditorView extends VBox implements NoteListener {
                                 click its name in the left sidebar or click "%s Open File".
 
                                 While typing, you can also press Ctrl+S on Windows or Cmd+S on Mac.
-                                """, ButtonController.fileIcon)),
+                                """, ToolbarButtons.fileIcon)),
                         BuildHelpSection(
                                 "2. Mark tasks, decisions, and deadlines",
                                 """
@@ -244,7 +243,7 @@ public class EditorView extends VBox implements NoteListener {
                                 folder where you want to save your note.
                                 
                                 When you have a folder opened, the board view will load notes only from that specific folder.  
-                                """, ButtonController.folderIcon)
+                                """, ToolbarButtons.folderIcon)
                                 )
                         );
         instructions.setPadding(new Insets(12));
