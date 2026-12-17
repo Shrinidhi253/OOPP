@@ -134,8 +134,8 @@ public class TagParser {
         FullParseResult result = new FullParseResult();
         int ptr = 0;
         TextSegment segment = null;
-        boolean hasParsedAWordSegment = false;
-        boolean validWordsFinished = false;
+        boolean hasParsedAWordSegment = false; // resets after every newline
+        boolean validWordsFinished = false; // resets after every newline
         while (ptr < text.length()) {
             // TODO(TeYo): figure out exactly what to do with this shit
             try {
@@ -157,6 +157,10 @@ public class TagParser {
                 result.tags.add(maybeTag.get());
             }
             
+            if (segment instanceof SpaceSegment && segment.getText().contains("\n")) {
+                hasParsedAWordSegment = false;
+                validWordsFinished = false;
+            }
             if (validWordsFinished && segment instanceof WordSegment) {
                 result.segments.add(new InvalidSegment(segment));
             } else {
