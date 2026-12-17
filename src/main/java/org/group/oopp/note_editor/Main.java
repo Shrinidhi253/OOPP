@@ -16,6 +16,7 @@ import org.group.oopp.note_editor.controller.TextAreaController;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.TagFileService;
 import org.group.oopp.note_editor.view.EditorView;
+import org.group.oopp.note_editor.view.HelpView;
 import org.group.oopp.note_editor.view.TagRowsView;
 import org.group.oopp.note_editor.view.SidebarView;
 import org.group.oopp.note_editor.view.TagStyle;
@@ -74,7 +75,7 @@ public class Main extends Application {
         rightPanel.managedProperty().bind(notesViewActive);
 
         // FÖNSTER
-        Button helpButton = editor.BuildHelpButton();
+        Button helpButton = HelpView.BuildHelpButton();
         StackPane windowContent = new StackPane(root, helpButton);
         StackPane.setAlignment(helpButton, Pos.TOP_RIGHT);
         StackPane.setMargin(helpButton, new Insets(20, 20, 0, 0));
