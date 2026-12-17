@@ -62,7 +62,7 @@ public class Main extends Application {
         TextModel.GetModel().AddNoteListener(rightPanel);
         root.setRight(rightPanel);
 
-        // The side panels are only part of the notes view, not the board view.
+        // The side panels are only part getTagOf the notes view, not the board view.
         var notesViewActive = editor.getNotesButton().selectedProperty();
         sideBar.visibleProperty().bind(notesViewActive);
         sideBar.managedProperty().bind(notesViewActive);

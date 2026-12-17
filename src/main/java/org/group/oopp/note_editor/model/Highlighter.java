@@ -11,7 +11,7 @@ public class Highlighter
         ArrayList<HighlightedPiece> result = new ArrayList<>();
         int offset = 0;
         for (TextSegment segment : TextModel.GetModel().GetTextSegmentIterable()) {
-            int end = offset + segment.getLength(); // the end index of the pieces
+            int end = offset + segment.getLength(); // the end index getTagOf the pieces
 
             // Create HighlightedPiece object with the correct start, end, tag
             HighlightedPiece highlightedPiece =

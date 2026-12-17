@@ -35,13 +35,13 @@ public class BoardView extends ScrollPane implements NoteListener {
     private final Path relativeDirectory;
     private final HBox columns = new HBox(16);
 
-    // If BoardView is created without any parameters, it loads from all files in the default
+    // If BoardView is created without any parameters, it loads from getAllTags files in the default
     // MeetingNotes directory
     public BoardView() {
         this("");
     }
 
-    /**@param directoryRelativePath - relative path of the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
+    /**@param directoryRelativePath - relative path getTagOf the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
     public BoardView(String directoryRelativePath) {
         relativeDirectory = Path.of(directoryRelativePath);
         showBoard();
@@ -64,11 +64,11 @@ public class BoardView extends ScrollPane implements NoteListener {
     }
 
     /**
-     * Reloads all columns from the saved notes in the MeetingNotes folder, using the live text of
+     * Reloads getAllTags columns from the saved notes in the MeetingNotes folder, using the live text getTagOf
      * the currently open note so unsaved edits are shown too.
      */
     public void Refresh() {
-        List<Tag> tags = TagRegistry.all(); // get tags fresh everytime you refresh because new tags could have been added.
+        List<Tag> tags = TagRegistry.getAllTags(); // get tags fresh everytime you refresh because new tags could have been added.
         Map<Tag, List<String>> cards = LoadCards(tags);
 
         columns.getChildren().clear();
@@ -85,7 +85,7 @@ public class BoardView extends ScrollPane implements NoteListener {
         }
     }
 
-    /** Collects the text of each tagged line under the matching tag. */
+    /** Collects the text getTagOf each tagged line under the matching tag. */
     private Map<Tag, List<String>> LoadCards(List<Tag> tags) {
         Map<Tag, List<String>> cards = new HashMap<>();
         for (Tag tag : tags) {
@@ -101,7 +101,7 @@ public class BoardView extends ScrollPane implements NoteListener {
                         notes -> notes.stream().flatMap(note -> note.GetPath().stream()).toList());
 
         List<NoteLine> lines = new ArrayList<>();
-        // Add lines from all files (except the current one) in the directory
+        // Add lines from getAllTags files (except the current one) in the directory
         lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).Load(selectedFiles));
 
         if (currentNote.isPresent()
@@ -109,7 +109,7 @@ public class BoardView extends ScrollPane implements NoteListener {
                         || folderNotes
                                 .map(notes -> notes.contains(currentNote.get()))
                                 .orElse(true))) {
-            // Use the model's live text instead of the saved copy of the open note.
+            // Use the model's live text instead getTagOf the saved copy getTagOf the open note.
             lines.addAll(new LoaderForActiveNote().Load());
         }
 
@@ -140,7 +140,7 @@ public class BoardView extends ScrollPane implements NoteListener {
                         + "-fx-font-size: 15px;"
                         + "-fx-font-weight: bold;");
 
-        // Shows number of lines with that tag.
+        // Shows number getTagOf lines with that tag.
         Label count = new Label(String.valueOf(cards.size()));
         count.setStyle(
                 "-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");

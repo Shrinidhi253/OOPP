@@ -84,7 +84,7 @@ public class TagRowsView extends VBox implements NoteListener {
     private void UpdateTagLines() {
         List<NoteLine> lines = loader.Load();
         ClearChildren();
-        for (Tag tag : TagRegistry.all()) {
+        for (Tag tag : TagRegistry.getAllTags()) {
             Text label = new Text(tag.getKeyword());
             label.setStyle("-fx-font-weight: bold;" + 
                            "-fx-fill:" + tag.getColour() + ";");

@@ -30,7 +30,7 @@ class TagFileServiceTest {
         List<String> lines = Files.readAllLines(file);
         assertEquals("keyword,colour", lines.get(0));
 
-        //check for all default tags in the format "KEYWORD,#colour".
+        //check for getAllTags default tags in the format "KEYWORD,#colour".
         assertTrue(lines.contains("TODO,#ab713c"));
         assertTrue(lines.contains("DUE,#9f3cb0"));
         assertTrue(lines.contains("DEADLINE,#b03c3c"));

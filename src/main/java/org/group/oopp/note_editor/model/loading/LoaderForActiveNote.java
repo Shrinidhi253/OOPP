@@ -6,7 +6,7 @@ import java.util.List;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.TextModel;
 
-/** Loads the note lines of the currently open note. */
+/** Loads the note lines getTagOf the currently open note. */
 public final class LoaderForActiveNote implements NoteLinesLoader {
 
     @Override

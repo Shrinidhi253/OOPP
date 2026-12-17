@@ -224,7 +224,7 @@ public class ButtonController {
      *
      * @param owner the window that owns the dialog
      * @param title the dialog title
-     * @param header a short description of the problem
+     * @param header a short description getTagOf the problem
      * @param exception the error containing more details
      */
     private void ShowFileError(Window owner, String title, String header, Exception exception) {

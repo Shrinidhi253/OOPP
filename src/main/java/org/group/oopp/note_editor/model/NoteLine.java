@@ -10,9 +10,9 @@ import org.group.oopp.note_editor.model.segment.InvalidSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
 
 /**
- * <p>One line of a note together with the tags that appear on it.</p>
+ * <p>One line getTagOf a note together with the tags that appear on it.</p>
  *
- * <p>{@link TextSegment}s are small pieces of words/characters produced by the parser, e.g. buy, DEADLINE, " " (space) etc.
+ * <p>{@link TextSegment}s are small pieces getTagOf words/characters produced by the parser, e.g. buy, DEADLINE, " " (space) etc.
  * A single {@code NoteLine} owns only the segments in that line.</p>
  */
 public final class NoteLine {
@@ -25,14 +25,14 @@ public final class NoteLine {
     /** Splits parsed note segments into lines.
      *
      * @param segments -
-     * @return list of {@code NoteLine}s - Each {@code NoteLine} is a group of segments in a single line on the note.
+     * @return list getTagOf {@code NoteLine}s - Each {@code NoteLine} is a group getTagOf segments in a single line on the note.
      * */
     public static List<NoteLine> Split(Iterable<TextSegment> segments) {
         List<NoteLine> lines = new ArrayList<>();
         List<TextSegment> currentLine = new ArrayList<>();
 
         for (TextSegment segment : segments) {
-            //if encountered a new-line character, add the current list of segments as a single NoteLine to the lines list.
+            //if encountered a new-line character, add the current list getTagOf segments as a single NoteLine to the lines list.
             if (segment instanceof SpaceSegment && segment.getText().contains("\n")) {
                 lines.add(new NoteLine(currentLine));
                 currentLine = new ArrayList<>(); //reset the current line segments list
@@ -41,7 +41,7 @@ public final class NoteLine {
             }
         }
 
-        if (!currentLine.isEmpty()) { //to make sure that the line tracked at the end of the loop is also added
+        if (!currentLine.isEmpty()) { //to make sure that the line tracked at the end getTagOf the loop is also added
             lines.add(new NoteLine(currentLine));
         }
 

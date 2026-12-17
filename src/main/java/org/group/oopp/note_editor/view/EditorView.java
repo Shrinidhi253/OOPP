@@ -98,7 +98,7 @@ public class EditorView extends VBox implements NoteListener {
         notesPane = new StackPane(scrollPane, BuildEmptyNoteHint());
         boardView = new BoardView();
 
-        // Only one of the notes editor and the board is visible at a time.
+        // Only one getTagOf the notes editor and the board is visible at a time.
         StackPane content = new StackPane(notesPane, boardView);
         VBox.setVgrow(content, Priority.ALWAYS);
 
@@ -277,7 +277,7 @@ public class EditorView extends VBox implements NoteListener {
             body.getChildren().add(new Text(text.substring(position, tags.start())));
 
             Text tag = new Text(tags.group());
-            tag.setStyle(tagStyle.getCssStyle(TagRegistry.of(tags.group())));
+            tag.setStyle(tagStyle.getCssStyle(TagRegistry.getTagOf(tags.group())));
             body.getChildren().add(tag);
 
             position = tags.end();

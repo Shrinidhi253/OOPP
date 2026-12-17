@@ -36,7 +36,7 @@ public final class Note {
     /**
      * Creates a draft note that is not linked to a file.
      *
-     * @param displayName the name of the note displayed on the editor.
+     * @param displayName the name getTagOf the note displayed on the editor.
      */
     public Note(final String displayName) {
         this(displayName, null);
@@ -61,7 +61,7 @@ public final class Note {
         return displayName;
     }
 
-    /** Returns the parsed segments of the note. */
+    /** Returns the parsed segments getTagOf the note. */
     public List<TextSegment> GetSegments() {
         return textSegments;
     }
@@ -76,9 +76,9 @@ public final class Note {
     }
 
     /**
-     * Replaces the note content with the parsed form of the given text.
+     * Replaces the note content with the parsed form getTagOf the given text.
      *
-     * @param text the new text of the note
+     * @param text the new text getTagOf the note
      */
     public void UpdateText(final String text) {
         FullParseResult parseResult = TagParser.Parse(text);

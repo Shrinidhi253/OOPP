@@ -4,7 +4,6 @@ package org.group.oopp.note_editor.model;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -12,7 +11,7 @@ import java.util.Optional;
  * <p>Facade over the tags in memory.</p>
  *
  * <p>All tag lookup, creation, removal and replacement goes through this class. It hides the
- * backing map, keyword normalisation and the seeding of the default tags, so parsers and views
+ * backing map, keyword normalisation and the seeding getTagOf the default tags, so parsers and views
  * only need to ask by keyword or iterate over the registered tags.</p>
  *
  * <p>Tags in this class only have runtime-persistence</p>
@@ -63,7 +62,7 @@ public final class TagRegistry {
         return tag;
     }
 
-    /**Removes the tag from the runtime memory of the system/ TagRegistry*/
+    /**Removes the tag from the runtime memory getTagOf the system/ TagRegistry*/
     public static void removeTag(Tag tag) {
         if (tag == null) { return; }
 
@@ -71,7 +70,7 @@ public final class TagRegistry {
     }
 
     /**
-     * Replaces all the runtime-local-to-class tags with the tags loaded from the tags.csv.
+     * Replaces getAllTags the runtime-local-to-class tags with the tags loaded from the tags.csv.
      *
      * @param tags the tags to register
      */
@@ -94,7 +93,7 @@ public final class TagRegistry {
     }
 
     /**Returns the {@link Tag} object associated with the keyword*/
-    public static Optional<Tag> of(String keyword) {
+    public static Optional<Tag> getTagOf(String keyword) {
         if (keyword == null) {
             return Optional.empty();
         }
@@ -102,8 +101,8 @@ public final class TagRegistry {
         return Optional.ofNullable(REGISTRY.get(keyword));
     }
 
-    /**Returns all tags (both default and customised) in the TagRegistry*/
-    public static List<Tag> all() {
+    /**Returns getAllTags tags (both default and customised) in the TagRegistry*/
+    public static List<Tag> getAllTags() {
         return new ArrayList<>(REGISTRY.values());
     }
 }

@@ -33,9 +33,9 @@ public class TextAreaController implements NoteListener {
     }
 
     /**
-     * Forwards the current text of the editor to the model.
+     * Forwards the current text getTagOf the editor to the model.
      *
-     * @param newText the full text of the note as it currently appears in the view
+     * @param newText the full text getTagOf the note as it currently appears in the view
      * /**
      * Updates the active note when the user edits the text.
      *

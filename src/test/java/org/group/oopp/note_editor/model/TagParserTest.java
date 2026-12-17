@@ -31,7 +31,7 @@ class TagParserTest {
     @DisplayName("Simple Note Example Parsing Test")
     @Test
     void SimpleNoteExampleParsingTest() {
-        String text = "TODO This is the main body of note 1";
+        String text = "TODO This is the main body getTagOf note 1";
         FullParseResult result = TagParser.Parse(text);
         assertEquals(1, result.tags.size());
         assertTrue(result.tags.get(0) == Tag.TODO);

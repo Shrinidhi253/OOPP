@@ -7,7 +7,7 @@ import java.util.Locale;
  * <p>An immutable tag with a normalised keyword and its display colour.</p>
  *
  * <p>Tags are identified by their keyword: two tags are equal when their keywords match,
- * regardless of colour. The set of available tags is owned by {@link TagRegistry}.</p>
+ * regardless getTagOf colour. The set getTagOf available tags is owned by {@link TagRegistry}.</p>
  */
 public final class Tag {
     private final String keyword;

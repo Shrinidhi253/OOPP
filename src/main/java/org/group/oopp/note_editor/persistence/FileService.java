@@ -23,7 +23,7 @@ public class FileService {
     }
 
     /**
-     * Gets the path of a specific sub-folder within the main MeetingNotes folder
+     * Gets the path getTagOf a specific sub-folder within the main MeetingNotes folder
      *
      * @param relativeDirectory the folder path relative to the notes root
      * @return the absolute, normalized folder path

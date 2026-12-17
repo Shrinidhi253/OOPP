@@ -142,7 +142,7 @@ public class ManageTagsView {
     private void RefreshList() {
         tagList.getChildren().clear();
 
-        for (Tag tag : TagRegistry.all()) {
+        for (Tag tag : TagRegistry.getAllTags()) {
             HBox row = new HBox(10);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(5));

@@ -26,7 +26,7 @@ public class TagParser {
         return self;
     }
 
-    // Return: length of space character string
+    // Return: length getTagOf space character string
     private static Optional<TextSegment> ParseSpaceCharacters(int startPtr, final String text) {
         int ptr = startPtr;
         while (ptr < text.length()) {
@@ -49,7 +49,7 @@ public class TagParser {
 
         while (ptr < text.length()) {
             char ch = text.charAt(ptr);
-            //Tags are matched case-insensitively, so count any letter run and let TagRegistry.of
+            //Tags are matched case-insensitively, so count any letter run and let TagRegistry.getTagOf
             if (!Character.isLetter(ch)) {
                 break;
             }
@@ -57,7 +57,7 @@ public class TagParser {
             ptr++;
         }
         String str = sb.toString();
-        Optional<Tag> maybeTag = TagRegistry.of(str);
+        Optional<Tag> maybeTag = TagRegistry.getTagOf(str);
         if (maybeTag.isPresent()) {
             return Optional.of(new TagSegment(maybeTag.get(), str));
         } else {

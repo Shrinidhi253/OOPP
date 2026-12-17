@@ -28,9 +28,9 @@ public class TextModel {
     // TODO(TeYo): handle occurances where no note is opened
 
     /**
-     * Updates the text of the currently open note and notifies listeners.
+     * Updates the text getTagOf the currently open note and notifies listeners.
      *
-     * @param text the new text of the open note
+     * @param text the new text getTagOf the open note
      */
     public void SetText(final String text) {
         currentNote.orElseThrow().UpdateText(text);
@@ -87,7 +87,7 @@ public class TextModel {
         UpdateNoteListener();
     }
 
-    // TODO(TeYo): Add handling of special notes, or figure out a nice way to do it
+    // TODO(TeYo): Add handling getTagOf special notes, or figure out a nice way to do it
     public Note BuildNote(final String name, final String text) {
         Note note = new Note(name);
         note.UpdateText(text);

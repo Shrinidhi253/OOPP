@@ -108,7 +108,7 @@ public class SidebarView extends VBox implements NoteListener {
         UpdateNotes();
     }
 
-    /** Rebuilds All Notes from the saved paths of the displayed notes. */
+    /** Rebuilds All Notes from the saved paths getTagOf the displayed notes. */
     private void RebuildAllNotes(List<Note> files) {
         Map<Path, TreeItem<String>> folderRows = new HashMap<>();
         folderRows.put(notesRoot, all);

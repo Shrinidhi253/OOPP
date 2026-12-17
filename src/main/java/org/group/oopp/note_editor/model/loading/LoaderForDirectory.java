@@ -11,7 +11,7 @@ import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.persistence.FileService;
 
-/** Loads the note lines of every note file in a folder inside the MeetingNotes root. */
+/** Loads the note lines getTagOf every note file in a folder inside the MeetingNotes root. */
 public final class LoaderForDirectory implements NoteLinesLoader {
 
     private final Path relativeDirectory;
