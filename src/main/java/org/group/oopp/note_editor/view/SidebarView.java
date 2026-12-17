@@ -57,7 +57,7 @@ public class SidebarView extends VBox implements NoteListener {
         setPrefWidth(200);
         setStyle("-fx-background-color: #F3F4F8;");
 
-        Label appName = new Label("SKIP");
+        Label appName = new Label("Meetly");
         appName.setFont(Font.font("Arial", 22));
 
         newNote.setMaxWidth(Double.MAX_VALUE);
