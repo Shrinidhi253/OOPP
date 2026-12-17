@@ -15,7 +15,6 @@ public final class Tag {
     public static final String CUSTOM_TAG_COLOUR = "#E78AB5";
 
     public static final Tag TODO = createDefaultTag("TODO", "#ab713c");
-    public static final Tag DUE = createDefaultTag("DUE", "#9f3cb0");
     public static final Tag DEADLINE = createDefaultTag("DEADLINE", "#b03c3c");
     public static final Tag DECISION = createDefaultTag("DECISION", "#2f7d95");
     public static final Tag COMPLETED = createDefaultTag("COMPLETED", "#4a7c59");
@@ -63,7 +62,7 @@ public final class Tag {
      * @return the default tags
      */
     public static List<Tag> getDefaultTags() {
-        return List.of(TODO, DUE, DEADLINE, DECISION, COMPLETED);
+        return List.of(TODO, DEADLINE, DECISION, COMPLETED);
     }
 
     /**
@@ -98,7 +97,7 @@ public final class Tag {
             return Optional.empty();
         }
 
-        return Optional.ofNullable(REGISTRY.get(normalise(keyword)));
+        return Optional.ofNullable(REGISTRY.get(keyword));
     }
 
     public static List<Tag> all() {

@@ -12,6 +12,10 @@ import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
+import org.group.oopp.note_editor.model.TextModel;
+import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.segment.SpaceSegment;
+import org.group.oopp.note_editor.model.segment.DateSegment;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
@@ -141,12 +145,10 @@ public class RightPanelView extends VBox implements TempListener {
 
         VBox box = new VBox(12);
         box.getChildren().addAll(text);
-
         box.setStyle(
                 "-fx-background-color: #F8F9FB;" +
                 "-fx-background-radius: 5;"
         );
-
         return box;
     }
 

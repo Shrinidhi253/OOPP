@@ -3,6 +3,7 @@ package org.group.oopp.note_editor.model;
 import java.util.ArrayList;
 
 import org.group.oopp.note_editor.model.segment.TextSegment;
+import org.group.oopp.note_editor.model.segment.InvalidSegment;
 
 public class Highlighter
 {
@@ -14,7 +15,7 @@ public class Highlighter
 
             // Create HighlightedPiece object with the correct start, end, tag
             HighlightedPiece highlightedPiece =
-                    new HighlightedPiece(offset, end, segment.getTag());
+                    new HighlightedPiece(offset, end, segment.getTag(), segment instanceof InvalidSegment);
             result.add(highlightedPiece);
 
             offset = end;

@@ -13,6 +13,7 @@ import org.group.oopp.note_editor.model.Tag;
 public class TagStyle {
 
     private final String defaultHex = "#000000";
+    private final String invalidHex = "#bab3b9";
 
     public String getDefaultColour() {
         return defaultHex;
@@ -37,5 +38,10 @@ public class TagStyle {
         }
         style = style + "-fx-fill:" + hex;
         return style;
+    }
+
+    /** @return the CSS for text which is not valid according to the TagParser*/
+    public String getInvalidCssStyle() {
+        return "-fx-font-style: italic;\n" + "-fx-fill: " + invalidHex + ";"; 
     }
 }
