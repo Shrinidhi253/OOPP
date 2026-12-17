@@ -17,11 +17,11 @@ import javafx.scene.control.TreeView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
-import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 
 /** Displays saved notes and recently opened files in the sidebar. */
-public class SidebarView extends VBox implements TempListener {
+public class SidebarView extends VBox implements NoteListener {
     private TreeItem<String> root;
     private TreeItem<String> all;
     private TreeView<String> treeView;

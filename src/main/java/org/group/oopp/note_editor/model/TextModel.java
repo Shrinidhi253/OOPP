@@ -51,12 +51,12 @@ public class TextModel {
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
     private Optional<List<Note>> folderNotes = Optional.empty();
-    private ArrayList<TempListener> tempListeners;
+    private ArrayList<NoteListener> noteListeners;
 
     private TextModel() {
         this.notes = new ArrayList<Note>();
         this.currentNote = Optional.empty();
-        this.tempListeners = new ArrayList<>();
+        this.noteListeners = new ArrayList<>();
     }
 
     public static TextModel GetModel() {
@@ -197,12 +197,12 @@ public class TextModel {
         return note;
     }
 
-    public void AddTempListener(TempListener listener) {
-        tempListeners.add(listener);
+    public void AddTempListener(NoteListener listener) {
+        noteListeners.add(listener);
     }
 
     private void UpdateTempListeners() {
-        for (TempListener listener : tempListeners) {
+        for (NoteListener listener : noteListeners) {
             listener.OnModelChanged();
         }
     }

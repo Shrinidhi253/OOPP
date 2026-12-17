@@ -16,7 +16,7 @@ import org.group.oopp.note_editor.controller.TextAreaController;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.TagFileService;
 import org.group.oopp.note_editor.view.EditorView;
-import org.group.oopp.note_editor.view.RightPanelView;
+import org.group.oopp.note_editor.view.TagRowsView;
 import org.group.oopp.note_editor.view.SidebarView;
 import org.group.oopp.note_editor.view.TagStyle;
 
@@ -58,7 +58,7 @@ public class Main extends Application {
         root.setLeft(sideBar);
         root.setCenter(editor);
 
-        RightPanelView rightPanel = new RightPanelView();
+        TagRowsView rightPanel = new TagRowsView();
         TextModel.GetModel().AddTempListener(rightPanel);
         root.setRight(rightPanel);
 

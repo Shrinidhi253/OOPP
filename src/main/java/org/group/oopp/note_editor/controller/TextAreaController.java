@@ -4,14 +4,14 @@ package org.group.oopp.note_editor.controller;
 import org.fxmisc.richtext.InlineCssTextArea;
 import org.group.oopp.note_editor.model.HighlightedPiece;
 import org.group.oopp.note_editor.model.Highlighter;
-import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.TagStyle;
 
 /**
  * <p>The controller receives plain text from the view and forwards it to the {@link Model}
  */
-public class TextAreaController implements TempListener {
+public class TextAreaController implements NoteListener {
 
     private final TagStyle style;
     private final InlineCssTextArea textArea;

@@ -17,16 +17,16 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.loading.LoaderForDirectory;
-import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
+import org.group.oopp.note_editor.model.loading.LoaderForActiveNote;
 
 /**
  * The board view. Shows one column for each active tag in a horizontally scrollable area.
  * Each card is a line from a saved note that contains that tag.
  */
-public class BoardView extends ScrollPane implements TempListener {
+public class BoardView extends ScrollPane implements NoteListener {
 
     private static final double COLUMN_WIDTH = 260;
 
@@ -110,7 +110,7 @@ public class BoardView extends ScrollPane implements TempListener {
                                 .map(notes -> notes.contains(currentNote.get()))
                                 .orElse(true))) {
             // Use the model's live text instead of the saved copy of the open note.
-            lines.addAll(new LoaderForSingleNote().Load());
+            lines.addAll(new LoaderForActiveNote().Load());
         }
 
         for (NoteLine line : lines) {

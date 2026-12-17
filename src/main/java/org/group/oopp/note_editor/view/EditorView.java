@@ -27,10 +27,10 @@ import javafx.scene.text.TextFlow;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 
-public class EditorView extends VBox implements TempListener {
+public class EditorView extends VBox implements NoteListener {
 
     private final InlineCssTextArea textArea;
     private final StackPane notesPane;

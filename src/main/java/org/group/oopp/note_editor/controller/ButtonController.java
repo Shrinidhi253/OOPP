@@ -297,7 +297,7 @@ public class ButtonController {
     }
 
     public Button BuildOpenButton(Stage stage) {
-        Button open = new Button("Open");
+        Button open = new Button("Open file");
         open.setOnAction(event -> HandleOpen(stage));
         return open;
     }

@@ -12,16 +12,16 @@ import javafx.scene.text.Text;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TempListener;
-import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
+import org.group.oopp.note_editor.model.NoteListener;
+import org.group.oopp.note_editor.model.loading.LoaderForActiveNote;
 import org.group.oopp.note_editor.model.loading.NoteLinesLoader;
 
-public class RightPanelView extends VBox implements TempListener {
+public class TagRowsView extends VBox implements NoteListener {
     VBox tagOverview;
 
-    private final NoteLinesLoader loader = new LoaderForSingleNote();
+    private final NoteLinesLoader loader = new LoaderForActiveNote();
 
-    public RightPanelView() {
+    public TagRowsView() {
         super(15);
 
         // HÖGER PANEL
