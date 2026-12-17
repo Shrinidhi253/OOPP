@@ -107,7 +107,7 @@ public class EditorView extends VBox implements NoteListener {
         UpdateViewState(); // This styles the toggle and shows the notes view when you first run
 
         // Listen for changes to the active note.
-        TextModel.GetModel().AddTempListener(this);
+        TextModel.GetModel().AddNoteListener(this);
     }
 
     public InlineCssTextArea getTextArea() {

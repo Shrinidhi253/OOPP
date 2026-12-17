@@ -28,7 +28,7 @@ public class TextAreaController implements NoteListener {
         this.style = style;
         this.textArea = textArea;
 
-        TextModel.GetModel().AddTempListener(this);
+        TextModel.GetModel().AddNoteListener(this);
         textArea.textProperty().addListener((obs, oldText, newText) -> OnEditorChanged(newText));
     }
 

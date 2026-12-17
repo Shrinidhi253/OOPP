@@ -44,7 +44,7 @@ public class BoardView extends ScrollPane implements NoteListener {
     public BoardView(String directoryRelativePath) {
         relativeDirectory = Path.of(directoryRelativePath);
         showBoard();
-        TextModel.GetModel().AddTempListener(this);
+        TextModel.GetModel().AddNoteListener(this);
     }
 
     private void showBoard() {

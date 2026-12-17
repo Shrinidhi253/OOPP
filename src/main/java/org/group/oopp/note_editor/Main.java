@@ -59,7 +59,7 @@ public class Main extends Application {
         root.setCenter(editor);
 
         TagRowsView rightPanel = new TagRowsView();
-        TextModel.GetModel().AddTempListener(rightPanel);
+        TextModel.GetModel().AddNoteListener(rightPanel);
         root.setRight(rightPanel);
 
         // The side panels are only part of the notes view, not the board view.

@@ -16,7 +16,7 @@ public class TextModel {
     private ArrayList<NoteListener> noteListeners;
 
     private TextModel() {
-        this.notes = new ArrayList<Note>();
+        this.notes = new ArrayList<>();
         this.currentNote = Optional.empty();
         this.noteListeners = new ArrayList<>();
     }
@@ -34,7 +34,7 @@ public class TextModel {
      */
     public void SetText(final String text) {
         currentNote.orElseThrow().UpdateText(text);
-        UpdateTempListeners();
+        UpdateNoteListener();
     }
 
     public String GetText() {
@@ -84,7 +84,7 @@ public class TextModel {
      */
     public void SetFolderNotes(List<Note> notes) {
         folderNotes = Optional.of(List.copyOf(notes));
-        UpdateTempListeners();
+        UpdateNoteListener();
     }
 
     // TODO(TeYo): Add handling of special notes, or figure out a nice way to do it
@@ -92,7 +92,7 @@ public class TextModel {
         Note note = new Note(name);
         note.UpdateText(text);
         notes.add(note);
-        UpdateTempListeners();
+        UpdateNoteListener();
         return note;
     }
 
@@ -129,15 +129,15 @@ public class TextModel {
     // TODO(TeYo): Ensure the note is within the notes ArrayList
     public Note OpenNote(Note note) {
         currentNote = Optional.of(note);
-        UpdateTempListeners();
+        UpdateNoteListener();
         return note;
     }
 
-    public void AddTempListener(NoteListener listener) {
+    public void AddNoteListener(NoteListener listener) {
         noteListeners.add(listener);
     }
 
-    private void UpdateTempListeners() {
+    private void UpdateNoteListener() {
         for (NoteListener listener : noteListeners) {
             listener.OnModelChanged();
         }

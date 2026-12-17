@@ -89,7 +89,7 @@ public class SidebarView extends VBox implements NoteListener {
         recent.setExpanded(true);
         getChildren().addAll(appName, newNote, openFolder, searchField, treeView);
 
-        TextModel.GetModel().AddTempListener(this);
+        TextModel.GetModel().AddNoteListener(this);
         this.UpdateNotes(); // here in case there were already notes in the TextModel before
         // this views creation
     }
