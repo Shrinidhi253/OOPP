@@ -44,11 +44,12 @@ public class SidebarView extends VBox implements NoteListener {
      * @param notesRoot the root MeetingNotes directory
      */
     public SidebarView(
-            Consumer<Note> openNoteAction,
-            Button newNote,
-            Button openFile,
-            Button openFolder,
-            Path notesRoot) {
+        Consumer<Note> openNoteAction,
+        Button newNote,
+        Button openFile,
+        Button openFolder,
+        Path notesRoot
+    ) {
         super(20);
         this.notesRoot = notesRoot;
 
@@ -78,8 +79,9 @@ public class SidebarView extends VBox implements NoteListener {
                 .selectedItemProperty()
                 .addListener((observable, previous, selected) -> {
                     if (!updatingTree
-                            && selected instanceof NoteItem item
-                            && TextModel.GetModel().GetCurrentNote().orElse(null) != item.note) {
+                        && selected instanceof NoteItem item
+                        && TextModel.GetModel().GetCurrentNote().orElse(null) != item.note
+                    ) {
                         Platform.runLater(() -> {
                             if (treeView.getSelectionModel().getSelectedItem() == item) {
                                 openNoteAction.accept(item.note);
@@ -90,8 +92,10 @@ public class SidebarView extends VBox implements NoteListener {
 
         setVgrow(treeView, Priority.ALWAYS);
         this.all = new TreeItem<>("ALL NOTES");
+
         root.getChildren().setAll(List.of(all, recent));
         root.setExpanded(true);
+
         treeView.setShowRoot(false);
         all.setExpanded(true);
         recent.setExpanded(true);
@@ -141,13 +145,14 @@ public class SidebarView extends VBox implements NoteListener {
 
         TreeItem<String> parent = GetFolderRow(directory.getParent(), folderRows);
         TreeItem<String> folder = new TreeItem<>(directory.getFileName().toString());
+
         folder.setExpanded(folderExpansion.getOrDefault(directory, true));
         folder.expandedProperty()
-                .addListener((observable, previous, expanded) ->
-                        folderExpansion.put(directory, expanded));
+            .addListener((observable, previous, expanded) -> folderExpansion.put(directory, expanded));
 
         folderRows.put(directory, folder);
         parent.getChildren().add(folder);
+
         return folder;
     }
 
@@ -176,19 +181,19 @@ public class SidebarView extends VBox implements NoteListener {
         TextModel model = TextModel.GetModel();
         Note currentNote = model.GetCurrentNote().orElse(null);
 
-        List<Note> files =
-                model.GetFolderNotes()
-                        .orElseGet(() -> {
-                            List<Note> savedNotes = new ArrayList<>();
-                            for (Note note : model.GetNoteIterable()) {
-                                if (note.GetPath().isPresent()) {
-                                    savedNotes.add(note);
-                                }
-                            }
-                            return savedNotes;
-                        });
+        List<Note> files = model.GetFolderNotes()
+                                .orElseGet(() -> {
+                                    List<Note> savedNotes = new ArrayList<>();
+                                    for (Note note : model.GetNoteIterable()) {
+                                        if (note.GetPath().isPresent()) {
+                                            savedNotes.add(note);
+                                        }
+                                    }
+                                    return savedNotes;
+                                });
 
         boolean filesChanged = !files.equals(displayedFiles);
+
         if (currentNote == activeNote && !filesChanged) {
             return;
         }
@@ -196,6 +201,7 @@ public class SidebarView extends VBox implements NoteListener {
         if (currentNote != activeNote && currentNote != null && currentNote.GetPath().isPresent()) {
             recentNotes.remove(currentNote);
             recentNotes.addFirst(currentNote);
+
             if (recentNotes.size() > 3) {
                 recentNotes.removeLast();
             }
@@ -212,14 +218,17 @@ public class SidebarView extends VBox implements NoteListener {
             if (filesChanged) {
                 RebuildAllNotes(files);
             }
+
             recent.getChildren().setAll(recentNotes.stream().map(NoteItem::new).toList());
 
             treeView.getSelectionModel().clearSelection();
             TreeItem<String> preferredSection = selectedFromRecent ? recent : all;
+
             if (!SelectVisibleNote(preferredSection, currentNote)) {
                 SelectVisibleNote(selectedFromRecent ? all : recent, currentNote);
             }
-        } finally {
+        }
+        finally {
             updatingTree = false;
         }
     }

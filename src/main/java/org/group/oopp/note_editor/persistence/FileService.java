@@ -34,8 +34,7 @@ public class FileService {
         Path subFolderPath = root.resolve(relativeDirectory).normalize();
 
         if (!subFolderPath.startsWith(root)) {
-            throw new IllegalArgumentException(
-                    "Folder must be inside the meeting notes directory.");
+            throw new IllegalArgumentException("Folder must be inside the meeting notes directory.");
         }
 
         return subFolderPath;
@@ -106,11 +105,10 @@ public class FileService {
         String name = fileName.strip();
 
         if (name.isEmpty()
-                || name.equals(".")
-                || name.equals("..")
-                || name.codePoints()
-                        .anyMatch(
-                                c -> Character.isISOControl(c) || "<>:\"/\\|?*".indexOf(c) >= 0)) {
+            || name.equals(".")
+            || name.equals("..")
+            || name.codePoints().anyMatch(c -> Character.isISOControl(c) || "<>:\"/\\|?*".indexOf(c) >= 0)
+        ) {
             throw new IllegalArgumentException("Enter a valid filename without a folder path.");
         }
 
@@ -137,9 +135,9 @@ public class FileService {
 
         try (Stream<Path> paths = Files.list(validatedDirectory)) {
             return paths.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
-                    .filter(path -> isNoteFileName(path.getFileName().toString()))
-                    .sorted()
-                    .toList();
+                        .filter(path -> isNoteFileName(path.getFileName().toString()))
+                        .sorted()
+                        .toList();
         }
     }
 
@@ -155,25 +153,27 @@ public class FileService {
         List<Path> notes = new ArrayList<>();
 
         Files.walkFileTree(
-                root,
-                new SimpleFileVisitor<Path>() {
-                    @Override
-                    public FileVisitResult preVisitDirectory(
-                            Path folder, BasicFileAttributes attributes) throws IOException {
-                        return folder.equals(folder.toRealPath())
-                                ? FileVisitResult.CONTINUE
-                                : FileVisitResult.SKIP_SUBTREE;
+            root,
+
+            new SimpleFileVisitor<>() {
+
+                @Override
+                public FileVisitResult preVisitDirectory(
+                    Path folder, BasicFileAttributes attributes) throws IOException {
+                    return folder.equals(folder.toRealPath()) ? FileVisitResult.CONTINUE : FileVisitResult.SKIP_SUBTREE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                    if (attributes.isRegularFile()
+                        && isNoteFileName(file.getFileName().toString())) {
+                        notes.add(file);
                     }
 
-                    @Override
-                    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-                        if (attributes.isRegularFile()
-                                && isNoteFileName(file.getFileName().toString())) {
-                            notes.add(file);
-                        }
-                        return FileVisitResult.CONTINUE;
-                    }
-                });
+                    return FileVisitResult.CONTINUE;
+                }
+            }
+        );
 
         return notes.stream().sorted().toList();
     }

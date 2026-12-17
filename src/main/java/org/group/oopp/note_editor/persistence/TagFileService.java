@@ -83,6 +83,7 @@ public class TagFileService {
     public void saveTags(Path path) throws IOException {
         //Create the parent MeetingNotes directory. If it already exists, nothing happens.
         Path parent = path.getParent();
+
         if (parent != null) {
             Files.createDirectories(parent);
         }
@@ -113,6 +114,7 @@ public class TagFileService {
         //Go through getAllTags lines in the file (specified by the path, i.e. the tags.csv file)
         for (String line : Files.readAllLines(path)) {
             String[] parts = line.split(",", 2);
+
             if (parts.length != 2) { //If there is a malformed line with keyword and/or colour absent, just skip it.
                 continue;
             }
@@ -133,6 +135,7 @@ public class TagFileService {
     private void writeTags(Path path) throws IOException {
         //Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
+
         for (Tag tag : TagRegistry.getAllTags()) {
             csv.append(tag.getKeyword()).append(',').append(tag.getColour()).append('\n');
         }

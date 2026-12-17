@@ -13,7 +13,6 @@ import org.group.oopp.note_editor.persistence.FileService;
 
 /** Loads the note lines getTagOf every note file in a folder inside the MeetingNotes root. */
 public final class LoaderForDirectory implements NoteLinesLoader {
-
     private final Path relativeDirectory;
     private final Optional<Path> currentFile;
 
@@ -43,27 +42,29 @@ public final class LoaderForDirectory implements NoteLinesLoader {
         List<NoteLine> lines = new ArrayList<>();
 
         try {
-            List<Path> files =
-                    selectedFiles.isPresent()
-                            ? selectedFiles.orElseThrow()
-                            : FileService.listNoteFilesIn(relativeDirectory);
+            List<Path> files = selectedFiles.isPresent() ? selectedFiles.orElseThrow() : FileService.listNoteFilesIn(relativeDirectory);
+
             for (Path file : files) {
                 // Ignore the currentFile. It's contents are not fixed and onModelChanged will
                 // handle it.
                 if (currentFile.isPresent()
-                        && currentFile.get().equals(file.toAbsolutePath().normalize())) {
+                    && currentFile.get().equals(file.toAbsolutePath().normalize())
+                ) {
                     continue;
                 }
+
                 try {
                     String text = FileService.loadFile(FileService.validateNotePath(file));
                     FullParseResult parseResult = TagParser.Parse(text);
                     lines.addAll(NoteLine.Split(parseResult.segments));
-                } catch (IOException exception) {
+                }
+                catch (IOException exception) {
                     // Skip unreadable files; the other notes should still be shown.
                     continue;
                 }
             }
-        } catch (IOException exception) {
+        }
+        catch (IOException exception) {
             // The folder could not be listed; return the lines collected so far.
             return lines;
         }

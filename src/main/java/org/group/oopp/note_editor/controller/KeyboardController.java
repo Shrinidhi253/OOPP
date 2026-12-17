@@ -10,8 +10,7 @@ import org.fxmisc.richtext.InlineCssTextArea;
 
 /** Handles Ctrl+S or Cmd+S in the note editor. */
 public class KeyboardController {
-    private static final KeyCombination SAVE_SHORTCUT =
-            new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
+    private static final KeyCombination SAVE_SHORTCUT = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
 
     /**
      * Binds the Save shortcut to the editor.
@@ -21,12 +20,13 @@ public class KeyboardController {
      */
     public KeyboardController(InlineCssTextArea textArea, Button saveButton) {
         textArea.addEventFilter(
-                KeyEvent.KEY_PRESSED,
-                event -> {
-                    if (SAVE_SHORTCUT.match(event)) {
-                        event.consume();
-                        saveButton.fire();
-                    }
-                });
+            KeyEvent.KEY_PRESSED,
+            event -> {
+                if (SAVE_SHORTCUT.match(event)) {
+                    event.consume();
+                    saveButton.fire();
+                }
+            }
+        );
     }
 }

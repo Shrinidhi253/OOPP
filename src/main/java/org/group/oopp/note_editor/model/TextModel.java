@@ -118,6 +118,7 @@ public class TextModel {
         note.UpdateText(text);
         note.MarkSaved(text);
         notes.add(note);
+
         return note;
     }
 
@@ -130,6 +131,7 @@ public class TextModel {
     public Note OpenNote(Note note) {
         currentNote = Optional.of(note);
         UpdateNoteListener();
+
         return note;
     }
 

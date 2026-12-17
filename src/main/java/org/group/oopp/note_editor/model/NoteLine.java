@@ -73,16 +73,21 @@ public final class NoteLine {
 
         for (TextSegment segment : segments) {
             if (segment instanceof InvalidSegment
-                    || segment.getTag().isPresent()) {
+                || segment.getTag().isPresent()
+            ) {
                 continue;
             }
+
             if (segment instanceof DateSegment) {
                 dateText.append(segment.getText());
-            } else {
+            }
+            else {
                 mainText.append(segment.getText());
             }
         }
+
         dateText.insert(0, "\"" + mainText.toString().trim() + "\": ");
+
         return (TagRegistry.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
     }
 }

@@ -25,7 +25,6 @@ import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 public class ManageTagsView {
-
     private final TextModel model;
 
     private Stage stage;
@@ -69,6 +68,7 @@ public class ManageTagsView {
         scrollPane.setFitToWidth(true);
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         scrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+
         VBox.setVgrow(scrollPane, Priority.ALWAYS);
 
         // Add tag section
@@ -93,12 +93,15 @@ public class ManageTagsView {
             try {
                 TagRegistry.createCustomTag(keyword, selectedColour);
                 new TagFileService().saveTags();
+
                 tagInput.clear();
                 RefreshList();
                 UpdateModel();
-            } catch (IllegalArgumentException exception) {
+            }
+            catch (IllegalArgumentException exception) {
                 ShowError(exception.getMessage());
-            } catch (IOException exception) {
+            }
+            catch (IOException exception) {
                 ShowError("Could not save tags: " + exception.getMessage());
             }
         });
@@ -125,9 +128,7 @@ public class ManageTagsView {
         for (String colour : colours) {
             Circle circle = new Circle(13);
             circle.setFill(Color.web(colour));
-            circle.setStroke(
-                colour.equals(selectedColour) ? Color.BLACK : Color.TRANSPARENT
-            );
+            circle.setStroke(colour.equals(selectedColour) ? Color.BLACK : Color.TRANSPARENT);
             circle.setStrokeWidth(3);
 
             circle.setOnMouseClicked(event -> {
@@ -177,7 +178,8 @@ public class ManageTagsView {
         //Update tags.csv with the deletion
         try {
             new TagFileService().saveTags();
-        } catch (IOException exception) {
+        }
+        catch (IOException exception) {
             ShowError("Could not save tags: " + exception.getMessage());
         }
 

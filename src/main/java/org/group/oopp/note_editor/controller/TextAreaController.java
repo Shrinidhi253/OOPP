@@ -12,7 +12,6 @@ import org.group.oopp.note_editor.view.TagStyle;
  * <p>The controller receives plain text from the view and forwards it to the {@link Model}
  */
 public class TextAreaController implements NoteListener {
-
     private final TagStyle style;
     private final InlineCssTextArea textArea;
 
@@ -44,9 +43,7 @@ public class TextAreaController implements NoteListener {
     public void OnEditorChanged(String newText) {
         TextModel model = TextModel.GetModel();
 
-        if (newText.equals(model.GetText())) {
-            return;
-        }
+        if (newText.equals(model.GetText())) { return; }
 
         model.SetText(newText);
     }
@@ -54,9 +51,7 @@ public class TextAreaController implements NoteListener {
     /** Refreshes the editor and restyles the text according to what is retrieved from the model */
     @Override
     public void OnModelChanged() {
-        if (!TextModel.GetModel().HasOpenNote()) {
-            return;
-        }
+        if (!TextModel.GetModel().HasOpenNote()) { return; }
 
         // Show the active note's text in the editor.
         String modelText = TextModel.GetModel().GetText();
@@ -64,6 +59,7 @@ public class TextAreaController implements NoteListener {
         if (!textArea.getText().equals(modelText)) {
             textArea.replaceText(modelText);
         }
+
         int textLength = textArea.getLength();
 
         for (HighlightedPiece piece : Highlighter.GetHighlightedPieces()) {

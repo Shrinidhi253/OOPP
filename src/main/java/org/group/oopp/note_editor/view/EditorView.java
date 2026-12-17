@@ -20,7 +20,6 @@ import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 
 public class EditorView extends VBox implements NoteListener {
-
     private final InlineCssTextArea textArea;
     private final StackPane notesPane;
     private final BoardView boardView;
@@ -57,20 +56,20 @@ public class EditorView extends VBox implements NoteListener {
 
         // The observable is the ToggleProperty, i.e. what is selected.
         // When the property changes, update the toggle style and editor view.
-        viewToggle
-                .selectedToggleProperty()
-                .addListener((observable, oldToggle, newToggle) -> {
-                    if (newToggle == null) {
-                        oldToggle.setSelected(true);
-                        return;
-                    }
-                    UpdateViewState(); // This updates the style and visible view everytime you
-                    // switch between notes and board
-                });
+        viewToggle.selectedToggleProperty()
+            .addListener((observable, oldToggle, newToggle) -> {
+                if (newToggle == null) {
+                    oldToggle.setSelected(true);
+                    return;
+                }
+                UpdateViewState(); // This updates the style and visible view everytime you
+                // switch between notes and board
+            });
 
         HBox viewSwitch = new HBox(notesButton, boardButton); // Add the toggle buttons to the view.
 
         toolbar.getChildren().addAll(fileName, spacer, viewSwitch, saveButton);
+
         // Leave room for the help button when the Board fills the window.
         toolbar.paddingProperty()
                 .bind(
@@ -109,31 +108,30 @@ public class EditorView extends VBox implements NoteListener {
      * @return the hint displayed over the editor
      */
     private Label BuildEmptyNoteHint() {
-        Label hint =
-                new Label(
-                        """
-                                    Get started with Meetly
+        Label hint = new Label(
+                             """
+                                 Get started with Meetly
+                
+                                 Click here and start typing. To track an action or a decision,
+                                 start a line with a tag:
+                
+                                 TODO Send the agenda before Friday
+                                 DECISION Move the next meeting to Monday
+                
+                                 Use Board to see your tagged lines in one place.
+                                 Click Save to keep your note or ? to open the full guide.
+                             """
+                        );
 
-                                    Click here and start typing. To track an action or a decision,
-                                    start a line with a tag:
-
-                                    TODO Send the agenda before Friday
-                                    DECISION Move the next meeting to Monday
-
-                                    Use Board to see your tagged lines in one place.
-                                    Click Save to keep your note or ? to open the full guide.
-                        """);
         hint.setWrapText(true);
         hint.setStyle("-fx-text-fill: #6b6b76; -fx-font-size: 15px;");
         hint.setMouseTransparent(true);
-        hint.visibleProperty()
-                .bind(
-                        Bindings.createBooleanBinding(
-                                () -> textArea.getLength() == 0, textArea.lengthProperty()));
+        hint.visibleProperty().bind(Bindings.createBooleanBinding(() -> textArea.getLength() == 0, textArea.lengthProperty()));
         hint.managedProperty().bind(hint.visibleProperty());
 
         StackPane.setAlignment(hint, Pos.TOP_LEFT);
         StackPane.setMargin(hint, new Insets(12));
+
         return hint;
     }
 
@@ -161,8 +159,7 @@ public class EditorView extends VBox implements NoteListener {
         boardView.setVisible(showBoard);
         boardView.setManaged(showBoard);
         notesPane.setVisible(!showBoard);
-        notesPane.setManaged(
-                !showBoard); // setManaged false makes sure that board can occupy the space that was
+        notesPane.setManaged(!showBoard); // setManaged false makes sure that board can occupy the space that was
         // previously notesView's
 
         // The board only shows the view switch and Save.
@@ -188,20 +185,21 @@ public class EditorView extends VBox implements NoteListener {
         String border = selected ? "#1e1e1e" : "#d0d0d0";
 
         button.setStyle(
-                "-fx-background-color: "
-                        + background
-                        + ";"
-                        + "-fx-text-fill: "
-                        + text
-                        + ";"
-                        + "-fx-font-family: Arial;"
-                        + "-fx-font-size: 13px;"
-                        + "-fx-padding: 3 12 3 12;"
-                        + "-fx-border-color: "
-                        + border
-                        + ";"
-                        + "-fx-border-width: 1;"
-                        + "-fx-cursor: hand;"); // Change the cursor from usual arrow to hand shape
+            "-fx-background-color: "
+                + background
+                + ";"
+                + "-fx-text-fill: "
+                + text
+                + ";"
+                + "-fx-font-family: Arial;"
+                + "-fx-font-size: 13px;"
+                + "-fx-padding: 3 12 3 12;"
+                + "-fx-border-color: "
+                + border
+                + ";"
+                + "-fx-border-width: 1;"
+                + "-fx-cursor: hand;"
+        ); // Change the cursor from usual arrow to hand shape
         // to make it look toggle-able
     }
 

@@ -33,8 +33,8 @@ public class TagRowsView extends VBox implements NoteListener {
         tagOverview = new VBox(12);
         tagOverview.setPadding(new Insets(15));
         tagOverview.setStyle(
-                "-fx-background-color: white;" +
-                "-fx-background-radius: 10;"
+            "-fx-background-color: white;"
+                + "-fx-background-radius: 10;"
         );
 
         AddTitle();
@@ -75,20 +75,25 @@ public class TagRowsView extends VBox implements NoteListener {
         VBox box = new VBox(12);
         box.getChildren().addAll(text);
         box.setStyle(
-                "-fx-background-color: #F8F9FB;" +
-                "-fx-background-radius: 5;"
+            "-fx-background-color: #F8F9FB;"
+                + "-fx-background-radius: 5;"
         );
+
         return box;
     }
 
     private void UpdateTagLines() {
         List<NoteLine> lines = loader.Load();
         ClearChildren();
+
         for (Tag tag : TagRegistry.getAllTags()) {
             Text label = new Text(tag.getKeyword());
-            label.setStyle("-fx-font-weight: bold;" + 
-                           "-fx-fill:" + tag.getColour() + ";");
+            label.setStyle(
+                "-fx-font-weight: bold;"
+                    + "-fx-fill:" + tag.getColour() + ";"
+            );
             tagOverview.getChildren().addAll(label);
+
             lines.forEach(line -> {
                 if (line.HasTag(tag)) {
                     tagOverview.getChildren().addAll(BuildTagLine(line.TextFor(tag)));
@@ -100,10 +105,12 @@ public class TagRowsView extends VBox implements NoteListener {
     @Override
     public void OnModelChanged() {
         TextModel model = TextModel.GetModel();
+
         if (!model.HasOpenNote()) {
             ClearChildren();
             return;
         }
+
         UpdateTagLines();
     }
 }

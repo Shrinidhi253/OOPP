@@ -53,11 +53,9 @@ public final class HelpView {
         dialog.setTitle("Help");
         dialog.setHeaderText("How to use Meetly");
 
-        VBox instructions =
-                new VBox(
-                        16,
-                        BuildHelpSection(
-                                "1. Write and save your first note",
+        VBox instructions = new VBox(16,
+            BuildHelpSection(
+                "1. Write and save your first note",
                                 String.format("""
                                 Click Notes at the top of the window, then click inside the white
                                 editor and start typing. Click + New Note on the left whenever
@@ -68,10 +66,11 @@ public final class HelpView {
                                 click its name in the left sidebar or click "%s Open File".
 
                                 While typing, you can also press Ctrl+S on Windows or Cmd+S on Mac.
-                                """, ToolbarButtons.fileIcon)),
+                                """, ToolbarButtons.fileIcon)
+            ),
 
-                        BuildHelpSection(
-                                "2. Mark tasks, decisions, and deadlines",
+            BuildHelpSection(
+                "2. Mark tasks, decisions, and deadlines",
                                 """
                                 A tag helps you find an important line later in Tag Overview or
                                 on the Board. Start the line with a tag, then write your note.
@@ -96,30 +95,33 @@ public final class HelpView {
 
                                 TODO Send the agenda
                                 DECISION Move the next meeting to Monday
-                                """),
+                                """
+            ),
 
-                        BuildHelpSection(
-                                "3. Find tagged lines on the Board",
+            BuildHelpSection(
+                "3. Find tagged lines on the Board",
                                 """
                                 Click Board at the top of the window. Look for “Send the agenda” in the TODO column. The Board groups tagged lines
                                 from your notes so you can review tasks and decisions in one place.
 
                                 Scroll sideways if you don’t see the column you’re looking for.
                                 Click Notes to return to the editor.
-                                """),
+                                """
+            ),
 
-                        BuildHelpSection(
-                                "4. Create your own tag",
+            BuildHelpSection(
+                "4. Create your own tag",
                                 """
                                 In Notes, click Manage Tags in the right sidebar. Enter a name
                                 using letters only, such as QUESTION. Pick a color and click
                                 Add Tag. You can now use it in a note:
 
                                 QUESTION Who will lead the next meeting?
-                                """),
+                                """
+            ),
 
-                        BuildHelpSection(
-                                "5. Saving to and opening folders",
+            BuildHelpSection(
+                "5. Saving to and opening folders",
                                 String.format("""
                                 By default all your notes are saved to the "~/MeetingNotes" directory.
                                 If you want to organise your notes, click on "%s Open Folder" and navigate to the
@@ -127,15 +129,17 @@ public final class HelpView {
                                 
                                 When you have a folder opened, the board view will load notes only from that specific folder.  
                                 """, ToolbarButtons.folderIcon)
-                                )
-                        );
+            )
+        );
 
         instructions.setPadding(new Insets(12));
         ScrollPane guide = new ScrollPane(instructions);
+
         guide.setFitToWidth(true);
         guide.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         guide.setPrefViewportWidth(460);
         guide.setPrefViewportHeight(360);
+
         dialog.getDialogPane().setContent(guide);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         dialog.showAndWait();

@@ -69,9 +69,11 @@ public final class Note {
     /** Returns the note text rebuilt from its segments. */
     public String GetText() {
         StringBuilder sb = new StringBuilder();
+
         for (TextSegment segment : textSegments) {
             sb.append(segment.getText());
         }
+
         return sb.toString();
     }
 

@@ -5,10 +5,6 @@ import java.util.Optional;
 import org.group.oopp.note_editor.model.tag.Tag;
 
 public class InvalidSegment extends TextSegment {
-    public InvalidSegment(final String text) {
-        super(text);
-    }
-
     /** Turns a regular TextSegment into an invalid one
     */
     public InvalidSegment(TextSegment seg) {

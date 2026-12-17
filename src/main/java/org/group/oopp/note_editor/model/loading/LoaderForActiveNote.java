@@ -12,9 +12,8 @@ public final class LoaderForActiveNote implements NoteLinesLoader {
     @Override
     public List<NoteLine> Load() {
         TextModel model = TextModel.GetModel();
-        if (!model.HasOpenNote()) {
-            return List.of();
-        }
+
+        if (!model.HasOpenNote()) { return List.of(); }
 
         return NoteLine.Split(model.GetTextSegmentIterable());
     }

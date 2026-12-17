@@ -29,15 +29,18 @@ public class TagParser {
     // Return: length getTagOf space character string
     private static Optional<TextSegment> ParseSpaceCharacters(int startPtr, final String text) {
         int ptr = startPtr;
+
         while (ptr < text.length()) {
             if (!Character.isWhitespace(text.charAt(ptr))) {
                 break;
             }
             ptr++;
         }
+
         if (ptr == startPtr) {
             return Optional.empty();
-        } else {
+        }
+        else {
             return Optional.of(new SpaceSegment(text.substring(startPtr, ptr)));
         }
     }
@@ -49,13 +52,16 @@ public class TagParser {
 
         while (ptr < text.length()) {
             char ch = text.charAt(ptr);
+
             //Tags are case-sensitive, so only an exact keyword match is accepted by getTagOf.
             if (!Character.isLetter(ch)) {
                 break;
             }
+
             sb.append(ch);
             ptr++;
         }
+
         String str = sb.toString();
         Optional<Tag> maybeTag = TagRegistry.getTagOf(str);
         if (maybeTag.isPresent()) {
@@ -126,35 +132,39 @@ public class TagParser {
         if (!lastSegment.isPresent()) {
             return false;
         }
+
         if (lastSegment.get().getTag().isPresent()) {
             return lastSegment.get().getTag().get().equals(TagRegistry.DEADLINE);
         }
+
         return false;
     }
 
     public static FullParseResult Parse(final String text) {
-
         FullParseResult result = new FullParseResult();
         int ptr = 0;
         TextSegment segment = null;
+
         boolean hasParsedAWordSegment = false; // resets after every newline
         boolean validWordsFinished = false; // resets after every newline
+
         while (ptr < text.length()) {
             // TODO(TeYo): figure out exactly what to do with this shit
             try {
                 if (ShouldParseDate(Optional.ofNullable(segment))) {
                     segment = ParseDate(ptr, text);
-                } else {
+                }
+                else {
                     segment = ParseAny(ptr, text);
                 }
-            } catch (Exception e) {
-                throw new IllegalStateException(
-                    "Could not parse text at position " + ptr, e
-                );
+            }
+            catch (Exception e) {
+                throw new IllegalStateException("Could not parse text at position " + ptr, e);
             }
 
             Optional<Tag> maybeTag = segment.getTag();
             hasParsedAWordSegment |= segment instanceof WordSegment;
+
             if (maybeTag.isPresent()) {
                 validWordsFinished |= hasParsedAWordSegment;
                 result.tags.add(maybeTag.get());
@@ -164,9 +174,11 @@ public class TagParser {
                 hasParsedAWordSegment = false;
                 validWordsFinished = false;
             }
+
             if (validWordsFinished && segment instanceof WordSegment) {
                 result.segments.add(new InvalidSegment(segment));
-            } else {
+            }
+            else {
                 result.segments.add(segment);
             }
 

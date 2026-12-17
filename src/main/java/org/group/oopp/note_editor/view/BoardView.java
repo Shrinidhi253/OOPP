@@ -29,7 +29,6 @@ import org.group.oopp.note_editor.model.loading.LoaderForActiveNote;
  * Each card is a line from a saved note that contains that tag.
  */
 public class BoardView extends ScrollPane implements NoteListener {
-
     private static final double COLUMN_WIDTH = 260;
 
     private final Path relativeDirectory;
@@ -88,6 +87,7 @@ public class BoardView extends ScrollPane implements NoteListener {
     /** Collects the text getTagOf each tagged line under the matching tag. */
     private Map<Tag, List<String>> LoadCards(List<Tag> tags) {
         Map<Tag, List<String>> cards = new HashMap<>();
+
         for (Tag tag : tags) {
             cards.put(tag, new ArrayList<>());
         }
@@ -96,19 +96,20 @@ public class BoardView extends ScrollPane implements NoteListener {
         Optional<Path> currentPath = currentNote.flatMap(Note::GetPath);
 
         Optional<List<Note>> folderNotes = TextModel.GetModel().GetFolderNotes();
-        Optional<List<Path>> selectedFiles =
-                folderNotes.map(
-                        notes -> notes.stream().flatMap(note -> note.GetPath().stream()).toList());
+        Optional<List<Path>> selectedFiles = folderNotes.map(
+                                        notes -> notes.stream().flatMap(note -> note.GetPath().stream()).toList()
+                                            );
 
         List<NoteLine> lines = new ArrayList<>();
+
         // Add lines from getAllTags files (except the current one) in the directory
         lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).Load(selectedFiles));
 
         if (currentNote.isPresent()
-                && (currentPath.isEmpty()
-                        || folderNotes
-                                .map(notes -> notes.contains(currentNote.get()))
-                                .orElse(true))) {
+            && (currentPath.isEmpty()
+                || folderNotes.map(notes -> notes.contains(currentNote.get())).orElse(true)
+               )
+            ) {
             // Use the model's live text instead getTagOf the saved copy getTagOf the open note.
             lines.addAll(new LoaderForActiveNote().Load());
         }
@@ -133,17 +134,17 @@ public class BoardView extends ScrollPane implements NoteListener {
     private VBox BuildColumn(Tag tag, List<String> cards) {
         Label title = new Label(tag.getKeyword());
         title.setStyle(
-                "-fx-text-fill: "
-                        + tag.getColour()
-                        + ";"
-                        + "-fx-font-family: Arial;"
-                        + "-fx-font-size: 15px;"
-                        + "-fx-font-weight: bold;");
+            "-fx-text-fill: "
+                + tag.getColour()
+                + ";"
+                + "-fx-font-family: Arial;"
+                + "-fx-font-size: 15px;"
+                + "-fx-font-weight: bold;"
+        );
 
         // Shows number getTagOf lines with that tag.
         Label count = new Label(String.valueOf(cards.size()));
-        count.setStyle(
-                "-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
+        count.setStyle("-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 
         Region spacer = new Region(); // Invisible region to space the title and the count
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -179,8 +180,7 @@ public class BoardView extends ScrollPane implements NoteListener {
         Label label = new Label(text);
         label.setWrapText(true);
         label.setMaxWidth(Double.MAX_VALUE);
-        label.setStyle(
-                "-fx-text-fill: #1e1e1e;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
+        label.setStyle("-fx-text-fill: #1e1e1e;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 
         VBox card = new VBox(label);
         card.setPadding(new Insets(10));
