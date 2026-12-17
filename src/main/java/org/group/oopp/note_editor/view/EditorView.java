@@ -1,6 +1,8 @@
 /* (C)2026 */
 package org.group.oopp.note_editor.view;
 
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -20,8 +22,11 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 import org.fxmisc.flowless.VirtualizedScrollPane;
 import org.fxmisc.richtext.InlineCssTextArea;
+import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.TempListener;
 import org.group.oopp.note_editor.model.TextModel;
 
@@ -169,11 +174,12 @@ public class EditorView extends VBox implements TempListener {
         dialog.setTitle("Help");
         dialog.setHeaderText("How to use Meetly");
 
-        Label instructions =
-                new Label(
-                        """
-                                1. Write and save your first note
-
+        VBox instructions =
+                new VBox(
+                        16,
+                        BuildHelpSection(
+                                "1. Write and save your first note",
+                                """
                                 Click Notes at the top of the window, then click inside the white
                                 editor and start typing. Click + New Note on the left whenever
                                 you want to start a separate note.
@@ -183,10 +189,10 @@ public class EditorView extends VBox implements TempListener {
                                 click its name in the left sidebar or use Open in the toolbar.
 
                                 While typing, you can also press Ctrl+S on Windows or Cmd+S on Mac.
-
-
-                                2. Mark tasks, decisions, and deadlines
-
+                                """),
+                        BuildHelpSection(
+                                "2. Mark tasks, decisions, and deadlines",
+                                """
                                 A tag helps you find an important line later in Tag Overview or
                                 on the Board. Start the line with a tag, then write your note.
 
@@ -210,27 +216,26 @@ public class EditorView extends VBox implements TempListener {
 
                                 TODO Send the agenda
                                 DECISION Move the next meeting to Monday
-
-                                3. Find tagged lines on the Board
-
+                                """),
+                        BuildHelpSection(
+                                "3. Find tagged lines on the Board",
+                                """
                                 Click Board at the top of the window. Look for “Send the agenda” in the TODO column. The Board groups tagged lines
                                 from your notes so you can review tasks and decisions in one place.
 
                                 Scroll sideways if you don’t see the column you’re looking for.
                                 Click Notes to return to the editor.
-
-
-                                4. Create your own tag
-
+                                """),
+                        BuildHelpSection(
+                                "4. Create your own tag",
+                                """
                                 In Notes, click Manage Tags in the right sidebar. Enter a name
                                 using letters only, such as QUESTION. Pick a color and click
                                 Add Tag. You can now use it in a note:
 
                                 QUESTION Who will lead the next meeting?
-                        """);
-        instructions.setWrapText(true);
-        instructions.setPrefWidth(420);
-
+                                """));
+        instructions.setPadding(new Insets(12));
         ScrollPane guide = new ScrollPane(instructions);
         guide.setFitToWidth(true);
         guide.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
@@ -239,6 +244,47 @@ public class EditorView extends VBox implements TempListener {
         dialog.getDialogPane().setContent(guide);
         dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
         dialog.showAndWait();
+    }
+
+    /**
+     * Creates a help section with a bold heading and wrapped instructions.
+     *
+     * @param heading the section title
+     * @param text the instructions shown below the heading
+     * @return the section displayed in the help dialog
+     */
+    private VBox BuildHelpSection(String heading, String text) {
+        Label title = new Label(heading);
+        title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
+        title.setWrapText(true);
+
+        return new VBox(6, title, BuildHelpText(text.strip()));
+    }
+
+    /**
+     * Displays help text using the editor's colors for the built-in tag examples.
+     *
+     * @param text the instructions to display
+     * @return the text with tag keywords styled
+     */
+    private TextFlow BuildHelpText(String text) {
+        TextFlow body = new TextFlow();
+        TagStyle tagStyle = new TagStyle();
+        Matcher tags = Pattern.compile("\\b(TODO|DECISION|COMPLETED|DEADLINE)\\b").matcher(text);
+        int position = 0;
+
+        while (tags.find()) {
+            body.getChildren().add(new Text(text.substring(position, tags.start())));
+
+            Text tag = new Text(tags.group());
+            tag.setStyle(tagStyle.getCssStyle(Tag.of(tags.group())));
+            body.getChildren().add(tag);
+
+            position = tags.end();
+        }
+
+        body.getChildren().add(new Text(text.substring(position)));
+        return body;
     }
 
     public ToggleButton getNotesButton() {
