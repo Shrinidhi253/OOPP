@@ -17,6 +17,7 @@ import javafx.scene.control.TreeView;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.Font;
+import org.group.oopp.note_editor.model.Note;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 
@@ -26,9 +27,9 @@ public class SidebarView extends VBox implements NoteListener {
     private TreeItem<String> all;
     private TreeView<String> treeView;
     private final TreeItem<String> recent = new TreeItem<>("RECENT NOTES");
-    private final List<TextModel.Note> recentNotes = new ArrayList<>();
-    private List<TextModel.Note> displayedFiles = List.of();
-    private TextModel.Note activeNote;
+    private final List<Note> recentNotes = new ArrayList<>();
+    private List<Note> displayedFiles = List.of();
+    private Note activeNote;
     private boolean updatingTree;
     private final Path notesRoot;
     private final Map<Path, Boolean> folderExpansion = new HashMap<>();
@@ -41,7 +42,7 @@ public class SidebarView extends VBox implements NoteListener {
      * @param notesRoot the root MeetingNotes directory
      */
     public SidebarView(
-            Consumer<TextModel.Note> openNoteAction,
+            Consumer<Note> openNoteAction,
             Button newNote,
             Button openFolder,
             Path notesRoot) {
@@ -94,10 +95,10 @@ public class SidebarView extends VBox implements NoteListener {
     }
 
     private static class NoteItem extends TreeItem<String> {
-        private final TextModel.Note note;
+        private final Note note;
 
-        private NoteItem(TextModel.Note note) {
-            super(note.GetName());
+        private NoteItem(Note note) {
+            super(note.GetDisplayName());
             this.note = note;
         }
     }
@@ -108,12 +109,12 @@ public class SidebarView extends VBox implements NoteListener {
     }
 
     /** Rebuilds All Notes from the saved paths of the displayed notes. */
-    private void RebuildAllNotes(List<TextModel.Note> files) {
+    private void RebuildAllNotes(List<Note> files) {
         Map<Path, TreeItem<String>> folderRows = new HashMap<>();
         folderRows.put(notesRoot, all);
         all.getChildren().clear();
 
-        for (TextModel.Note note : files) {
+        for (Note note : files) {
             Path directory = note.GetPath().orElseThrow().getParent();
             GetFolderRow(directory, folderRows).getChildren().add(new NoteItem(note));
         }
@@ -143,7 +144,7 @@ public class SidebarView extends VBox implements NoteListener {
     }
 
     /** Selects the active note if its row is visible in the given section. */
-    private boolean SelectVisibleNote(TreeItem<String> section, TextModel.Note note) {
+    private boolean SelectVisibleNote(TreeItem<String> section, Note note) {
         if (!section.isExpanded() || note == null) {
             return false;
         }
@@ -165,13 +166,13 @@ public class SidebarView extends VBox implements NoteListener {
     /** Refreshes the file lists and tracks the three most recently opened files. */
     private void UpdateNotes() {
         TextModel model = TextModel.GetModel();
-        TextModel.Note currentNote = model.GetCurrentNote().orElse(null);
+        Note currentNote = model.GetCurrentNote().orElse(null);
 
-        List<TextModel.Note> files =
+        List<Note> files =
                 model.GetFolderNotes()
                         .orElseGet(() -> {
-                            List<TextModel.Note> savedNotes = new ArrayList<>();
-                            for (TextModel.Note note : model.GetNoteIterable()) {
+                            List<Note> savedNotes = new ArrayList<>();
+                            for (Note note : model.GetNoteIterable()) {
                                 if (note.GetPath().isPresent()) {
                                     savedNotes.add(note);
                                 }

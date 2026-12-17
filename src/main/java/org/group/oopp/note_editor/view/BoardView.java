@@ -15,6 +15,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import org.group.oopp.note_editor.model.Note;
 import org.group.oopp.note_editor.model.NoteLine;
 import org.group.oopp.note_editor.model.Tag;
 import org.group.oopp.note_editor.model.NoteListener;
@@ -92,10 +93,10 @@ public class BoardView extends ScrollPane implements NoteListener {
             cards.put(tag, new ArrayList<>());
         }
 
-        Optional<TextModel.Note> currentNote = TextModel.GetModel().GetCurrentNote();
-        Optional<Path> currentPath = currentNote.flatMap(TextModel.Note::GetPath);
+        Optional<Note> currentNote = TextModel.GetModel().GetCurrentNote();
+        Optional<Path> currentPath = currentNote.flatMap(Note::GetPath);
 
-        Optional<List<TextModel.Note>> folderNotes = TextModel.GetModel().GetFolderNotes();
+        Optional<List<Note>> folderNotes = TextModel.GetModel().GetFolderNotes();
         Optional<List<Path>> selectedFiles =
                 folderNotes.map(
                         notes -> notes.stream().flatMap(note -> note.GetPath().stream()).toList());

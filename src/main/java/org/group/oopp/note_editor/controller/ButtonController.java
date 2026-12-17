@@ -19,6 +19,7 @@ import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+import org.group.oopp.note_editor.model.Note;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.FileService;
 
@@ -45,14 +46,14 @@ public class ButtonController {
         String text = model.GetText();
 
         FileService.saveFile(validatedPath, text);
-        TextModel.Note note = model.RegisterFileNote(validatedPath, text);
+        Note note = model.RegisterFileNote(validatedPath, text);
 
         if (validatedPath.getParent().equals(activeNotesDirectory)
                 && FileService.isNoteFileName(validatedPath.getFileName().toString())) {
             model.GetFolderNotes()
                     .filter(notes -> !notes.contains(note))
                     .ifPresent(notes -> {
-                        List<TextModel.Note> updatedNotes = new ArrayList<>(notes);
+                        List<Note> updatedNotes = new ArrayList<>(notes);
                         updatedNotes.add(note);
                         updatedNotes.sort(
                                 Comparator.comparing(item -> item.GetPath().orElseThrow()));
@@ -72,7 +73,7 @@ public class ButtonController {
     public void OpenFile(Path path) throws IOException {
         String text = FileService.loadFile(path);
         TextModel model = TextModel.GetModel();
-        TextModel.Note note = model.RegisterFileNote(path, text);
+        Note note = model.RegisterFileNote(path, text);
         model.OpenNote(note);
     }
 
@@ -109,7 +110,7 @@ public class ButtonController {
         Optional<Path> currentPath =
                 TextModel.GetModel()
                         .GetCurrentNote()
-                        .flatMap(TextModel.Note::GetPath)
+                        .flatMap(Note::GetPath)
                         .filter(this::CanSaveToCurrentPath);
         Optional<Path> selectedPath = currentPath.or(() -> ChooseSaveFile(owner));
 
@@ -262,18 +263,18 @@ public class ButtonController {
      * @return the notes found in the folder
      * @throws IOException if the folder cannot be listed
      */
-    private List<TextModel.Note> LoadNotesInFolder(Window owner, Path directory)
+    private List<Note> LoadNotesInFolder(Window owner, Path directory)
             throws IOException {
         TextModel model = TextModel.GetModel();
-        Map<Path, TextModel.Note> existingNotes = new HashMap<>();
+        Map<Path, Note> existingNotes = new HashMap<>();
 
-        for (TextModel.Note note : model.GetNoteIterable()) {
+        for (Note note : model.GetNoteIterable()) {
             note.GetPath().ifPresent(path -> existingNotes.put(path, note));
         }
 
-        List<TextModel.Note> folderNotes = new ArrayList<>();
+        List<Note> folderNotes = new ArrayList<>();
         for (Path path : FileService.listNoteFilesInTree(directory)) {
-            TextModel.Note note = existingNotes.get(path);
+            Note note = existingNotes.get(path);
             if (note != null) {
                 folderNotes.add(note);
                 continue;
@@ -338,7 +339,7 @@ public class ButtonController {
 
         try {
             Path directory = FileService.validateNotesDirectory(selectedFolder.toPath());
-            List<TextModel.Note> notes = LoadNotesInFolder(owner, directory);
+            List<Note> notes = LoadNotesInFolder(owner, directory);
             activeNotesDirectory = directory;
             TextModel.GetModel().SetFolderNotes(notes);
         } catch (IOException exception) {
@@ -351,7 +352,7 @@ public class ButtonController {
      *
      * @param note the note selected in the sidebar
      */
-    public void OpenNote(TextModel.Note note) {
+    public void OpenNote(Note note) {
         TextModel.GetModel().OpenNote(note);
     }
 
