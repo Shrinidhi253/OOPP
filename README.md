@@ -6,7 +6,8 @@ Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED
 
 - [System requirements](#system-requirements)
 - [How to run](#how-to-run)
-- [How to use the app]()
+- [Navigating the app](#navigating-the-app)
+- [UML Diagram](#uml-diagram)
 - [Repo structure](#repo-structure)
 
 ## System requirements
@@ -51,6 +52,15 @@ Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED
 >
 > **Keep the terminal open while using the application.** <br>
 > To end the session, close the application window. If necessary, press `Ctrl+C` in the terminal to stop the running process.
+
+## Navigating the app
+Once you have run the application successfully, you can click on the "?" icon to get help on how to use the app.
+![img.png](src/main/java/org/group/oopp/note_editor/resources/help_view_screen.png)
+
+
+## UML diagram
+![uml.png](src/main/java/org/group/oopp/note_editor/resources/uml.png)
+
 
 ## Repo structure
 | File/ Folder | Purpose |
