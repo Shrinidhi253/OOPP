@@ -37,13 +37,13 @@ public class TagRowsView extends VBox implements NoteListener {
                 + "-fx-background-radius: 10;"
         );
 
-        AddTitle();
+        addTitle();
 
         getChildren().addAll(tagOverview);
-        UpdateTagLines();
+        updateTagLines();
     }
     
-    private void AddTitle() {
+    private void addTitle() {
         Label title = new Label("Tag Overview");
         title.setFont(Font.font("Arial", 17));
 
@@ -53,7 +53,7 @@ public class TagRowsView extends VBox implements NoteListener {
 
         manageTagsButton.setOnAction(event -> {
             ManageTagsView manageTags = new ManageTagsView();
-            manageTags.Show();
+            manageTags.show();
         });
 
         tagOverview.getChildren().addAll(
@@ -62,12 +62,12 @@ public class TagRowsView extends VBox implements NoteListener {
         );
     }
 
-    private void ClearChildren() {
+    private void clearChildren() {
         tagOverview.getChildren().clear();
-        AddTitle(); // add back the title
+        addTitle(); // add back the title
     }
 
-    private VBox BuildTagLine(final String line) {
+    private VBox buildTagLine(final String line) {
         Label text = new Label(line);
         text.setFont(Font.font("Arial", 15));
         text.setWrapText(true);
@@ -82,9 +82,9 @@ public class TagRowsView extends VBox implements NoteListener {
         return box;
     }
 
-    private void UpdateTagLines() {
-        List<NoteLine> lines = loader.Load();
-        ClearChildren();
+    private void updateTagLines() {
+        List<NoteLine> lines = loader.load();
+        clearChildren();
 
         for (Tag tag : TagRegistry.getAllTags()) {
             Text label = new Text(tag.getKeyword());
@@ -95,22 +95,22 @@ public class TagRowsView extends VBox implements NoteListener {
             tagOverview.getChildren().addAll(label);
 
             lines.forEach(line -> {
-                if (line.HasTag(tag)) {
-                    tagOverview.getChildren().addAll(BuildTagLine(line.TextFor(tag)));
+                if (line.hasTag(tag)) {
+                    tagOverview.getChildren().addAll(buildTagLine(line.textFor(tag)));
                 }
             });
         }
     }
 
     @Override
-    public void OnModelChanged() {
-        TextModel model = TextModel.GetModel();
+    public void onModelChanged() {
+        TextModel model = TextModel.getModel();
 
-        if (!model.HasOpenNote()) {
-            ClearChildren();
+        if (!model.hasOpenNote()) {
+            clearChildren();
             return;
         }
 
-        UpdateTagLines();
+        updateTagLines();
     }
 }

@@ -9,5 +9,5 @@ import org.group.oopp.note_editor.model.NoteLine;
 public interface NoteLinesLoader {
 
     /** Loads getAllTags note lines interface provides. */
-    List<NoteLine> Load();
+    List<NoteLine> load();
 }

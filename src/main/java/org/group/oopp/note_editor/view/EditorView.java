@@ -62,7 +62,7 @@ public class EditorView extends VBox implements NoteListener {
                     oldToggle.setSelected(true);
                     return;
                 }
-                UpdateViewState(); // This updates the style and visible view everytime you
+                updateViewState(); // This updates the style and visible view everytime you
                 // switch between notes and board
             });
 
@@ -83,7 +83,7 @@ public class EditorView extends VBox implements NoteListener {
         textArea.setStyle("-fx-font-family: Arial; -fx-font-size: 16px;");
 
         VirtualizedScrollPane<InlineCssTextArea> scrollPane = new VirtualizedScrollPane<>(textArea);
-        notesPane = new StackPane(scrollPane, BuildEmptyNoteHint());
+        notesPane = new StackPane(scrollPane, buildEmptyNoteHint());
         boardView = new BoardView();
 
         // Only one getTagOf the notes editor and the board is visible at a time.
@@ -92,10 +92,10 @@ public class EditorView extends VBox implements NoteListener {
 
         getChildren().addAll(toolbar, content);
 
-        UpdateViewState(); // This styles the toggle and shows the notes view when you first run
+        updateViewState(); // This styles the toggle and shows the notes view when you first run
 
         // Listen for changes to the active note.
-        TextModel.GetModel().AddNoteListener(this);
+        TextModel.getModel().addNoteListener(this);
     }
 
     public InlineCssTextArea getTextArea() {
@@ -107,7 +107,7 @@ public class EditorView extends VBox implements NoteListener {
      *
      * @return the hint displayed over the editor
      */
-    private Label BuildEmptyNoteHint() {
+    private Label buildEmptyNoteHint() {
         Label hint = new Label(
                              """
                                  Get started with Meetly
@@ -146,14 +146,14 @@ public class EditorView extends VBox implements NoteListener {
     /**
      * Shows the view matching the selected toggle and updates the switch styling.
      */
-    private void UpdateViewState() {
-        UpdateViewToggleStyle();
+    private void updateViewState() {
+        updateViewToggleStyle();
 
         boolean showBoard = boardButton.isSelected();
 
         if (showBoard) {
             // Re-read the saved notes so the board reflects the latest files.
-            boardView.Refresh();
+            boardView.refresh();
         }
 
         boardView.setVisible(showBoard);
@@ -170,15 +170,15 @@ public class EditorView extends VBox implements NoteListener {
     /**
      * Styles the Notes/Board switch to highlight the selected one.
      */
-    private void UpdateViewToggleStyle() {
-        ApplyViewToggleStyle(notesButton, notesButton.isSelected());
-        ApplyViewToggleStyle(boardButton, boardButton.isSelected());
+    private void updateViewToggleStyle() {
+        applyViewToggleStyle(notesButton, notesButton.isSelected());
+        applyViewToggleStyle(boardButton, boardButton.isSelected());
     }
 
     /**
      * Styles a single toggle button based on whether it is selected or not.
      */
-    private void ApplyViewToggleStyle(ToggleButton button, boolean selected) {
+    private void applyViewToggleStyle(ToggleButton button, boolean selected) {
         // Different colours for selected and not selected states.
         String background = selected ? "#1e1e1e" : "white";
         String text = selected ? "white" : "#1e1e1e";
@@ -207,8 +207,8 @@ public class EditorView extends VBox implements NoteListener {
      * Updates the displayed filename when the model changes.
      */
     @Override
-    public void OnModelChanged() {
-        TextModel model = TextModel.GetModel();
-        fileName.setText(model.HasOpenNote() ? model.GetName() : "");
+    public void onModelChanged() {
+        TextModel model = TextModel.getModel();
+        fileName.setText(model.hasOpenNote() ? model.getName() : "");
     }
 }

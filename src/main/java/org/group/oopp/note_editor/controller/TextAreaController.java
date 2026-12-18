@@ -27,8 +27,8 @@ public class TextAreaController implements NoteListener {
         this.style = style;
         this.textArea = textArea;
 
-        TextModel.GetModel().AddNoteListener(this);
-        textArea.textProperty().addListener((obs, oldText, newText) -> OnEditorChanged(newText));
+        TextModel.getModel().addNoteListener(this);
+        textArea.textProperty().addListener((obs, oldText, newText) -> onEditorChanged(newText));
     }
 
     /**
@@ -40,21 +40,21 @@ public class TextAreaController implements NoteListener {
      *
      * @param newText the full text in the editor
      */
-    public void OnEditorChanged(String newText) {
-        TextModel model = TextModel.GetModel();
+    public void onEditorChanged(String newText) {
+        TextModel model = TextModel.getModel();
 
-        if (newText.equals(model.GetText())) { return; }
+        if (newText.equals(model.getText())) { return; }
 
-        model.SetText(newText);
+        model.setText(newText);
     }
 
     /** Refreshes the editor and restyles the text according to what is retrieved from the model */
     @Override
-    public void OnModelChanged() {
-        if (!TextModel.GetModel().HasOpenNote()) { return; }
+    public void onModelChanged() {
+        if (!TextModel.getModel().hasOpenNote()) { return; }
 
         // Show the active note's text in the editor.
-        String modelText = TextModel.GetModel().GetText();
+        String modelText = TextModel.getModel().getText();
 
         if (!textArea.getText().equals(modelText)) {
             textArea.replaceText(modelText);
@@ -62,7 +62,7 @@ public class TextAreaController implements NoteListener {
 
         int textLength = textArea.getLength();
 
-        for (HighlightedPiece piece : Highlighter.GetHighlightedPieces()) {
+        for (HighlightedPiece piece : Highlighter.getHighlightedPieces()) {
             int start = piece.start();
             int end = Math.min(piece.end(), textLength);
 

@@ -34,9 +34,9 @@ public class Main extends Application {
 
         ButtonController buttonController = new ButtonController();
 
-        Button saveButton = ToolbarButtons.BuildSaveButton(() -> buttonController.HandleSave(primaryStage));
-        Button openButton = ToolbarButtons.BuildOpenButton(() -> buttonController.HandleOpen(primaryStage));
-        Button newNoteButton = ToolbarButtons.BuildNewNoteButton(() -> buttonController.OnNewNote(primaryStage));
+        Button saveButton = ToolbarButtons.buildSaveButton(() -> buttonController.handleSave(primaryStage));
+        Button openButton = ToolbarButtons.buildOpenButton(() -> buttonController.handleOpen(primaryStage));
+        Button newNoteButton = ToolbarButtons.buildNewNoteButton(() -> buttonController.onNewNote(primaryStage));
 
         EditorView editor = new EditorView(saveButton);
 
@@ -47,23 +47,23 @@ public class Main extends Application {
         // HUVUDLAYOUT - TRE FÄLT
         BorderPane root = new BorderPane();
 
-        buttonController.LoadSavedNotes(primaryStage);
-        Button openFolderButton = ToolbarButtons.BuildOpenFolderButton(() -> buttonController.HandleOpenFolder(primaryStage));
+        buttonController.loadSavedNotes(primaryStage);
+        Button openFolderButton = ToolbarButtons.buildOpenFolderButton(() -> buttonController.handleOpenFolder(primaryStage));
 
         SidebarView sideBar = new SidebarView(
-                                    buttonController::OpenNote,
+                                    buttonController::openNote,
                                     newNoteButton,
                                     openButton,
                                     openFolderButton,
-                                    buttonController.GetActiveNotesDirectory()
+                                    buttonController.getActiveNotesDirectory()
                                 );
-        buttonController.NewNote();
+        buttonController.newNote();
 
         root.setLeft(sideBar);
         root.setCenter(editor);
 
         TagRowsView rightPanel = new TagRowsView();
-        TextModel.GetModel().AddNoteListener(rightPanel);
+        TextModel.getModel().addNoteListener(rightPanel);
         root.setRight(rightPanel);
 
         // The side panels are only part getTagOf the notes view, not the board view.
@@ -74,7 +74,7 @@ public class Main extends Application {
         rightPanel.managedProperty().bind(notesViewActive);
 
         // FÖNSTER
-        Button helpButton = HelpView.BuildHelpButton();
+        Button helpButton = HelpView.buildHelpButton();
         StackPane windowContent = new StackPane(root, helpButton);
         StackPane.setAlignment(helpButton, Pos.TOP_RIGHT);
         StackPane.setMargin(helpButton, new Insets(20, 20, 0, 0));

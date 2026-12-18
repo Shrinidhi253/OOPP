@@ -28,8 +28,8 @@ public final class LoaderForDirectory implements NoteLinesLoader {
     }
 
     @Override
-    public List<NoteLine> Load() {
-        return Load(Optional.empty());
+    public List<NoteLine> load() {
+        return load(Optional.empty());
     }
 
     /**
@@ -38,7 +38,7 @@ public final class LoaderForDirectory implements NoteLinesLoader {
      * @param selectedFiles the files to load when a folder has been selected
      * @return the note lines from readable files
      */
-    public List<NoteLine> Load(Optional<List<Path>> selectedFiles) {
+    public List<NoteLine> load(Optional<List<Path>> selectedFiles) {
         List<NoteLine> lines = new ArrayList<>();
 
         try {
@@ -55,8 +55,8 @@ public final class LoaderForDirectory implements NoteLinesLoader {
 
                 try {
                     String text = FileService.loadFile(FileService.validateNotePath(file));
-                    FullParseResult parseResult = TagParser.Parse(text);
-                    lines.addAll(NoteLine.Split(parseResult.segments));
+                    FullParseResult parseResult = TagParser.parse(text);
+                    lines.addAll(NoteLine.split(parseResult.segments));
                 }
                 catch (IOException exception) {
                     // Skip unreadable files; the other notes should still be shown.

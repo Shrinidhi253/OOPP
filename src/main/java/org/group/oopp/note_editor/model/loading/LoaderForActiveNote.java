@@ -10,11 +10,11 @@ import org.group.oopp.note_editor.model.TextModel;
 public final class LoaderForActiveNote implements NoteLinesLoader {
 
     @Override
-    public List<NoteLine> Load() {
-        TextModel model = TextModel.GetModel();
+    public List<NoteLine> load() {
+        TextModel model = TextModel.getModel();
 
-        if (!model.HasOpenNote()) { return List.of(); }
+        if (!model.hasOpenNote()) { return List.of(); }
 
-        return NoteLine.Split(model.GetTextSegmentIterable());
+        return NoteLine.split(model.getTextSegmentIterable());
     }
 }

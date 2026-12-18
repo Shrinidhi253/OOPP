@@ -48,7 +48,7 @@ public class ManageTagsView {
         this.model = null;
     }
 
-    public void Show() {
+    public void show() {
         stage = new Stage();
         stage.setTitle("Manage Tags");
         stage.initModality(Modality.APPLICATION_MODAL);
@@ -62,7 +62,7 @@ public class ManageTagsView {
 
         // Tag list
         tagList = new VBox(10);
-        RefreshList();
+        refreshList();
 
         ScrollPane scrollPane = new ScrollPane(tagList);
         scrollPane.setFitToWidth(true);
@@ -82,7 +82,7 @@ public class ManageTagsView {
 
         HBox colourPicker = new HBox(10);
         colourPicker.setAlignment(Pos.CENTER_LEFT);
-        BuildColourPicker(colourPicker);
+        buildColourPicker(colourPicker);
 
         Button addButton = new Button("Add Tag");
         addButton.setMaxWidth(Double.MAX_VALUE);
@@ -95,14 +95,14 @@ public class ManageTagsView {
                 new TagFileService().saveTags();
 
                 tagInput.clear();
-                RefreshList();
-                UpdateModel();
+                refreshList();
+                updateModel();
             }
             catch (IllegalArgumentException exception) {
-                ShowError(exception.getMessage());
+                showError(exception.getMessage());
             }
             catch (IOException exception) {
-                ShowError("Could not save tags: " + exception.getMessage());
+                showError("Could not save tags: " + exception.getMessage());
             }
         });
 
@@ -122,7 +122,7 @@ public class ManageTagsView {
         stage.showAndWait();
     }
 
-    private void BuildColourPicker(HBox colourPicker) {
+    private void buildColourPicker(HBox colourPicker) {
         colourPicker.getChildren().clear();
 
         for (String colour : colours) {
@@ -133,14 +133,14 @@ public class ManageTagsView {
 
             circle.setOnMouseClicked(event -> {
                 selectedColour = colour;
-                BuildColourPicker(colourPicker);
+                buildColourPicker(colourPicker);
             });
 
             colourPicker.getChildren().add(circle);
         }
     }
 
-    private void RefreshList() {
+    private void refreshList() {
         tagList.getChildren().clear();
 
         for (Tag tag : TagRegistry.getAllTags()) {
@@ -164,7 +164,7 @@ public class ManageTagsView {
                 "-fx-text-fill: #8B0000;"
             );
 
-            deleteButton.setOnAction(event -> DeleteTag(tag));
+            deleteButton.setOnAction(event -> deleteTag(tag));
 
             row.getChildren().add(deleteButton);
 
@@ -172,7 +172,7 @@ public class ManageTagsView {
         }
     }
 
-    private void DeleteTag(Tag tag) {
+    private void deleteTag(Tag tag) {
         TagRegistry.removeTag(tag);
 
         //Update tags.csv with the deletion
@@ -180,20 +180,20 @@ public class ManageTagsView {
             new TagFileService().saveTags();
         }
         catch (IOException exception) {
-            ShowError("Could not save tags: " + exception.getMessage());
+            showError("Could not save tags: " + exception.getMessage());
         }
 
-        RefreshList();
-        UpdateModel();
+        refreshList();
+        updateModel();
     }
 
-    private void UpdateModel() {
+    private void updateModel() {
         if (model != null) {
-            model.SetText(model.GetText());
+            model.setText(model.getText());
         }
     }
 
-    private void ShowError(String message) {
+    private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Tag Error");
         alert.setHeaderText("Could not update tags");

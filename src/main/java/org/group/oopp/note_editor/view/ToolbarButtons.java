@@ -16,7 +16,7 @@ public final class ToolbarButtons {
      * @param action the action performed when the button is pressed
      * @return the Save button
      */
-    public static Button BuildSaveButton(Runnable action) {
+    public static Button buildSaveButton(Runnable action) {
         Button save = new Button("Save");
         save.setOnAction(event -> action.run());
         return save;
@@ -28,7 +28,7 @@ public final class ToolbarButtons {
      * @param action the action performed when the button is pressed
      * @return the Open File button
      */
-    public static Button BuildOpenButton(Runnable action) {
+    public static Button buildOpenButton(Runnable action) {
         Button open = new Button(fileIcon + " Open File");
         open.setOnAction(event -> action.run());
         return open;
@@ -40,7 +40,7 @@ public final class ToolbarButtons {
      * @param action the action performed when the button is pressed
      * @return the Open Folder button
      */
-    public static Button BuildOpenFolderButton(Runnable action) {
+    public static Button buildOpenFolderButton(Runnable action) {
         Button openFolder = new Button(folderIcon + " Open Folder");
         openFolder.setOnAction(event -> action.run());
         return openFolder;
@@ -52,7 +52,7 @@ public final class ToolbarButtons {
      * @param action the action performed when the button is pressed
      * @return the New Note button
      */
-    public static Button BuildNewNoteButton(Runnable action) {
+    public static Button buildNewNoteButton(Runnable action) {
         Button newNote = new Button("+ New Note");
         newNote.setOnAction(event -> action.run());
         return newNote;

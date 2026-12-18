@@ -28,7 +28,7 @@ public final class HelpView {
      *
      * @return the button that opens the tutorial
      */
-    public static Button BuildHelpButton() {
+    public static Button buildHelpButton() {
         Button helpButton = new Button("?");
         helpButton.setShape(new Circle(14));
         helpButton.setMinSize(28, 28);
@@ -38,7 +38,7 @@ public final class HelpView {
         helpButton.setCursor(Cursor.HAND);
         helpButton.setAccessibleText("How to use Meetly");
         helpButton.setTooltip(new Tooltip("How to use Meetly"));
-        helpButton.setOnAction(event -> Show(helpButton.getScene().getWindow()));
+        helpButton.setOnAction(event -> show(helpButton.getScene().getWindow()));
         return helpButton;
     }
 
@@ -47,14 +47,14 @@ public final class HelpView {
      *
      * @param owner the window that owns the dialog
      */
-    public static void Show(Window owner) {
+    public static void show(Window owner) {
         Dialog<Void> dialog = new Dialog<>();
         dialog.initOwner(owner);
         dialog.setTitle("Help");
         dialog.setHeaderText("How to use Meetly");
 
         VBox instructions = new VBox(16,
-            BuildHelpSection(
+            buildHelpSection(
                 "1. Write and save your first note",
                                 String.format("""
                                 Click Notes at the top of the window, then click inside the white
@@ -69,7 +69,7 @@ public final class HelpView {
                                 """, ToolbarButtons.fileIcon)
             ),
 
-            BuildHelpSection(
+            buildHelpSection(
                 "2. Mark tasks, decisions, and deadlines",
                                 """
                                 A tag helps you find an important line later in Tag Overview or
@@ -98,7 +98,7 @@ public final class HelpView {
                                 """
             ),
 
-            BuildHelpSection(
+            buildHelpSection(
                 "3. Find tagged lines on the Board",
                                 """
                                 Click Board at the top of the window. Look for “Send the agenda” in the TODO column. The Board groups tagged lines
@@ -109,7 +109,7 @@ public final class HelpView {
                                 """
             ),
 
-            BuildHelpSection(
+            buildHelpSection(
                 "4. Create your own tag",
                                 """
                                 In Notes, click Manage Tags in the right sidebar. Enter a name
@@ -120,7 +120,7 @@ public final class HelpView {
                                 """
             ),
 
-            BuildHelpSection(
+            buildHelpSection(
                 "5. Saving to and opening folders",
                                 String.format("""
                                 By default all your notes are saved to the "~/MeetingNotes" directory.
@@ -152,12 +152,12 @@ public final class HelpView {
      * @param text the instructions shown below the heading
      * @return the section displayed in the help dialog
      */
-    private static VBox BuildHelpSection(String heading, String text) {
+    private static VBox buildHelpSection(String heading, String text) {
         Label title = new Label(heading);
         title.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
         title.setWrapText(true);
 
-        return new VBox(6, title, BuildHelpText(text.strip()));
+        return new VBox(6, title, buildHelpText(text.strip()));
     }
 
     /**
@@ -166,7 +166,7 @@ public final class HelpView {
      * @param text the instructions to display
      * @return the text with tag keywords styled
      */
-    private static TextFlow BuildHelpText(String text) {
+    private static TextFlow buildHelpText(String text) {
         TextFlow body = new TextFlow();
         TagStyle tagStyle = new TagStyle();
         Matcher tags = Pattern.compile("\\b(TODO|DECISION|COMPLETED|DEADLINE)\\b").matcher(text);

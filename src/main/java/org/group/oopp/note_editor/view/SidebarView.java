@@ -80,7 +80,7 @@ public class SidebarView extends VBox implements NoteListener {
                 .addListener((observable, previous, selected) -> {
                     if (!updatingTree
                         && selected instanceof NoteItem item
-                        && TextModel.GetModel().GetCurrentNote().orElse(null) != item.note
+                        && TextModel.getModel().getCurrentNote().orElse(null) != item.note
                     ) {
                         Platform.runLater(() -> {
                             if (treeView.getSelectionModel().getSelectedItem() == item) {
@@ -101,8 +101,8 @@ public class SidebarView extends VBox implements NoteListener {
         recent.setExpanded(true);
         getChildren().addAll(appName, newNote, openActions, searchField, treeView);
 
-        TextModel.GetModel().AddNoteListener(this);
-        this.UpdateNotes(); // here in case there were already notes in the TextModel before
+        TextModel.getModel().addNoteListener(this);
+        this.updateNotes(); // here in case there were already notes in the TextModel before
         // this views creation
     }
 
@@ -110,30 +110,30 @@ public class SidebarView extends VBox implements NoteListener {
         private final Note note;
 
         private NoteItem(Note note) {
-            super(note.GetDisplayName());
+            super(note.getDisplayName());
             this.note = note;
         }
     }
 
     @Override
-    public void OnModelChanged() {
-        UpdateNotes();
+    public void onModelChanged() {
+        updateNotes();
     }
 
     /** Rebuilds All Notes from the saved paths getTagOf the displayed notes. */
-    private void RebuildAllNotes(List<Note> files) {
+    private void rebuildAllNotes(List<Note> files) {
         Map<Path, TreeItem<String>> folderRows = new HashMap<>();
         folderRows.put(notesRoot, all);
         all.getChildren().clear();
 
         for (Note note : files) {
-            Path directory = note.GetPath().orElseThrow().getParent();
-            GetFolderRow(directory, folderRows).getChildren().add(new NoteItem(note));
+            Path directory = note.getPath().orElseThrow().getParent();
+            getFolderRow(directory, folderRows).getChildren().add(new NoteItem(note));
         }
     }
 
     /** Finds or creates the folder row, including its parent folders. */
-    private TreeItem<String> GetFolderRow(Path directory, Map<Path, TreeItem<String>> folderRows) {
+    private TreeItem<String> getFolderRow(Path directory, Map<Path, TreeItem<String>> folderRows) {
         if (directory == null || !directory.startsWith(notesRoot)) {
             return all;
         }
@@ -143,7 +143,7 @@ public class SidebarView extends VBox implements NoteListener {
             return existing;
         }
 
-        TreeItem<String> parent = GetFolderRow(directory.getParent(), folderRows);
+        TreeItem<String> parent = getFolderRow(directory.getParent(), folderRows);
         TreeItem<String> folder = new TreeItem<>(directory.getFileName().toString());
 
         folder.setExpanded(folderExpansion.getOrDefault(directory, true));
@@ -157,7 +157,7 @@ public class SidebarView extends VBox implements NoteListener {
     }
 
     /** Selects the active note if its row is visible in the given section. */
-    private boolean SelectVisibleNote(TreeItem<String> section, Note note) {
+    private boolean selectVisibleNote(TreeItem<String> section, Note note) {
         if (!section.isExpanded() || note == null) {
             return false;
         }
@@ -168,7 +168,7 @@ public class SidebarView extends VBox implements NoteListener {
                 return true;
             }
 
-            if (SelectVisibleNote(row, note)) {
+            if (selectVisibleNote(row, note)) {
                 return true;
             }
         }
@@ -177,15 +177,15 @@ public class SidebarView extends VBox implements NoteListener {
     }
 
     /** Refreshes the file lists and tracks the three most recently opened files. */
-    private void UpdateNotes() {
-        TextModel model = TextModel.GetModel();
-        Note currentNote = model.GetCurrentNote().orElse(null);
+    private void updateNotes() {
+        TextModel model = TextModel.getModel();
+        Note currentNote = model.getCurrentNote().orElse(null);
 
-        List<Note> files = model.GetFolderNotes()
+        List<Note> files = model.getFolderNotes()
                                 .orElseGet(() -> {
                                     List<Note> savedNotes = new ArrayList<>();
-                                    for (Note note : model.GetNoteIterable()) {
-                                        if (note.GetPath().isPresent()) {
+                                    for (Note note : model.getNoteIterable()) {
+                                        if (note.getPath().isPresent()) {
                                             savedNotes.add(note);
                                         }
                                     }
@@ -198,7 +198,7 @@ public class SidebarView extends VBox implements NoteListener {
             return;
         }
 
-        if (currentNote != activeNote && currentNote != null && currentNote.GetPath().isPresent()) {
+        if (currentNote != activeNote && currentNote != null && currentNote.getPath().isPresent()) {
             recentNotes.remove(currentNote);
             recentNotes.addFirst(currentNote);
 
@@ -216,7 +216,7 @@ public class SidebarView extends VBox implements NoteListener {
 
         try {
             if (filesChanged) {
-                RebuildAllNotes(files);
+                rebuildAllNotes(files);
             }
 
             recent.getChildren().setAll(recentNotes.stream().map(NoteItem::new).toList());
@@ -224,8 +224,8 @@ public class SidebarView extends VBox implements NoteListener {
             treeView.getSelectionModel().clearSelection();
             TreeItem<String> preferredSection = selectedFromRecent ? recent : all;
 
-            if (!SelectVisibleNote(preferredSection, currentNote)) {
-                SelectVisibleNote(selectedFromRecent ? all : recent, currentNote);
+            if (!selectVisibleNote(preferredSection, currentNote)) {
+                selectVisibleNote(selectedFromRecent ? all : recent, currentNote);
             }
         }
         finally {

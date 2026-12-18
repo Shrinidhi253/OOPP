@@ -8,11 +8,11 @@ import org.group.oopp.note_editor.model.segment.InvalidSegment;
 
 public class Highlighter {
 
-    public static ArrayList<HighlightedPiece> GetHighlightedPieces() {
+    public static ArrayList<HighlightedPiece> getHighlightedPieces() {
         ArrayList<HighlightedPiece> result = new ArrayList<>();
         int offset = 0;
 
-        for (TextSegment segment : TextModel.GetModel().GetTextSegmentIterable()) {
+        for (TextSegment segment : TextModel.getModel().getTextSegmentIterable()) {
             int end = offset + segment.getLength(); // the end index getTagOf the pieces
 
             // Create HighlightedPiece object with the correct start, end, tag

@@ -21,7 +21,7 @@ public class TextModel {
         this.noteListeners = new ArrayList<>();
     }
 
-    public static TextModel GetModel() {
+    public static TextModel getModel() {
         return self;
     }
 
@@ -32,16 +32,16 @@ public class TextModel {
      *
      * @param text the new text getTagOf the open note
      */
-    public void SetText(final String text) {
-        currentNote.orElseThrow().UpdateText(text);
-        UpdateNoteListener();
+    public void setText(final String text) {
+        currentNote.orElseThrow().updateText(text);
+        updateNoteListener();
     }
 
-    public String GetText() {
-        return currentNote.get().GetText();
+    public String getText() {
+        return currentNote.get().getText();
     }
 
-    public boolean HasOpenNote() {
+    public boolean hasOpenNote() {
         return currentNote.isPresent();
     }
 
@@ -50,30 +50,30 @@ public class TextModel {
      *
      * @return the active note, or empty if no note is open
      */
-    public Optional<Note> GetCurrentNote() {
+    public Optional<Note> getCurrentNote() {
         return currentNote;
     }
 
     /** Returns whether the current note differs from the text last opened or saved. */
-    public boolean HasUnsavedChanges() {
-        return currentNote.isPresent() && currentNote.get().HasUnsavedChanges();
+    public boolean hasUnsavedChanges() {
+        return currentNote.isPresent() && currentNote.get().hasUnsavedChanges();
     }
 
     /** Opens a blank draft with no file attached. */
-    public void NewDraft() {
-        OpenNote(new Note("Untitled"));
+    public void newDraft() {
+        openNote(new Note("Untitled"));
     }
 
-    public String GetName() {
-        return currentNote.get().GetDisplayName();
+    public String getName() {
+        return currentNote.get().getDisplayName();
     }
 
-    public Iterable<Note> GetNoteIterable() {
+    public Iterable<Note> getNoteIterable() {
         return notes;
     }
 
     /** Returns the notes in the selected folder, if a folder has been selected. */
-    public Optional<List<Note>> GetFolderNotes() {
+    public Optional<List<Note>> getFolderNotes() {
         return folderNotes;
     }
 
@@ -82,17 +82,17 @@ public class TextModel {
      *
      * @param notes the notes loaded from the selected folder
      */
-    public void SetFolderNotes(List<Note> notes) {
+    public void setFolderNotes(List<Note> notes) {
         folderNotes = Optional.of(List.copyOf(notes));
-        UpdateNoteListener();
+        updateNoteListener();
     }
 
     // TODO(TeYo): Add handling getTagOf special notes, or figure out a nice way to do it
-    public Note BuildNote(final String name, final String text) {
+    public Note buildNote(final String name, final String text) {
         Note note = new Note(name);
-        note.UpdateText(text);
+        note.updateText(text);
         notes.add(note);
-        UpdateNoteListener();
+        updateNoteListener();
         return note;
     }
 
@@ -103,45 +103,45 @@ public class TextModel {
      * @param text the text read from or saved to the file
      * @return the note linked to the file
      */
-    public Note RegisterFileNote(Path path, String text) {
+    public Note registerFileNote(Path path, String text) {
         Path normalizedPath = path.toAbsolutePath().normalize();
 
         for (Note note : notes) {
-            if (note.GetPath().filter(normalizedPath::equals).isPresent()) {
-                note.UpdateText(text);
-                note.MarkSaved(text);
+            if (note.getPath().filter(normalizedPath::equals).isPresent()) {
+                note.updateText(text);
+                note.markSaved(text);
                 return note;
             }
         }
 
-        Note note = Note.ForFile(normalizedPath);
-        note.UpdateText(text);
-        note.MarkSaved(text);
+        Note note = Note.forFile(normalizedPath);
+        note.updateText(text);
+        note.markSaved(text);
         notes.add(note);
 
         return note;
     }
 
     // In case someone wants to iterate over the segments
-    public Iterable<TextSegment> GetTextSegmentIterable() {
-        return currentNote.get().GetSegments();
+    public Iterable<TextSegment> getTextSegmentIterable() {
+        return currentNote.get().getSegments();
     }
 
     // TODO(TeYo): Ensure the note is within the notes ArrayList
-    public Note OpenNote(Note note) {
+    public Note openNote(Note note) {
         currentNote = Optional.of(note);
-        UpdateNoteListener();
+        updateNoteListener();
 
         return note;
     }
 
-    public void AddNoteListener(NoteListener listener) {
+    public void addNoteListener(NoteListener listener) {
         noteListeners.add(listener);
     }
 
-    private void UpdateNoteListener() {
+    private void updateNoteListener() {
         for (NoteListener listener : noteListeners) {
-            listener.OnModelChanged();
+            listener.onModelChanged();
         }
     }
 }

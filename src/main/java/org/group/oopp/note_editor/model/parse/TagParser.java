@@ -13,7 +13,7 @@ import org.group.oopp.note_editor.model.segment.DateSegment;
 import org.group.oopp.note_editor.model.segment.InvalidSegment;
 
 // This class is a singleton since it's designed to be stateless, only really being a container for
-// the Parse method.
+// the parse method.
 public class TagParser {
     private static TagParser self = null;
 
@@ -27,7 +27,7 @@ public class TagParser {
     }
 
     // Return: length getTagOf space character string
-    private static Optional<TextSegment> ParseSpaceCharacters(int startPtr, final String text) {
+    private static Optional<TextSegment> parseSpaceCharacters(int startPtr, final String text) {
         int ptr = startPtr;
 
         while (ptr < text.length()) {
@@ -46,7 +46,7 @@ public class TagParser {
     }
 
     // TODO(TeYo): add specialized parsing for special tags, such as DUE
-    private static Optional<TextSegment> ParseTag(int startPtr, final String text) {
+    private static Optional<TextSegment> parseTag(int startPtr, final String text) {
         int ptr = startPtr;
         StringBuilder sb = new StringBuilder();
 
@@ -71,7 +71,7 @@ public class TagParser {
         }
     }
 
-    private static Optional<TextSegment> ParseWord(int startPtr, final String text) {
+    private static Optional<TextSegment> parseWord(int startPtr, final String text) {
         int ptr = startPtr;
         while (ptr < text.length()) {
             if (Character.isWhitespace(text.charAt(ptr))) {
@@ -87,16 +87,16 @@ public class TagParser {
     }
 
     // TODO(TeYo): Add custom exceptions for the tag parser
-    private static TextSegment ParseAny(int startPtr, final String text) throws Exception {
-        Optional<TextSegment> result = ParseSpaceCharacters(startPtr, text);
+    private static TextSegment parseAny(int startPtr, final String text) throws Exception {
+        Optional<TextSegment> result = parseSpaceCharacters(startPtr, text);
         if (result.isPresent()) {
             return result.get();
         }
-        result = ParseTag(startPtr, text);
+        result = parseTag(startPtr, text);
         if (result.isPresent()) {
             return result.get();
         }
-        result = ParseWord(startPtr, text);
+        result = parseWord(startPtr, text);
         if (result.isPresent()) {
             return result.get();
         }
@@ -104,13 +104,13 @@ public class TagParser {
         throw new Exception("TagParser: Impossible to reach exception.");
     }
 
-    private static TextSegment ParseDate(int startPtr, final String text) {
+    private static TextSegment parseDate(int startPtr, final String text) {
         int ptr = startPtr;
         StringBuilder sb = new StringBuilder();
         while (ptr < text.length()) {
             TextSegment segment = null;
             try {
-                segment = ParseAny(ptr, text);
+                segment = parseAny(ptr, text);
             } catch (Exception e) {
                 // No parser could consume this position; stop reading the date.
                 break;
@@ -128,7 +128,7 @@ public class TagParser {
         return new DateSegment(sb.toString());
     }
 
-    private static boolean ShouldParseDate(Optional<TextSegment> lastSegment) {
+    private static boolean shouldParseDate(Optional<TextSegment> lastSegment) {
         if (!lastSegment.isPresent()) {
             return false;
         }
@@ -140,7 +140,7 @@ public class TagParser {
         return false;
     }
 
-    public static FullParseResult Parse(final String text) {
+    public static FullParseResult parse(final String text) {
         FullParseResult result = new FullParseResult();
         int ptr = 0;
         TextSegment segment = null;
@@ -151,11 +151,11 @@ public class TagParser {
         while (ptr < text.length()) {
             // TODO(TeYo): figure out exactly what to do with this shit
             try {
-                if (ShouldParseDate(Optional.ofNullable(segment))) {
-                    segment = ParseDate(ptr, text);
+                if (shouldParseDate(Optional.ofNullable(segment))) {
+                    segment = parseDate(ptr, text);
                 }
                 else {
-                    segment = ParseAny(ptr, text);
+                    segment = parseAny(ptr, text);
                 }
             }
             catch (Exception e) {

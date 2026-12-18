@@ -29,7 +29,7 @@ public final class NoteLine {
      * @param segments -
      * @return list getTagOf {@code NoteLine}s - Each {@code NoteLine} is a group getTagOf segments in a single line on the note.
      * */
-    public static List<NoteLine> Split(Iterable<TextSegment> segments) {
+    public static List<NoteLine> split(Iterable<TextSegment> segments) {
         List<NoteLine> lines = new ArrayList<>();
         List<TextSegment> currentLine = new ArrayList<>();
 
@@ -51,7 +51,7 @@ public final class NoteLine {
     }
 
     /** Returns whether this line contains the given tag. */
-    public boolean HasTag(Tag tag) {
+    public boolean hasTag(Tag tag) {
         for (TextSegment segment : segments) {
             if (segment.getTag().isPresent() && segment.getTag().get().equals(tag)) {
                 return true;
@@ -67,7 +67,7 @@ public final class NoteLine {
      * {@code "TODO Buy milk DEADLINE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"\"Buy milk\": 20 March"</b> for DEADLINE.
      * </p>
      */
-    public String TextFor(Tag tag) {
+    public String textFor(Tag tag) {
         StringBuilder mainText = new StringBuilder();
         StringBuilder dateText = new StringBuilder();
 

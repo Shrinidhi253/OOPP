@@ -48,26 +48,26 @@ public final class Note {
      * @param path the path to the note file
      * @return the note linked to the file
      */
-    public static Note ForFile(final Path path) {
+    public static Note forFile(final Path path) {
         return new Note(path.getFileName().toString(), path);
     }
 
     /** Returns the file path if the note is linked to a file. */
-    public Optional<Path> GetPath() {
+    public Optional<Path> getPath() {
         return Optional.ofNullable(path);
     }
 
-    public String GetDisplayName() {
+    public String getDisplayName() {
         return displayName;
     }
 
     /** Returns the parsed segments getTagOf the note. */
-    public List<TextSegment> GetSegments() {
+    public List<TextSegment> getSegments() {
         return textSegments;
     }
 
     /** Returns the note text rebuilt from its segments. */
-    public String GetText() {
+    public String getText() {
         StringBuilder sb = new StringBuilder();
 
         for (TextSegment segment : textSegments) {
@@ -82,8 +82,8 @@ public final class Note {
      *
      * @param text the new text getTagOf the note
      */
-    public void UpdateText(final String text) {
-        FullParseResult parseResult = TagParser.Parse(text);
+    public void updateText(final String text) {
+        FullParseResult parseResult = TagParser.parse(text);
         textSegments = parseResult.segments;
     }
 
@@ -92,12 +92,12 @@ public final class Note {
      *
      * @param text the saved text
      */
-    public void MarkSaved(final String text) {
+    public void markSaved(final String text) {
         savedText = text;
     }
 
     /** @return true if the note has changed since the last saved state. */
-    public boolean HasUnsavedChanges() {
-        return !GetText().equals(savedText);
+    public boolean hasUnsavedChanges() {
+        return !getText().equals(savedText);
     }
 }

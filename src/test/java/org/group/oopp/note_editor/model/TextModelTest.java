@@ -14,9 +14,9 @@ class TextModelTest {
     @ValueSource(strings = {"hello, world!", "TODO do something idunno"})
     void SingleWordTagParse(String text) {
         TextModel model = new TextModel();
-        TextModel.Note note = model.OpenNote(model.BuildNote(text));
+        TextModel.Note note = model.openNote(model.buildNote(text));
         StringBuilder sb = new StringBuilder();
-        for (TextSegment segment : model.GetTextSegmentIterable()) {
+        for (TextSegment segment : model.getTextSegmentIterable()) {
             sb.append(segment.getText());
         }
         assertTrue(sb.toString().equals(text));
