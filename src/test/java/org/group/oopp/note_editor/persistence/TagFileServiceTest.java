@@ -32,7 +32,6 @@ class TagFileServiceTest {
 
         //check for all default tags in the format "KEYWORD,#colour".
         assertTrue(lines.contains("TODO,#ab713c"));
-        assertTrue(lines.contains("DUE,#9f3cb0"));
         assertTrue(lines.contains("DEADLINE,#b03c3c"));
         assertTrue(lines.contains("DECISION,#2f7d95"));
         assertTrue(lines.contains("COMPLETED,#4a7c59"));

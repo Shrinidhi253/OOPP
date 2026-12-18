@@ -13,8 +13,8 @@ class TextModelTest {
     @ParameterizedTest(name = "The text '{0}' was not found within the Note")
     @ValueSource(strings = {"hello, world!", "TODO do something idunno"})
     void SingleWordTagParse(String text) {
-        TextModel model = new TextModel();
-        TextModel.Note note = model.OpenNote(model.BuildNote(text));
+        TextModel model = TextModel.GetModel();
+        model.OpenNote(model.BuildNote("Test note", text));
         StringBuilder sb = new StringBuilder();
         for (TextSegment segment : model.GetTextSegmentIterable()) {
             sb.append(segment.getText());
