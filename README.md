@@ -6,6 +6,7 @@ Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED
 
 - [System requirements](#system-requirements)
 - [How to run](#how-to-run)
+- [How to use the app]()
 - [Repo structure](#repo-structure)
 
 ## System requirements
@@ -65,30 +66,44 @@ Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED
     ├── main/
     |   └── java/
     |       └── org.group.oopp.note_editor/
-    |           ├── controller/                 # java class files for button, keyboard and text area controls
-    |           |    .....
+    |           ├── controller/                 # controllers for buttons, keyboard shortcuts and the text area
+    |           |   └── ....
     |           |
-    |           ├── model/                      # main backend logics of the system
-    |           |   ├── loading/                # logic for loading lines from notes
-    |           |   |   ....
-    |           |   ├── parse/                  # logic for parsing the notes text into segments
-    |           |   |   ....
-    |           |   ├── segment/                # text segment classes representing words/ tokens in the notes text
-    |           |   |   ....
-    |           |   |    
-    |           |   ├── HighlightedPiece.java   # a single highlighted tag/keyword piece
-    |           |   ├── Highlighter.java        # finds highlighted pieces in the segments
-    |           |   ├── NoteLine.java           # a single line in the meeting note comprising of text segments
-    |           |   ├── Tag.java                # stores all tag-words/ keywords
-    |           |   ├── TempListener.java       # listener interface for model observers
-    |           |   └── TextModel.java          # notifier for changes to the note text
-    |           |   
-    |           ├── persistence/                
-    |           |   └── FileService.java        # handles reading/ writing to files.
+    |           ├── model/                      # main backend logic of the system
+    |           |   ├── highlight/              # builds highlighted ranges from parsed segments
+    |           |   |   └── ....
+    |           |   |
+    |           |   ├── loading/                # loads note lines from the active note or a directory
+    |           |   |   └── ....
+    |           |   |
+    |           |   ├── parse/                  # parses the note text into tags and segments
+    |           |   |   └── ....
+    |           |   |
+    |           |   ├── segment/                # segment classes representing words/tokens in a note
+    |           |   |   └── ....
+    |           |   |
+    |           |   ├── tag/                    # tag value object and in-memory tag catalogue
+    |           |   |   └── ....
+    |           |   |
+    |           |   ├── Note.java               # a single note and its parsed content
+    |           |   ├── NoteLine.java           # a single line in a note, made of text segments
+    |           |   ├── NoteListener.java       # listener interface for model observers
+    |           |   └── TextModel.java          # shared model and change notifier
     |           |
-    |           ├── view/                       # javafx/ visual components and stylings.
-    |           |   ....
-    |           |   
+    |           ├── persistence/
+    |           |   ├── FileService.java        # handles reading/writing note files
+    |           |   └── TagFileService.java     # handles reading/writing the tags file
+    |           |
+    |           ├── view/                       # javafx/ visual components and stylings
+    |           |   ├── BoardView.java
+    |           |   ├── EditorView.java
+    |           |   ├── HelpView.java
+    |           |   ├── ManageTagsView.java
+    |           |   ├── SidebarView.java
+    |           |   ├── TagRowsView.java
+    |           |   ├── TagStyle.java
+    |           |   └── ToolbarButtons.java
+    |           |
     |           └── Main.java                   # app entry point. executable.
     |
     └── test/                                   # JUnit test files
