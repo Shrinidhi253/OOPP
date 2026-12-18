@@ -11,7 +11,7 @@ import java.util.Optional;
  * <p>Facade over the tags in memory.</p>
  *
  * <p>All tag lookup, creation, removal and replacement goes through this class. It hides the
- * backing map, keyword normalisation and the seeding getTagOf the default tags, so parsers and views
+ * backing map, keyword normalisation and the seeding of the default tags, so parsers and views
  * only need to ask by keyword or iterate over the registered tags.</p>
  *
  * <p>Tags in this class only have runtime-persistence</p>
@@ -28,13 +28,21 @@ public final class TagRegistry {
 
     private TagRegistry() {}
 
-    //---------------------------Tag creation, deletion, replacing-------------------------------
+    //Used to create one of the TODO, DEADLINE, DECISION, COMPLETED tags
     private static Tag createDefaultTag(String keyword, String colour) {
         Tag tag = new Tag(keyword, colour);
         REGISTRY.put(tag.getKeyword(), tag);
         return tag;
     }
 
+    /**
+     * Creates and registers a new tag.
+     *
+     * @param keyword the tag name; only letters are allowed
+     * @param colour the tag colour in hex format
+     * @return the new tag
+     * @throws IllegalArgumentException if the keyword is blank, contains non-letters, or already exists
+     */
     public static Tag createCustomTag(String keyword, String colour) {
         if (keyword == null || keyword.isBlank()) {
             throw new IllegalArgumentException("Tag name cannot be empty.");
@@ -62,7 +70,11 @@ public final class TagRegistry {
         return tag;
     }
 
-    /**Removes the tag from the runtime memory getTagOf the system/ TagRegistry*/
+    /**
+     * Removes the tag from the in-memory registry.
+     *
+     * @param tag the tag to remove; ignored if null
+     */
     public static void removeTag(Tag tag) {
         if (tag == null) { return; }
 
@@ -70,7 +82,7 @@ public final class TagRegistry {
     }
 
     /**
-     * Replaces getAllTags the runtime-local-to-class tags with the tags loaded from the tags.csv.
+     * Replaces all tags in the registry with the tags loaded from tags.csv.
      *
      * @param tags the tags to register
      */
@@ -82,17 +94,22 @@ public final class TagRegistry {
         }
     }
 
-    //-------------------------------------Getters-----------------------------------------
     /**
      * Returns the default tags. Used to create tags.csv file for the first time.
      *
-     * @return the default tags (TODO, DEADLINE, DECISION, COMPLETE)
+     * @return the default tags (TODO, DEADLINE, DECISION, COMPLETED)
      */
     public static List<Tag> getDefaultTags() {
         return List.of(TODO, DEADLINE, DECISION, COMPLETED);
     }
 
-    /**Returns the {@link Tag} object associated with the keyword*/
+    /**
+     * Returns the {@link Tag} object associated with the keyword.
+     * The lookup is case-sensitive and expects the normalised (upper-case) keyword.
+     *
+     * @param keyword the keyword to look up
+     * @return the matching tag, or empty if none is registered
+     */
     public static Optional<Tag> getTagOf(String keyword) {
         if (keyword == null) {
             return Optional.empty();
@@ -101,7 +118,11 @@ public final class TagRegistry {
         return Optional.ofNullable(REGISTRY.get(keyword));
     }
 
-    /**Returns getAllTags tags (both default and customised) in the TagRegistry*/
+    /**
+     * Returns all tags in the registry, both default and custom ones.
+     *
+     * @return the registered tags
+     */
     public static List<Tag> getAllTags() {
         return new ArrayList<>(REGISTRY.values());
     }

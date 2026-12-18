@@ -37,6 +37,7 @@ public class SidebarView extends VBox implements NoteListener {
 
     /**
      * Creates the sidebar for browsing and opening notes.
+     *
      * @param openNoteAction the action used to open a selected note
      * @param newNote the button that starts a new note
      * @param openFile the button that opens a single note file
@@ -106,6 +107,7 @@ public class SidebarView extends VBox implements NoteListener {
         // this views creation
     }
 
+    /** A tree row that opens a particular note. */
     private static class NoteItem extends TreeItem<String> {
         private final Note note;
 
@@ -115,12 +117,13 @@ public class SidebarView extends VBox implements NoteListener {
         }
     }
 
+    /** Updates the sidebar when the open note or the folder's notes change. */
     @Override
     public void onModelChanged() {
         updateNotes();
     }
 
-    /** Rebuilds All Notes from the saved paths getTagOf the displayed notes. */
+    /** Rebuilds All Notes from the paths of the displayed notes. */
     private void rebuildAllNotes(List<Note> files) {
         Map<Path, TreeItem<String>> folderRows = new HashMap<>();
         folderRows.put(notesRoot, all);

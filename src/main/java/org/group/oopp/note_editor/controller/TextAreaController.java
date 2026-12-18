@@ -9,17 +9,16 @@ import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.TagStyle;
 
 /**
- * <p>The controller receives plain text from the view and forwards it to the {@link Model}
+ * <p>Receives plain text from the editor view and forwards it to the {@link TextModel}.</p>
  */
 public class TextAreaController implements NoteListener {
     private final TagStyle style;
     private final InlineCssTextArea textArea;
 
     /**
-     * Connects the text area to the model: edits in the area are forwarded to the model,
+     * Connects the text area to the model. Edits in the area are forwarded to the model,
      * and the model notifies this controller when the area needs to be restyled.
      *
-     * @param model    the model whose text this controller keeps up to date
      * @param style    decides which colour each tag is displayed with
      * @param textArea the text area the user types in
      */
@@ -32,10 +31,6 @@ public class TextAreaController implements NoteListener {
     }
 
     /**
-     * Forwards the current text getTagOf the editor to the model.
-     *
-     * @param newText the full text getTagOf the note as it currently appears in the view
-     * /**
      * Updates the active note when the user edits the text.
      *
      * @param newText the full text in the editor
@@ -48,7 +43,7 @@ public class TextAreaController implements NoteListener {
         model.setText(newText);
     }
 
-    /** Refreshes the editor and restyles the text according to what is retrieved from the model */
+    /** refreshes the editor from the active note and reapplies the tag colours. */
     @Override
     public void onModelChanged() {
         if (!TextModel.getModel().hasOpenNote()) { return; }

@@ -23,12 +23,10 @@ import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.persistence.FileService;
 
 /**
- * Handles saving and opening notes and showing file dialogs.
+ * Handles saving and opening notes.
  */
 public class ButtonController {
-    /**
-     * Creates a controller for saving and opening notes.
-     */
+    /** Folder currently used for browsing and saving notes. */
     private Path activeNotesDirectory = FileService.notesDirectory();
 
     public ButtonController() {}
@@ -80,7 +78,7 @@ public class ButtonController {
     }
 
     /**
-     * Prompts for a filename in the active notes directory
+     * Prompts the user for a filename in the active notes directory through a dialog box.
      *
      * @param owner the window that owns the dialog
      * @return the save path, or empty if cancelled or the filename is invalid
@@ -156,7 +154,7 @@ public class ButtonController {
     }
 
     /**
-     * Checks whether the open note can be saved back to its file.
+     * Checks whether the open note can be saved to its file.
      *
      * @param path the file linked to the open note
      * @return whether the path points to a meeting note within MeetingNotes
@@ -233,7 +231,7 @@ public class ButtonController {
      *
      * @param owner the window that owns the dialog
      * @param title the dialog title
-     * @param header a short description getTagOf the problem
+     * @param header a short description of the problem
      * @param exception the error containing more details
      */
     private void showFileError(Window owner, String title, String header, Exception exception) {
@@ -348,8 +346,7 @@ public class ButtonController {
     public void newNote() {
         TextModel.getModel().newDraft();
     }
-
-    // MOSE------------------------
+    I
 
     /**
      * Asks about unsaved changes before starting a new note.

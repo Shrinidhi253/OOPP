@@ -19,6 +19,7 @@ import org.fxmisc.richtext.InlineCssTextArea;
 import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 
+/** The main editor area: the toolbar, the notes editor, and the switch to the board. */
 public class EditorView extends VBox implements NoteListener {
     private final InlineCssTextArea textArea;
     private final StackPane notesPane;
@@ -27,6 +28,11 @@ public class EditorView extends VBox implements NoteListener {
     private final ToggleButton notesButton;
     private final ToggleButton boardButton;
 
+    /**
+     * Builds the editor area around the given Save button.
+     *
+     * @param saveButton the Save button placed in the editor toolbar
+     */
     public EditorView(Button saveButton) {
         super(10);
 
@@ -86,7 +92,7 @@ public class EditorView extends VBox implements NoteListener {
         notesPane = new StackPane(scrollPane, buildEmptyNoteHint());
         boardView = new BoardView();
 
-        // Only one getTagOf the notes editor and the board is visible at a time.
+        // Only one of the notes editor and the board is visible at a time.
         StackPane content = new StackPane(notesPane, boardView);
         VBox.setVgrow(content, Priority.ALWAYS);
 
@@ -98,6 +104,7 @@ public class EditorView extends VBox implements NoteListener {
         TextModel.getModel().addNoteListener(this);
     }
 
+    /** Returns the text area used for editing the active note. */
     public InlineCssTextArea getTextArea() {
         return textArea;
     }
@@ -135,10 +142,12 @@ public class EditorView extends VBox implements NoteListener {
         return hint;
     }
 
+    /** Returns the toggle button that switches to the notes view. */
     public ToggleButton getNotesButton() {
         return notesButton;
     }
 
+    /** Returns the toggle button that switches to the board view. */
     public ToggleButton getBoardButton() {
         return boardButton;
     }

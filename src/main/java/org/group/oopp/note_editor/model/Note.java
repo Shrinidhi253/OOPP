@@ -36,7 +36,7 @@ public final class Note {
     /**
      * Creates a draft note that is not linked to a file.
      *
-     * @param displayName the name getTagOf the note displayed on the editor.
+     * @param displayName the name of the note shown in the editor
      */
     public Note(final String displayName) {
         this(displayName, null);
@@ -57,11 +57,12 @@ public final class Note {
         return Optional.ofNullable(path);
     }
 
+    /** Returns the name shown for the note in the editor and sidebar. */
     public String getDisplayName() {
         return displayName;
     }
 
-    /** Returns the parsed segments getTagOf the note. */
+    /** Returns the parsed segments of the note. */
     public List<TextSegment> getSegments() {
         return textSegments;
     }
@@ -78,9 +79,9 @@ public final class Note {
     }
 
     /**
-     * Replaces the note content with the parsed form getTagOf the given text.
+     * Replaces the note content with the parsed form of the given text.
      *
-     * @param text the new text getTagOf the note
+     * @param text the new text of the note
      */
     public void updateText(final String text) {
         FullParseResult parseResult = TagParser.parse(text);
@@ -96,7 +97,7 @@ public final class Note {
         savedText = text;
     }
 
-    /** @return true if the note has changed since the last saved state. */
+    /** Returns true if the note has changed since the last saved state. */
     public boolean hasUnsavedChanges() {
         return !getText().equals(savedText);
     }

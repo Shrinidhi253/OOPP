@@ -34,13 +34,16 @@ public class BoardView extends ScrollPane implements NoteListener {
     private final Path relativeDirectory;
     private final HBox columns = new HBox(16);
 
-    // If BoardView is created without any parameters, it loads from getAllTags files in the default
-    // MeetingNotes directory
+    /** Creates the board for the default MeetingNotes folder. */
     public BoardView() {
         this("");
     }
 
-    /**@param directoryRelativePath - relative path getTagOf the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
+    /**
+     * Creates the board for a folder inside MeetingNotes.
+     *
+     * @param directoryRelativePath folder relative to MeetingNotes; leave empty to use the default folder
+     */
     public BoardView(String directoryRelativePath) {
         relativeDirectory = Path.of(directoryRelativePath);
         showBoard();
@@ -63,8 +66,8 @@ public class BoardView extends ScrollPane implements NoteListener {
     }
 
     /**
-     * Reloads getAllTags columns from the saved notes in the MeetingNotes folder, using the live text getTagOf
-     * the currently open note so unsaved edits are shown too.
+     * Reloads all columns from the saved notes in the folder. The open note is read from the
+     * model so unsaved edits show up too.
      */
     public void refresh() {
         List<Tag> tags = TagRegistry.getAllTags(); // get tags fresh everytime you refresh because new tags could have been added.
@@ -84,7 +87,7 @@ public class BoardView extends ScrollPane implements NoteListener {
         }
     }
 
-    /** Collects the text getTagOf each tagged line under the matching tag. */
+    /** Collects the text of each tagged line under the matching tag. */
     private Map<Tag, List<String>> loadCards(List<Tag> tags) {
         Map<Tag, List<String>> cards = new HashMap<>();
 
@@ -102,7 +105,7 @@ public class BoardView extends ScrollPane implements NoteListener {
 
         List<NoteLine> lines = new ArrayList<>();
 
-        // Add lines from getAllTags files (except the current one) in the directory
+        // Add lines from all notes in the folder except the current one
         lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).load(selectedFiles));
 
         if (currentNote.isPresent()
@@ -110,7 +113,7 @@ public class BoardView extends ScrollPane implements NoteListener {
                 || folderNotes.map(notes -> notes.contains(currentNote.get())).orElse(true)
                )
             ) {
-            // Use the model's live text instead getTagOf the saved copy getTagOf the open note.
+            // Use the model's live text instead of the saved copy of the open note.
             lines.addAll(new LoaderForActiveNote().load());
         }
 
@@ -142,7 +145,7 @@ public class BoardView extends ScrollPane implements NoteListener {
                 + "-fx-font-weight: bold;"
         );
 
-        // Shows number getTagOf lines with that tag.
+        // Shows the number of lines with that tag.
         Label count = new Label(String.valueOf(cards.size()));
         count.setStyle("-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 

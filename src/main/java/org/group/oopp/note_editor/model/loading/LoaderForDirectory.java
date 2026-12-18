@@ -11,22 +11,25 @@ import org.group.oopp.note_editor.model.parse.FullParseResult;
 import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.persistence.FileService;
 
-/** Loads the note lines getTagOf every note file in a folder inside the MeetingNotes root. */
+/** Loads the note lines of every note file in a folder inside the MeetingNotes root. */
 public final class LoaderForDirectory implements NoteLinesLoader {
     private final Path relativeDirectory;
     private final Optional<Path> currentFile;
 
     /**
+     * Creates a loader for a folder, skipping the note that is currently being edited.
+     *
      * @param relativeDirectory folder relative to the MeetingNotes root
      * @param currentFile the active file which is being edited at the moment.
      *                    It could be a previously saved file or a file that hasn't been saved yet.
-     *                    It's contents will be provided by {@code TextModel}.
+     *                    Its contents will be provided by {@code TextModel}.
      */
     public LoaderForDirectory(Path relativeDirectory, Optional<Path> currentFile) {
         this.relativeDirectory = relativeDirectory;
         this.currentFile = currentFile.map(path -> path.toAbsolutePath().normalize());
     }
 
+    /** Loads the lines from the configured folder. */
     @Override
     public List<NoteLine> load() {
         return load(Optional.empty());
@@ -43,6 +46,7 @@ public final class LoaderForDirectory implements NoteLinesLoader {
 
         try {
             List<Path> files = selectedFiles.isPresent() ? selectedFiles.orElseThrow() : FileService.listNoteFilesIn(relativeDirectory);
+            // Use the selected files when a folder was chosen; otherwise list the configured folder.
 
             for (Path file : files) {
                 // Ignore the currentFile. It's contents are not fixed and onModelChanged will

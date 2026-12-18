@@ -14,7 +14,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+/** Reads and writes note files, and makes sure paths stay inside the MeetingNotes folder. */
 public class FileService {
+    /** File extension used for saved meeting notes. */
     public static final String NOTE_EXTENSION = ".mnote";
 
     /** Returns the directory where meeting notes are saved. */
@@ -23,7 +25,7 @@ public class FileService {
     }
 
     /**
-     * Gets the path getTagOf a specific sub-folder within the main MeetingNotes folder
+     * Gets the path of a specific sub-folder within the main MeetingNotes folder
      *
      * @param relativeDirectory the folder path relative to the notes root
      * @return the absolute, normalized folder path
@@ -178,10 +180,24 @@ public class FileService {
         return notes.stream().sorted().toList();
     }
 
+    /**
+     * Writes text to a file as UTF-8, replacing any existing content.
+     *
+     * @param path the file to write
+     * @param text the text to save
+     * @throws IOException if the file cannot be written
+     */
     public static void saveFile(Path path, String text) throws IOException {
         Files.writeString(path, text, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Reads a file as UTF-8 text.
+     *
+     * @param path the file to read
+     * @return the file contents
+     * @throws IOException if the file cannot be read
+     */
     public static String loadFile(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }

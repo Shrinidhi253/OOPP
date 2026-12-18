@@ -24,6 +24,7 @@ import javafx.scene.shape.Circle;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+/** Dialog for viewing, adding, and deleting tags. Changes are saved to tags.csv. */
 public class ManageTagsView {
     private final TextModel model;
 
@@ -44,10 +45,12 @@ public class ManageTagsView {
         "#A3E4D7"  // Mint green
     };
 
+    /** Creates the Manage Tags dialog. */
     public ManageTagsView() {
         this.model = null;
     }
 
+    /** Opens the dialog and waits until the user closes it. */
     public void show() {
         stage = new Stage();
         stage.setTitle("Manage Tags");
@@ -122,6 +125,7 @@ public class ManageTagsView {
         stage.showAndWait();
     }
 
+    /** Draws the colour choices and highlights the selected one. */
     private void buildColourPicker(HBox colourPicker) {
         colourPicker.getChildren().clear();
 
@@ -140,6 +144,7 @@ public class ManageTagsView {
         }
     }
 
+    /** Rebuilds the list of tags and their Delete buttons. */
     private void refreshList() {
         tagList.getChildren().clear();
 
@@ -172,10 +177,11 @@ public class ManageTagsView {
         }
     }
 
+    /** Removes a tag, saves the change, and refreshes the list. */
     private void deleteTag(Tag tag) {
         TagRegistry.removeTag(tag);
 
-        //Update tags.csv with the deletion
+        // Update tags.csv with the deletion
         try {
             new TagFileService().saveTags();
         }
@@ -187,12 +193,14 @@ public class ManageTagsView {
         updateModel();
     }
 
+    /** Refreshes the open note if the dialog has a model attached. */
     private void updateModel() {
         if (model != null) {
             model.setText(model.getText());
         }
     }
 
+    /** Shows an error alert with the given message. */
     private void showError(String message) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle("Tag Error");

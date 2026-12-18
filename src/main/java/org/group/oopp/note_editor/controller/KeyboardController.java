@@ -8,7 +8,7 @@ import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import org.fxmisc.richtext.InlineCssTextArea;
 
-/** Handles Ctrl+S or Cmd+S in the note editor. */
+/** Handles keyboard shortcuts in the note editor. Currently only Ctrl+S/ Cmd+S*/
 public class KeyboardController {
     private static final KeyCombination SAVE_SHORTCUT = new KeyCodeCombination(KeyCode.S, KeyCombination.SHORTCUT_DOWN);
 

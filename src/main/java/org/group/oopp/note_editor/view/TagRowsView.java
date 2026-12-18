@@ -17,11 +17,14 @@ import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.loading.LoaderForActiveNote;
 import org.group.oopp.note_editor.model.loading.NoteLinesLoader;
 
+/** Right sidebar that shows the open note's tagged lines grouped by tag. */
 public class TagRowsView extends VBox implements NoteListener {
+    /** Holds the title and the tag rows. */
     VBox tagOverview;
 
     private final NoteLinesLoader loader = new LoaderForActiveNote();
 
+    /** Creates the tag overview and fills it from the open note. */
     public TagRowsView() {
         super(15);
 
@@ -43,6 +46,7 @@ public class TagRowsView extends VBox implements NoteListener {
         updateTagLines();
     }
     
+    /** Adds the title and the Manage Tags button. */
     private void addTitle() {
         Label title = new Label("Tag Overview");
         title.setFont(Font.font("Arial", 17));
@@ -62,11 +66,13 @@ public class TagRowsView extends VBox implements NoteListener {
         );
     }
 
+    /** Clears the list back to just the title and Manage Tags button. */
     private void clearChildren() {
         tagOverview.getChildren().clear();
         addTitle(); // add back the title
     }
 
+    /** Builds the card for one tagged line. */
     private VBox buildTagLine(final String line) {
         Label text = new Label(line);
         text.setFont(Font.font("Arial", 15));
@@ -82,6 +88,7 @@ public class TagRowsView extends VBox implements NoteListener {
         return box;
     }
 
+    /** Reloads the open note's lines and puts them under each tag. */
     private void updateTagLines() {
         List<NoteLine> lines = loader.load();
         clearChildren();
@@ -102,6 +109,7 @@ public class TagRowsView extends VBox implements NoteListener {
         }
     }
 
+    /** Refreshes the tag rows when the model changes. */
     @Override
     public void onModelChanged() {
         TextModel model = TextModel.getModel();

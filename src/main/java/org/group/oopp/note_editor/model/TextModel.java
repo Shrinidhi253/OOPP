@@ -7,6 +7,13 @@ import java.util.List;
 import java.util.Optional;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 
+/**
+ * The shared model for the editor. It keeps the notes that have been loaded, which note is
+ * currently open, the notes in the selected folder, and the listeners that need to be told when
+ * something changes.
+ *
+ * <p>There is only one instance, reached through {@link #getModel()}.</p>
+ */
 public class TextModel {
     private static TextModel self = new TextModel();
 
@@ -21,26 +28,28 @@ public class TextModel {
         this.noteListeners = new ArrayList<>();
     }
 
+    /** Returns the single model instance used by the whole app. */
     public static TextModel getModel() {
         return self;
     }
 
-    // TODO(TeYo): handle occurances where no note is opened
-
     /**
-     * Updates the text getTagOf the currently open note and notifies listeners.
+     * Updates the text of the currently open note and notifies listeners.
      *
-     * @param text the new text getTagOf the open note
+     * @param text the new text of the open note
      */
     public void setText(final String text) {
+        // Throws if no note is open.
         currentNote.orElseThrow().updateText(text);
         updateNoteListener();
     }
 
+    /** Returns the text of the currently open note. */
     public String getText() {
         return currentNote.get().getText();
     }
 
+    /** Returns true if a note is currently open. */
     public boolean hasOpenNote() {
         return currentNote.isPresent();
     }
@@ -64,10 +73,12 @@ public class TextModel {
         openNote(new Note("Untitled"));
     }
 
+    /** Returns the display name of the currently open note. */
     public String getName() {
         return currentNote.get().getDisplayName();
     }
 
+    /** Returns all notes known to the model, including drafts. */
     public Iterable<Note> getNoteIterable() {
         return notes;
     }
@@ -83,11 +94,18 @@ public class TextModel {
      * @param notes the notes loaded from the selected folder
      */
     public void setFolderNotes(List<Note> notes) {
+        // Keep a read-only copy so callers cannot change the folder list behind our back.
         folderNotes = Optional.of(List.copyOf(notes));
         updateNoteListener();
     }
 
-    // TODO(TeYo): Add handling getTagOf special notes, or figure out a nice way to do it
+    /**
+     * Creates an unsaved note and adds it to the model.
+     *
+     * @param name the name shown for the note
+     * @param text the initial text
+     * @return the new note
+     */
     public Note buildNote(final String name, final String text) {
         Note note = new Note(name);
         note.updateText(text);
@@ -106,6 +124,8 @@ public class TextModel {
     public Note registerFileNote(Path path, String text) {
         Path normalizedPath = path.toAbsolutePath().normalize();
 
+        // Reuse the existing note if this file is already known, so views keep pointing at
+        // the same Note object.
         for (Note note : notes) {
             if (note.getPath().filter(normalizedPath::equals).isPresent()) {
                 note.updateText(text);
@@ -123,11 +143,17 @@ public class TextModel {
     }
 
     // In case someone wants to iterate over the segments
+    /** Returns the parsed segments of the currently open note. */
     public Iterable<TextSegment> getTextSegmentIterable() {
         return currentNote.get().getSegments();
     }
 
-    // TODO(TeYo): Ensure the note is within the notes ArrayList
+    /**
+     * Makes the given note the active one and notifies listeners.
+     *
+     * @param note the note to open
+     * @return the same note, for chaining
+     */
     public Note openNote(Note note) {
         currentNote = Optional.of(note);
         updateNoteListener();
@@ -135,10 +161,12 @@ public class TextModel {
         return note;
     }
 
+    /** Registers a listener that is notified whenever the model changes. */
     public void addNoteListener(NoteListener listener) {
         noteListeners.add(listener);
     }
 
+    //Tells every view and controller that the model has changed.
     private void updateNoteListener() {
         for (NoteListener listener : noteListeners) {
             listener.onModelChanged();

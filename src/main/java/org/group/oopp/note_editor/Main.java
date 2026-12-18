@@ -22,8 +22,10 @@ import org.group.oopp.note_editor.view.SidebarView;
 import org.group.oopp.note_editor.view.TagStyle;
 import org.group.oopp.note_editor.view.ToolbarButtons;
 
+/** Starts Meetly and wires the model, views, and controllers together. */
 public class Main extends Application {
 
+    /** Builds the main window and shows it. */
     @Override
     public void start(Stage primaryStage) throws IOException {
         TagFileService tagFiles = new TagFileService();
@@ -66,7 +68,8 @@ public class Main extends Application {
         TextModel.getModel().addNoteListener(rightPanel);
         root.setRight(rightPanel);
 
-        // The side panels are only part getTagOf the notes view, not the board view.
+        // SIDOPANELER - VÄNSTER (anteckningar), HÖGER (taggar)
+        // The side panels are only part of the notes view, not the board view.
         var notesViewActive = editor.getNotesButton().selectedProperty();
         sideBar.visibleProperty().bind(notesViewActive);
         sideBar.managedProperty().bind(notesViewActive);
@@ -88,6 +91,7 @@ public class Main extends Application {
         primaryStage.show();
     }
 
+    /** Launches the JavaFX application. */
     public static void main(String[] args) {
         launch(args);
     }

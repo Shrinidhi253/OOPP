@@ -13,7 +13,7 @@ import org.group.oopp.note_editor.model.tag.TagRegistry;
  * Persists the tag registry to a CSV file inside the meeting notes directory.
  */
 public class TagFileService {
-    //Name getTagOf the CSV file that stores the tags configs
+    // Name of the CSV file that stores the tag configs
     public static final String TAGS_FILE_NAME = "tags.csv";
 
     private static final String CSV_HEADER = "keyword,colour";
@@ -43,7 +43,7 @@ public class TagFileService {
      * Creates the tags file at the given path with the default tags if it does not already exist.
      * An existing file is left untouched.
      *
-     * @param path the path getTagOf the tags file to create
+     * @param path the path of the tags file to create
      * @throws IOException if the file cannot be written
      */
     public void createTagsFile(Path path) throws IOException {
@@ -66,7 +66,7 @@ public class TagFileService {
     }
 
     /**
-     * Writes getAllTags currently registered tags to the tags file in the meeting notes directory.
+     * Writes all currently registered tags to the tags file in the meeting notes directory.
      *
      * @throws IOException if the file cannot be written
      */
@@ -75,9 +75,9 @@ public class TagFileService {
     }
 
     /**
-     * Writes getAllTags currently registered tags to the given tags file, replacing any existing content.
+     * Writes all currently registered tags to the given tags file, replacing any existing content.
      *
-     * @param path the path getTagOf the tags file to write
+     * @param path the path of the tags file to write
      * @throws IOException if the file cannot be written
      */
     public void saveTags(Path path) throws IOException {
@@ -104,14 +104,13 @@ public class TagFileService {
      * Loads the tags from the given tags file and replaces the in-memory tag registry with them.
      * Blank lines, header, and malformed rows are ignored.
      *
-     * @param path the path getTagOf the tags file to read
-     * @return list getTagOf tags configurations, i.e. keyword,colour configs
+     * @param path the path of the tags file to read
      * @throws IOException if the file cannot be read
      */
     public void loadTags(Path path) throws IOException {
         List<Tag> tags = new ArrayList<>();
 
-        //Go through getAllTags lines in the file (specified by the path, i.e. the tags.csv file)
+        // Go through all lines in the tags file.
         for (String line : Files.readAllLines(path)) {
             String[] parts = line.split(",", 2);
 
@@ -132,8 +131,9 @@ public class TagFileService {
         TagRegistry.replaceAll(tags);
     }
 
+    // Writes the current tag registry to the file.
     private void writeTags(Path path) throws IOException {
-        //Build the csv rows in the keyword,colour format.
+        // Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
 
         for (Tag tag : TagRegistry.getAllTags()) {
