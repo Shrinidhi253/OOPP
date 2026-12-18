@@ -72,11 +72,17 @@ public final class TagRegistry {
 
     /**
      * Removes the tag from the in-memory registry.
+     * DEADLINE is kept because dates in notes are parsed after it.
      *
      * @param tag the tag to remove; ignored if null
+     * @throws IllegalArgumentException if the tag is DEADLINE
      */
     public static void removeTag(Tag tag) {
         if (tag == null) { return; }
+
+        if (DEADLINE.equals(tag)) {
+            throw new IllegalArgumentException("DEADLINE cannot be deleted.");
+        }
 
         REGISTRY.remove(tag.getKeyword());
     }

@@ -16,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -163,15 +164,18 @@ public class ManageTagsView {
 
             row.getChildren().addAll(colourCircle, tagName, spacer);
 
-            Button deleteButton = new Button("Delete");
-            deleteButton.setStyle(
-                "-fx-background-color: #F5CCCC;" +
-                "-fx-text-fill: #8B0000;"
-            );
+            //Only show the delete button if it is NOT the default DEADLINE tag.
+            if (!tag.equals(TagRegistry.DEADLINE)) {
+                Button deleteButton = new Button("Delete");
+                deleteButton.setStyle(
+                    "-fx-background-color: #F5CCCC;" +
+                        "-fx-text-fill: #8B0000;"
+                );
 
-            deleteButton.setOnAction(event -> deleteTag(tag));
+                deleteButton.setOnAction(event -> deleteTag(tag));
 
-            row.getChildren().add(deleteButton);
+                row.getChildren().add(deleteButton);
+            }
 
             tagList.getChildren().add(row);
         }

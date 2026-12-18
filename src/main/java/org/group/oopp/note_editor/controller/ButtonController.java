@@ -346,7 +346,6 @@ public class ButtonController {
     public void newNote() {
         TextModel.getModel().newDraft();
     }
-    I
 
     /**
      * Asks about unsaved changes before starting a new note.
