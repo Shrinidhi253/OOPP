@@ -37,7 +37,7 @@ public class ButtonController {
      * @param path the file to save to
      * @throws IOException if the path is invalid or the file cannot be written
      */
-    private void saveFile(Path path) throws IOException {
+    void saveFile(Path path) throws IOException {
         Path validatedPath = FileService.validateNotePath(path);
         TextModel model = TextModel.getModel();
         String text = model.getText();
@@ -69,7 +69,7 @@ public class ButtonController {
      * @param path the file to open
      * @throws IOException if the file cannot be read
      */
-    private void openFile(Path path) throws IOException {
+    void openFile(Path path) throws IOException {
         String text = FileService.loadFile(path);
         TextModel model = TextModel.getModel();
         Note note = model.registerFileNote(path, text);

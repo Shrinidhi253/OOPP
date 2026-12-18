@@ -165,6 +165,14 @@ public class TextModel {
     public void addNoteListener(NoteListener listener) {
         noteListeners.add(listener);
     }
+    /**
+     * Unregisters a listener so it no longer receives model updates.
+     *
+     * @param listener the listener to remove
+     */
+    public void removeNoteListener(NoteListener listener) {
+        noteListeners.remove(listener);
+    }
 
     //Tells every view and controller that the model has changed.
     private void updateNoteListener() {

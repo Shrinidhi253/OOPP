@@ -10,6 +10,7 @@ import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
 import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -34,7 +35,7 @@ class TagParserTest {
         String text = "TODO This is the main body getTagOf note 1";
         FullParseResult result = TagParser.parse(text);
         assertEquals(1, result.tags.size());
-        assertTrue(result.tags.get(0) == Tag.TODO);
+        TagRegistry.TODO.equals(result.tags.get(0));
 
         StringBuilder sb = new StringBuilder();
         for (TextSegment seg : result.segments) {
@@ -93,13 +94,13 @@ class TagParserTest {
             sb.append(seg.getText());
             if (seg instanceof TagSegment) {
                 Tag tag = seg.getTag().get();
-                if (tag == Tag.TODO) {
+                if ( TagRegistry.TODO.equals(tag)) {
                     hasTODO = true;
                 }
-                if (tag == Tag.DEADLINE) {
+                if (TagRegistry.DEADLINE.equals(tag)) {
                     hasDEADLINE = true;
                 }
-                if (tag == Tag.DECISION) {
+                if (TagRegistry.DECISION.equals(tag)) {
                     hasDECISION = true;
                 }
             }
