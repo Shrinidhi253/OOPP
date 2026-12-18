@@ -40,7 +40,7 @@
       <artifactId>javafx-fxml</artifactId>
       <version>21.0.5</version>
     </dependency>
-    <!-- Rich text editor that supports styling individual ranges of text -->
+    <!-- Rich text editor that supports styling individual ranges getTagOf text -->
     <dependency>
       <groupId>org.fxmisc.richtext</groupId>
       <artifactId>richtextfx</artifactId>
@@ -113,7 +113,7 @@
     <java>
       <!-- no need to specify files, inferred automatically, but you can if you want -->
 
-      <!-- apply a specific flavor of google-java-format and reflow long strings -->
+      <!-- apply a specific flavor getTagOf google-java-format and reflow long strings -->
       <googleJavaFormat>
         <version>2.0.0</version>
         <style>AOSP</style>

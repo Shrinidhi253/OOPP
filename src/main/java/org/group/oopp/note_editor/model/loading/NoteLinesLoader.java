@@ -8,6 +8,6 @@ import org.group.oopp.note_editor.model.NoteLine;
 /** Interface for loading the note lines that a view categorises by tag. */
 public interface NoteLinesLoader {
 
-    /** Loads all note lines interface provides. */
-    List<NoteLine> Load();
+    /** Returns the note lines to show; the implementation decides which notes to read. */
+    List<NoteLine> load();
 }

@@ -8,8 +8,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TagConfiguration;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -30,7 +30,7 @@ class TagFileServiceTest {
         List<String> lines = Files.readAllLines(file);
         assertEquals("keyword,colour", lines.get(0));
 
-        //check for all default tags in the format "KEYWORD,#colour".
+        //check for getAllTags default tags in the format "KEYWORD,#colour".
         assertTrue(lines.contains("TODO,#ab713c"));
         assertTrue(lines.contains("DEADLINE,#b03c3c"));
         assertTrue(lines.contains("DECISION,#2f7d95"));
@@ -47,20 +47,17 @@ class TagFileServiceTest {
         String csv = "keyword,colour\nTODO,#ab713c\nWORK,#3498DB\nbroken row\nBAD,#nothex\n";
         Files.writeString(file, csv);
 
-        List<TagConfiguration> defaults =
-                Tag.getDefaultTags().stream()
-                        .map(tag -> new TagConfiguration(tag.getKeyword(), tag.getColour()))
-                        .toList();
+        List<Tag> previousTags = TagRegistry.getAllTags();
 
         try {
             service.loadTags(file);
 
-            assertTrue(Tag.of("TODO").isPresent());
-            assertTrue(Tag.of("WORK").isPresent());
-            assertEquals("#3498DB", Tag.of("WORK").get().getColour());
-            assertEquals(2, Tag.all().size());
+            assertTrue(TagRegistry.getTagOf("TODO").isPresent());
+            assertTrue(TagRegistry.getTagOf("WORK").isPresent());
+            assertEquals("#3498DB", TagRegistry.getTagOf("WORK").get().getColour());
+            assertEquals(2, TagRegistry.getAllTags().size());
         } finally {
-            Tag.replaceAll(defaults);
+            TagRegistry.replaceAll(previousTags);;
         }
     }
 }

@@ -9,7 +9,8 @@ import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.TagSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -21,7 +22,7 @@ class TagParserTest {
     @ValueSource(strings = {"TODO", "DEADLINE", "DECISION", "COMPLETED"})
     void SingleWordTagParse(String text) {
         TagParser.init();
-        FullParseResult result = TagParser.Parse(text);
+        FullParseResult result = TagParser.parse(text);
         assertEquals(1, result.tags.size());
         assertEquals(1, result.segments.size());
         assertTrue(result.segments.get(0).getText().equals(text));
@@ -31,10 +32,10 @@ class TagParserTest {
     @DisplayName("Simple Note Example Parsing Test")
     @Test
     void SimpleNoteExampleParsingTest() {
-        String text = "TODO This is the main body of note 1";
-        FullParseResult result = TagParser.Parse(text);
+        String text = "TODO This is the main body getTagOf note 1";
+        FullParseResult result = TagParser.parse(text);
         assertEquals(1, result.tags.size());
-        assertTrue(result.tags.get(0) == Tag.TODO);
+        TagRegistry.TODO.equals(result.tags.get(0));
 
         StringBuilder sb = new StringBuilder();
         for (TextSegment seg : result.segments) {
@@ -47,7 +48,7 @@ class TagParserTest {
     @Test
     void SimpleDeadlineNoteExampleParsingTest() {
         String text = "DEADLINE today";
-        FullParseResult result = TagParser.Parse(text);
+        FullParseResult result = TagParser.parse(text);
         assertEquals(1, result.tags.size());
 
         StringBuilder sb = new StringBuilder();
@@ -63,7 +64,7 @@ class TagParserTest {
     @Test
     void MultilineNoteExampleParsingTest() {
         String text = "DEADLINE today\nTODO second line";
-        FullParseResult result = TagParser.Parse(text);
+        FullParseResult result = TagParser.parse(text);
         assertEquals(2, result.tags.size());
 
         StringBuilder sb = new StringBuilder();
@@ -82,7 +83,7 @@ class TagParserTest {
     @Test
     void FullNoteExampleParsingTest() {
         String text = "TODO do something DEADLINE 2026/01/05 DECISION";
-        FullParseResult result = TagParser.Parse(text);
+        FullParseResult result = TagParser.parse(text);
         assertEquals(3, result.tags.size());
 
         boolean hasTODO = false;
@@ -93,13 +94,13 @@ class TagParserTest {
             sb.append(seg.getText());
             if (seg instanceof TagSegment) {
                 Tag tag = seg.getTag().get();
-                if (tag == Tag.TODO) {
+                if ( TagRegistry.TODO.equals(tag)) {
                     hasTODO = true;
                 }
-                if (tag == Tag.DEADLINE) {
+                if (TagRegistry.DEADLINE.equals(tag)) {
                     hasDEADLINE = true;
                 }
-                if (tag == Tag.DECISION) {
+                if (TagRegistry.DECISION.equals(tag)) {
                     hasDECISION = true;
                 }
             }

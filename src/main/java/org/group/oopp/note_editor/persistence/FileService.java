@@ -14,7 +14,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+/** Reads and writes note files, and makes sure paths stay inside the MeetingNotes folder. */
 public class FileService {
+    /** File extension used for saved meeting notes. */
     public static final String NOTE_EXTENSION = ".mnote";
 
     /** Returns the directory where meeting notes are saved. */
@@ -34,8 +36,7 @@ public class FileService {
         Path subFolderPath = root.resolve(relativeDirectory).normalize();
 
         if (!subFolderPath.startsWith(root)) {
-            throw new IllegalArgumentException(
-                    "Folder must be inside the meeting notes directory.");
+            throw new IllegalArgumentException("Folder must be inside the meeting notes directory.");
         }
 
         return subFolderPath;
@@ -106,11 +107,10 @@ public class FileService {
         String name = fileName.strip();
 
         if (name.isEmpty()
-                || name.equals(".")
-                || name.equals("..")
-                || name.codePoints()
-                        .anyMatch(
-                                c -> Character.isISOControl(c) || "<>:\"/\\|?*".indexOf(c) >= 0)) {
+            || name.equals(".")
+            || name.equals("..")
+            || name.codePoints().anyMatch(c -> Character.isISOControl(c) || "<>:\"/\\|?*".indexOf(c) >= 0)
+        ) {
             throw new IllegalArgumentException("Enter a valid filename without a folder path.");
         }
 
@@ -137,9 +137,9 @@ public class FileService {
 
         try (Stream<Path> paths = Files.list(validatedDirectory)) {
             return paths.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS))
-                    .filter(path -> isNoteFileName(path.getFileName().toString()))
-                    .sorted()
-                    .toList();
+                        .filter(path -> isNoteFileName(path.getFileName().toString()))
+                        .sorted()
+                        .toList();
         }
     }
 
@@ -155,33 +155,49 @@ public class FileService {
         List<Path> notes = new ArrayList<>();
 
         Files.walkFileTree(
-                root,
-                new SimpleFileVisitor<Path>() {
-                    @Override
-                    public FileVisitResult preVisitDirectory(
-                            Path folder, BasicFileAttributes attributes) throws IOException {
-                        return folder.equals(folder.toRealPath())
-                                ? FileVisitResult.CONTINUE
-                                : FileVisitResult.SKIP_SUBTREE;
+            root,
+
+            new SimpleFileVisitor<>() {
+
+                @Override
+                public FileVisitResult preVisitDirectory(
+                    Path folder, BasicFileAttributes attributes) throws IOException {
+                    return folder.equals(folder.toRealPath()) ? FileVisitResult.CONTINUE : FileVisitResult.SKIP_SUBTREE;
+                }
+
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
+                    if (attributes.isRegularFile()
+                        && isNoteFileName(file.getFileName().toString())) {
+                        notes.add(file);
                     }
 
-                    @Override
-                    public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) {
-                        if (attributes.isRegularFile()
-                                && isNoteFileName(file.getFileName().toString())) {
-                            notes.add(file);
-                        }
-                        return FileVisitResult.CONTINUE;
-                    }
-                });
+                    return FileVisitResult.CONTINUE;
+                }
+            }
+        );
 
         return notes.stream().sorted().toList();
     }
 
+    /**
+     * Writes text to a file as UTF-8, replacing any existing content.
+     *
+     * @param path the file to write
+     * @param text the text to save
+     * @throws IOException if the file cannot be written
+     */
     public static void saveFile(Path path, String text) throws IOException {
         Files.writeString(path, text, StandardCharsets.UTF_8);
     }
 
+    /**
+     * Reads a file as UTF-8 text.
+     *
+     * @param path the file to read
+     * @return the file contents
+     * @throws IOException if the file cannot be read
+     */
     public static String loadFile(Path path) throws IOException {
         return Files.readString(path, StandardCharsets.UTF_8);
     }

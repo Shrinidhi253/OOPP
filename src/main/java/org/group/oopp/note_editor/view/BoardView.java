@@ -15,35 +15,39 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import org.group.oopp.note_editor.model.Note;
 import org.group.oopp.note_editor.model.NoteLine;
-import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
+import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.model.loading.LoaderForDirectory;
-import org.group.oopp.note_editor.model.loading.LoaderForSingleNote;
+import org.group.oopp.note_editor.model.loading.LoaderForActiveNote;
 
 /**
  * The board view. Shows one column for each active tag in a horizontally scrollable area.
  * Each card is a line from a saved note that contains that tag.
  */
-public class BoardView extends ScrollPane implements TempListener {
-
+public class BoardView extends ScrollPane implements NoteListener {
     private static final double COLUMN_WIDTH = 260;
 
     private final Path relativeDirectory;
     private final HBox columns = new HBox(16);
 
-    // If BoardView is created without any parameters, it loads from all files in the default
-    // MeetingNotes directory
+    /** Creates the board for the default MeetingNotes folder. */
     public BoardView() {
         this("");
     }
 
-    /**@param directoryRelativePath - relative path of the directory from where the meeting notes are loaded. Leave empty to load from default MeetingNotes directory*/
+    /**
+     * Creates the board for a folder inside MeetingNotes.
+     *
+     * @param directoryRelativePath folder relative to MeetingNotes; leave empty to use the default folder
+     */
     public BoardView(String directoryRelativePath) {
         relativeDirectory = Path.of(directoryRelativePath);
         showBoard();
-        TextModel.GetModel().AddTempListener(this);
+        TextModel.getModel().addNoteListener(this);
     }
 
     private void showBoard() {
@@ -58,68 +62,68 @@ public class BoardView extends ScrollPane implements TempListener {
         setVbarPolicy(ScrollBarPolicy.AS_NEEDED);
         setStyle("-fx-background: #f4f4f6; -fx-background-color: #f4f4f6;");
 
-        Refresh();
+        refresh();
     }
 
     /**
-     * Reloads all columns from the saved notes in the MeetingNotes folder, using the live text of
-     * the currently open note so unsaved edits are shown too.
+     * Reloads all columns from the saved notes in the folder. The open note is read from the
+     * model so unsaved edits show up too.
      */
-    public void Refresh() {
-        List<Tag> tags =
-                Tag.all(); // get tags fresh everytime you refresh because new tags could have
-        // been added.
-        Map<Tag, List<String>> cards = LoadCards(tags);
+    public void refresh() {
+        List<Tag> tags = TagRegistry.getAllTags(); // get tags fresh everytime you refresh because new tags could have been added.
+        Map<Tag, List<String>> cards = loadCards(tags);
 
         columns.getChildren().clear();
         for (Tag tag : tags) {
-            columns.getChildren().add(BuildColumn(tag, cards.get(tag)));
+            columns.getChildren().add(buildColumn(tag, cards.get(tag)));
         }
     }
 
     /** Refreshes the board while it is visible when the model changes. */
     @Override
-    public void OnModelChanged() {
+    public void onModelChanged() {
         if (isVisible()) {
-            Refresh();
+            refresh();
         }
     }
 
     /** Collects the text of each tagged line under the matching tag. */
-    private Map<Tag, List<String>> LoadCards(List<Tag> tags) {
+    private Map<Tag, List<String>> loadCards(List<Tag> tags) {
         Map<Tag, List<String>> cards = new HashMap<>();
+
         for (Tag tag : tags) {
             cards.put(tag, new ArrayList<>());
         }
 
-        Optional<TextModel.Note> currentNote = TextModel.GetModel().GetCurrentNote();
-        Optional<Path> currentPath = currentNote.flatMap(TextModel.Note::GetPath);
+        Optional<Note> currentNote = TextModel.getModel().getCurrentNote();
+        Optional<Path> currentPath = currentNote.flatMap(Note::getPath);
 
-        Optional<List<TextModel.Note>> folderNotes = TextModel.GetModel().GetFolderNotes();
-        Optional<List<Path>> selectedFiles =
-                folderNotes.map(
-                        notes -> notes.stream().flatMap(note -> note.GetPath().stream()).toList());
+        Optional<List<Note>> folderNotes = TextModel.getModel().getFolderNotes();
+        Optional<List<Path>> selectedFiles = folderNotes.map(
+                                        notes -> notes.stream().flatMap(note -> note.getPath().stream()).toList()
+                                            );
 
         List<NoteLine> lines = new ArrayList<>();
-        // Add lines from all files (except the current one) in the directory
-        lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).Load(selectedFiles));
+
+        // Add lines from all notes in the folder except the current one
+        lines.addAll(new LoaderForDirectory(relativeDirectory, currentPath).load(selectedFiles));
 
         if (currentNote.isPresent()
-                && (currentPath.isEmpty()
-                        || folderNotes
-                                .map(notes -> notes.contains(currentNote.get()))
-                                .orElse(true))) {
+            && (currentPath.isEmpty()
+                || folderNotes.map(notes -> notes.contains(currentNote.get())).orElse(true)
+               )
+            ) {
             // Use the model's live text instead of the saved copy of the open note.
-            lines.addAll(new LoaderForSingleNote().Load());
+            lines.addAll(new LoaderForActiveNote().load());
         }
 
         for (NoteLine line : lines) {
             for (Tag tag : tags) {
-                if (!line.HasTag(tag)) {
+                if (!line.hasTag(tag)) {
                     continue;
                 }
 
-                String cardText = line.TextFor(tag).strip();
+                String cardText = line.textFor(tag).strip();
                 if (!cardText.isBlank()) {
                     cards.get(tag).add(cardText);
                 }
@@ -130,20 +134,20 @@ public class BoardView extends ScrollPane implements TempListener {
     }
 
     /** Builds one tag column with its header, count, and cards. */
-    private VBox BuildColumn(Tag tag, List<String> cards) {
+    private VBox buildColumn(Tag tag, List<String> cards) {
         Label title = new Label(tag.getKeyword());
         title.setStyle(
-                "-fx-text-fill: "
-                        + tag.getColour()
-                        + ";"
-                        + "-fx-font-family: Arial;"
-                        + "-fx-font-size: 15px;"
-                        + "-fx-font-weight: bold;");
+            "-fx-text-fill: "
+                + tag.getColour()
+                + ";"
+                + "-fx-font-family: Arial;"
+                + "-fx-font-size: 15px;"
+                + "-fx-font-weight: bold;"
+        );
 
-        // Shows number of lines with that tag.
+        // Shows the number of lines with that tag.
         Label count = new Label(String.valueOf(cards.size()));
-        count.setStyle(
-                "-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
+        count.setStyle("-fx-text-fill: #6b6b76;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 
         Region spacer = new Region(); // Invisible region to space the title and the count
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -168,19 +172,18 @@ public class BoardView extends ScrollPane implements TempListener {
         column.setStyle("-fx-background-color: #ececf1; -fx-background-radius: 8;");
 
         for (String cardText : cards) {
-            column.getChildren().add(BuildTagLine(cardText));
+            column.getChildren().add(buildTagLine(cardText));
         }
 
         return column;
     }
 
     /** Builds a single white card showing one line from a note. */
-    private VBox BuildTagLine(String text) {
+    private VBox buildTagLine(String text) {
         Label label = new Label(text);
         label.setWrapText(true);
         label.setMaxWidth(Double.MAX_VALUE);
-        label.setStyle(
-                "-fx-text-fill: #1e1e1e;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
+        label.setStyle("-fx-text-fill: #1e1e1e;" + "-fx-font-family: Arial;" + "-fx-font-size: 13px;");
 
         VBox card = new VBox(label);
         card.setPadding(new Insets(10));

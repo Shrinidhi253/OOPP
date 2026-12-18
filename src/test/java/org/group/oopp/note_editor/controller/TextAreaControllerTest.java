@@ -22,16 +22,16 @@ class TextAreaControllerTest {
     @Test
     void onTextChangedUpdatesModelText() throws Exception {
         FutureTask<String> editNote = new FutureTask<>(() -> {
-            TextModel model = TextModel.GetModel();
-            model.OpenNote(model.BuildNote("Test note", ""));
+            TextModel model = TextModel.getModel();
+            model.openNote(model.buildNote("Test note", ""));
 
             InlineCssTextArea editor = new InlineCssTextArea();
             TextAreaController controller = new TextAreaController(new TagStyle(), editor);
             try {
                 editor.replaceText("TODO x");
-                return model.GetText();
+                return model.getText();
             } finally {
-                model.RemoveTempListener(controller);
+                model.	removeNoteListener(controller);
             }
         });
 

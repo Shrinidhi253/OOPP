@@ -19,7 +19,7 @@ class ButtonControllerTest {
     @TempDir
     Path temporaryHome;
 
-    private final TextModel model = TextModel.GetModel();
+    private final TextModel model = TextModel.getModel();
     private ButtonController controller;
     private Path notesDirectory;
     private String originalUserHome;
@@ -54,10 +54,10 @@ class ButtonControllerTest {
     @Test
     void savesCurrentNote() throws IOException {
         String text = "TODO Buy milk";
-        model.OpenNote(model.BuildNote("Test note", text));
+        model.openNote(model.buildNote("Test note", text));
         Path file = notesDirectory.resolve("notes.mnote");
 
-        controller.SaveFile(file);
+        controller.saveFile(file);
 
         assertEquals(text, Files.readString(file));
     }
@@ -69,25 +69,25 @@ class ButtonControllerTest {
      */
     @Test
     void opensFileInModel() throws IOException {
-        model.OpenNote(model.BuildNote("Old note", "Old text"));
+        model.openNote(model.buildNote("Old note", "Old text"));
         Path file = notesDirectory.resolve("notes.mnote");
         String text = "TODO Prepare presentation";
         Files.writeString(file, text);
 
-        controller.OpenFile(file);
+        controller.openFile(file);
 
-        assertEquals(text, model.GetText());
+        assertEquals(text, model.getText());
     }
 
     /** Verifies that opening a missing file leaves the current note intact. */
     @Test
     void missingFileKeepsCurrentNote() {
         String text = "Original note";
-        model.OpenNote(model.BuildNote("Test note", text));
+        model.openNote(model.buildNote("Test note", text));
         Path file = notesDirectory.resolve("missing.mnote");
 
-        assertThrows(IOException.class, () -> controller.OpenFile(file));
+        assertThrows(IOException.class, () -> controller.openFile(file));
 
-        assertEquals(text, model.GetText());
+        assertEquals(text, model.getText());
     }
 }
