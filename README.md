@@ -2,7 +2,7 @@
 
 **Meetly** is a terminal-run desktop application for writing and organising meeting notes as a part of an OOP university project.
 
-Users write notes and include keywords such as TODO, DUE, DECISION and COMPLETED. The application recognises these keywords as tags, highlights them, and categorises them accordingly.
+Users write notes and include keywords such as TODO, DECISION and COMPLETED. The application recognises these keywords as tags, highlights them, and categorises them accordingly.
 
 - [System requirements](#system-requirements)
 - [How to run](#how-to-run)
