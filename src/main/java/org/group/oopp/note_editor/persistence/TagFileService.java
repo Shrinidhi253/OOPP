@@ -6,14 +6,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import org.group.oopp.note_editor.model.Tag;
-import org.group.oopp.note_editor.model.TagConfiguration;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 
 /**
  * Persists the tag registry to a CSV file inside the meeting notes directory.
  */
 public class TagFileService {
-    //Name of the CSV file that stores the tags configs
+    // Name of the CSV file that stores the tag configs
     public static final String TAGS_FILE_NAME = "tags.csv";
 
     private static final String CSV_HEADER = "keyword,colour";
@@ -58,7 +58,7 @@ public class TagFileService {
 
         //Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
-        for (Tag tag : Tag.getDefaultTags()) {
+        for (Tag tag : TagRegistry.getDefaultTags()) {
             csv.append(tag.getKeyword()).append(',').append(tag.getColour()).append('\n');
         }
 
@@ -83,6 +83,7 @@ public class TagFileService {
     public void saveTags(Path path) throws IOException {
         //Create the parent MeetingNotes directory. If it already exists, nothing happens.
         Path parent = path.getParent();
+
         if (parent != null) {
             Files.createDirectories(parent);
         }
@@ -104,15 +105,15 @@ public class TagFileService {
      * Blank lines, header, and malformed rows are ignored.
      *
      * @param path the path of the tags file to read
-     * @return list of tags configurations, i.e. keyword,colour configs
      * @throws IOException if the file cannot be read
      */
     public void loadTags(Path path) throws IOException {
-        List<TagConfiguration> tagsConfigs = new ArrayList<>();
+        List<Tag> tags = new ArrayList<>();
 
-        //Go through all lines in the file (specified by the path, i.e. the tags.csv file)
+        // Go through all lines in the tags file.
         for (String line : Files.readAllLines(path)) {
             String[] parts = line.split(",", 2);
+
             if (parts.length != 2) { //If there is a malformed line with keyword and/or colour absent, just skip it.
                 continue;
             }
@@ -120,20 +121,22 @@ public class TagFileService {
             String keyword = parts[0].trim();
             String colour = parts[1].trim();
 
-            //check that the keyword and colour match the required formats before adding them to tagsConfigs list
+            //check that the keyword and colour match the required formats before adding them to tags list
             if (keyword.matches("\\p{L}+") && colour.matches("#[0-9A-Fa-f]{6}")) {
-                tagsConfigs.add(new TagConfiguration(keyword, colour));
+                tags.add(new Tag(keyword, colour));
             }
         }
 
-        //Ask Tag to replace it's current registry with the loaded tags.
-        Tag.replaceAll(tagsConfigs);
+        //Ask TagRegistry to replace its current registry with the loaded tags.
+        TagRegistry.replaceAll(tags);
     }
 
+    // Writes the current tag registry to the file.
     private void writeTags(Path path) throws IOException {
-        //Build the csv rows in the keyword,colour format.
+        // Build the csv rows in the keyword,colour format.
         StringBuilder csv = new StringBuilder(CSV_HEADER).append('\n');
-        for (Tag tag : Tag.all()) {
+
+        for (Tag tag : TagRegistry.getAllTags()) {
             csv.append(tag.getKeyword()).append(',').append(tag.getColour()).append('\n');
         }
 

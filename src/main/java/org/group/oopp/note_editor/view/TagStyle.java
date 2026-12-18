@@ -2,7 +2,7 @@
 package org.group.oopp.note_editor.view;
 
 import java.util.Optional;
-import org.group.oopp.note_editor.model.Tag;
+import org.group.oopp.note_editor.model.tag.Tag;
 
 /**
  * <p>Applies tag colours to the editor text.</p>
@@ -14,14 +14,6 @@ public class TagStyle {
 
     private final String defaultHex = "#000000";
     private final String invalidHex = "#bab3b9";
-
-    public String getDefaultColour() {
-        return defaultHex;
-    }
-
-    public void setTagColour(Tag tag, String hex) {
-        tag.setColour(hex);
-    }
 
     /**@return the tag's hex colour*/
     public String getTagColour(Tag tag) {

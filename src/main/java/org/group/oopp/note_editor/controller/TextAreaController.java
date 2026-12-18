@@ -2,25 +2,23 @@
 package org.group.oopp.note_editor.controller;
 
 import org.fxmisc.richtext.InlineCssTextArea;
-import org.group.oopp.note_editor.model.HighlightedPiece;
-import org.group.oopp.note_editor.model.Highlighter;
-import org.group.oopp.note_editor.model.TempListener;
+import org.group.oopp.note_editor.model.highlight.HighlightedPiece;
+import org.group.oopp.note_editor.model.highlight.Highlighter;
+import org.group.oopp.note_editor.model.NoteListener;
 import org.group.oopp.note_editor.model.TextModel;
 import org.group.oopp.note_editor.view.TagStyle;
 
 /**
- * <p>The controller receives plain text from the view and forwards it to the {@link Model}
+ * <p>Receives plain text from the editor view and forwards it to the {@link TextModel}.</p>
  */
-public class TextAreaController implements TempListener {
-
+public class TextAreaController implements NoteListener {
     private final TagStyle style;
     private final InlineCssTextArea textArea;
 
     /**
-     * Connects the text area to the model: edits in the area are forwarded to the model,
+     * Connects the text area to the model. Edits in the area are forwarded to the model,
      * and the model notifies this controller when the area needs to be restyled.
      *
-     * @param model    the model whose text this controller keeps up to date
      * @param style    decides which colour each tag is displayed with
      * @param textArea the text area the user types in
      */
@@ -28,45 +26,38 @@ public class TextAreaController implements TempListener {
         this.style = style;
         this.textArea = textArea;
 
-        TextModel.GetModel().AddTempListener(this);
-        textArea.textProperty().addListener((obs, oldText, newText) -> OnEditorChanged(newText));
+        TextModel.getModel().addNoteListener(this);
+        textArea.textProperty().addListener((obs, oldText, newText) -> onEditorChanged(newText));
     }
 
     /**
-     * Forwards the current text of the editor to the model.
-     *
-     * @param newText the full text of the note as it currently appears in the view
-     * /**
      * Updates the active note when the user edits the text.
      *
      * @param newText the full text in the editor
      */
-    public void OnEditorChanged(String newText) {
-        TextModel model = TextModel.GetModel();
+    public void onEditorChanged(String newText) {
+        TextModel model = TextModel.getModel();
 
-        if (newText.equals(model.GetText())) {
-            return;
-        }
+        if (newText.equals(model.getText())) { return; }
 
-        model.SetText(newText);
+        model.setText(newText);
     }
 
-    /** Refreshes the editor and restyles the text according to what is retrieved from the model */
+    /** refreshes the editor from the active note and reapplies the tag colours. */
     @Override
-    public void OnModelChanged() {
-        if (!TextModel.GetModel().HasOpenNote()) {
-            return;
-        }
+    public void onModelChanged() {
+        if (!TextModel.getModel().hasOpenNote()) { return; }
 
         // Show the active note's text in the editor.
-        String modelText = TextModel.GetModel().GetText();
+        String modelText = TextModel.getModel().getText();
 
         if (!textArea.getText().equals(modelText)) {
             textArea.replaceText(modelText);
         }
+
         int textLength = textArea.getLength();
 
-        for (HighlightedPiece piece : Highlighter.GetHighlightedPieces()) {
+        for (HighlightedPiece piece : Highlighter.getHighlightedPieces()) {
             int start = piece.start();
             int end = Math.min(piece.end(), textLength);
 

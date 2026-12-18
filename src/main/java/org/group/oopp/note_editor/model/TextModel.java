@@ -2,136 +2,55 @@
 package org.group.oopp.note_editor.model;
 
 import java.nio.file.Path;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import org.group.oopp.note_editor.model.parse.FullParseResult;
-import org.group.oopp.note_editor.model.parse.TagParser;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 
+/**
+ * The shared model for the editor. It keeps the notes that have been loaded, which note is
+ * currently open, the notes in the selected folder, and the listeners that need to be told when
+ * something changes.
+ *
+ * <p>There is only one instance, reached through {@link #getModel()}.</p>
+ */
 public class TextModel {
-    public class Note {
-        private String name;
-        private ArrayList<TextSegment> textSegments;
-        private Path path;
-        private String savedText = "";
-
-        // tag info
-        private Set<Tag> tags;
-        private Optional<LocalDate> dueDate;
-
-        protected Note(final String name) {
-            this.name = name;
-            this.textSegments = new ArrayList<TextSegment>();
-            this.tags = new HashSet<>();
-            this.dueDate = Optional.empty();
-        }
-
-        public void clear() {
-            textSegments.clear();
-            tags.clear();
-            dueDate = Optional.empty();
-        }
-
-        public Boolean HasTag(Tag tag) {
-            return tags.contains(tag);
-        }
-
-        /** Returns the file path if the note is linked to a file. */
-        public Optional<Path> GetPath() {
-            return Optional.ofNullable(path);
-        }
-
-        public String GetName() {
-            return name;
-        }
-    }
-
-    public class SegmentCursor {
-        public TextSegment segment;
-        public int internalCursor;
-
-        protected SegmentCursor(TextSegment segment, int internalCursor) {
-            this.segment = segment;
-            this.internalCursor = internalCursor;
-        }
-    }
-
     private static TextModel self = new TextModel();
 
     private ArrayList<Note> notes;
     private Optional<Note> currentNote;
     private Optional<List<Note>> folderNotes = Optional.empty();
-    private ArrayList<TempListener> tempListeners;
-
-    // This works on the currentNote
-    private Optional<SegmentCursor> CursorToSegmentCursor(int cursor) {
-        int length = 0;
-        Note note = currentNote.get();
-        for (TextSegment segment : note.textSegments) {
-            if (length + segment.getLength() > cursor) {
-                length += segment.getLength();
-                continue;
-            }
-            return Optional.of(new SegmentCursor(segment, cursor - length));
-        }
-        return Optional.empty();
-    }
+    private ArrayList<NoteListener> noteListeners;
 
     private TextModel() {
-        this.notes = new ArrayList<Note>();
+        this.notes = new ArrayList<>();
         this.currentNote = Optional.empty();
-        this.tempListeners = new ArrayList<>();
+        this.noteListeners = new ArrayList<>();
     }
 
-    public static TextModel GetModel() {
+    /** Returns the single model instance used by the whole app. */
+    public static TextModel getModel() {
         return self;
     }
-
-    // TODO(TeYo): handle occurances where no note is opened
 
     /**
      * Updates the text of the currently open note and notifies listeners.
      *
      * @param text the new text of the open note
      */
-    public void SetText(final String text) {
-        SetNoteText(currentNote.orElseThrow(), text);
-        UpdateTempListeners();
+    public void setText(final String text) {
+        // Throws if no note is open.
+        currentNote.orElseThrow().updateText(text);
+        updateNoteListener();
     }
 
-    private void SetNoteText(Note note, String text) {
-        FullParseResult parseResult = TagParser.Parse(text);
-        note.clear();
-        note.textSegments = parseResult.segments;
-
-        for (Tag tag : parseResult.tags) {
-            note.tags.add(tag);
-        }
+    /** Returns the text of the currently open note. */
+    public String getText() {
+        return currentNote.get().getText();
     }
 
-    public String GetText() {
-        Note note = currentNote.get();
-        StringBuilder sb = new StringBuilder();
-        for (TextSegment segment : note.textSegments) {
-            sb.append(segment.getText());
-        }
-        return sb.toString();
-    }
-
-    public int GetTextLength() {
-        Note note = currentNote.get();
-        int result = 0;
-        for (TextSegment segment : note.textSegments) {
-            result += segment.getText().length();
-        }
-        return result;
-    }
-
-    public boolean HasOpenNote() {
+    /** Returns true if a note is currently open. */
+    public boolean hasOpenNote() {
         return currentNote.isPresent();
     }
 
@@ -140,50 +59,32 @@ public class TextModel {
      *
      * @return the active note, or empty if no note is open
      */
-    public Optional<Note> GetCurrentNote() {
+    public Optional<Note> getCurrentNote() {
         return currentNote;
     }
 
     /** Returns whether the current note differs from the text last opened or saved. */
-    public boolean HasUnsavedChanges() {
-        return currentNote.isPresent() && !GetText().equals(currentNote.orElseThrow().savedText);
+    public boolean hasUnsavedChanges() {
+        return currentNote.isPresent() && currentNote.get().hasUnsavedChanges();
     }
 
     /** Opens a blank draft with no file attached. */
-    public void NewDraft() {
-        OpenNote(new Note("Untitled"));
+    public void newDraft() {
+        openNote(new Note("Untitled"));
     }
 
-    public String GetName() {
-        Note note = currentNote.get();
-        return note.name;
+    /** Returns the display name of the currently open note. */
+    public String getName() {
+        return currentNote.get().getDisplayName();
     }
 
-    /**
-     * Updates the active note's name and notifies the views.
-     *
-     * @param name the new name of the note
-     */
-    public void SetName(final String name) {
-        Note note = currentNote.get();
-        note.name = name;
-        UpdateTempListeners();
-    }
-
-    public Optional<Note> GetNote(int noteIndex) {
-        assert (noteIndex > 0);
-        if (noteIndex >= notes.size()) {
-            return Optional.empty();
-        }
-        return Optional.of(notes.get(noteIndex));
-    }
-
-    public Iterable<Note> GetNoteIterable() {
+    /** Returns all notes known to the model, including drafts. */
+    public Iterable<Note> getNoteIterable() {
         return notes;
     }
 
     /** Returns the notes in the selected folder, if a folder has been selected. */
-    public Optional<List<Note>> GetFolderNotes() {
+    public Optional<List<Note>> getFolderNotes() {
         return folderNotes;
     }
 
@@ -192,22 +93,24 @@ public class TextModel {
      *
      * @param notes the notes loaded from the selected folder
      */
-    public void SetFolderNotes(List<Note> notes) {
+    public void setFolderNotes(List<Note> notes) {
+        // Keep a read-only copy so callers cannot change the folder list behind our back.
         folderNotes = Optional.of(List.copyOf(notes));
-        UpdateTempListeners();
+        updateNoteListener();
     }
 
-    // TODO(TeYo): Add handling of special notes, or figure out a nice way to do it
-    public Note BuildNote(final String name, final String text) {
+    /**
+     * Creates an unsaved note and adds it to the model.
+     *
+     * @param name the name shown for the note
+     * @param text the initial text
+     * @return the new note
+     */
+    public Note buildNote(final String name, final String text) {
         Note note = new Note(name);
-        FullParseResult parseResult = TagParser.Parse(text);
-
-        note.textSegments = parseResult.segments;
-        for (Tag tag : parseResult.tags) {
-            note.tags.add(tag);
-        }
+        note.updateText(text);
         notes.add(note);
-        UpdateTempListeners();
+        updateNoteListener();
         return note;
     }
 
@@ -218,57 +121,55 @@ public class TextModel {
      * @param text the text read from or saved to the file
      * @return the note linked to the file
      */
-    public Note RegisterFileNote(Path path, String text) {
+    public Note registerFileNote(Path path, String text) {
         Path normalizedPath = path.toAbsolutePath().normalize();
 
+        // Reuse the existing note if this file is already known, so views keep pointing at
+        // the same Note object.
         for (Note note : notes) {
-            if (normalizedPath.equals(note.path)) {
-                SetNoteText(note, text);
-                note.savedText = text;
+            if (note.getPath().filter(normalizedPath::equals).isPresent()) {
+                note.updateText(text);
+                note.markSaved(text);
                 return note;
             }
         }
 
-        Note note = new Note(normalizedPath.getFileName().toString());
-        note.path = normalizedPath;
-        SetNoteText(note, text);
-        note.savedText = text;
+        Note note = Note.forFile(normalizedPath);
+        note.updateText(text);
+        note.markSaved(text);
         notes.add(note);
-        return note;
-    }
 
-    public TextSegment GetTextSegment(int index) {
-        return currentNote.get().textSegments.get(index);
+        return note;
     }
 
     // In case someone wants to iterate over the segments
-    public Iterable<TextSegment> GetTextSegmentIterable() {
-        return currentNote.get().textSegments;
+    /** Returns the parsed segments of the currently open note. */
+    public Iterable<TextSegment> getTextSegmentIterable() {
+        return currentNote.get().getSegments();
     }
 
-    // TODO(TeYo): Ensure the note is within the notes ArrayList
-    public Note OpenNote(Note note) {
+    /**
+     * Makes the given note the active one and notifies listeners.
+     *
+     * @param note the note to open
+     * @return the same note, for chaining
+     */
+    public Note openNote(Note note) {
         currentNote = Optional.of(note);
-        UpdateTempListeners();
+        updateNoteListener();
+
         return note;
     }
 
-    public void CloseNote(Note note) {
-        currentNote = Optional.empty();
-        UpdateTempListeners();
+    /** Registers a listener that is notified whenever the model changes. */
+    public void addNoteListener(NoteListener listener) {
+        noteListeners.add(listener);
     }
 
-    public void AddTempListener(TempListener listener) {
-        tempListeners.add(listener);
-    }
-
-    public void RemoveTempListener(TempListener listener) {
-        tempListeners.remove(listener);
-    }
-
-    private void UpdateTempListeners() {
-        for (TempListener listener : tempListeners) {
-            listener.OnModelChanged();
+    //Tells every view and controller that the model has changed.
+    private void updateNoteListener() {
+        for (NoteListener listener : noteListeners) {
+            listener.onModelChanged();
         }
     }
 }

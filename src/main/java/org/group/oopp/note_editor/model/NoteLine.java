@@ -8,6 +8,8 @@ import org.group.oopp.note_editor.model.segment.SpaceSegment;
 import org.group.oopp.note_editor.model.segment.TextSegment;
 import org.group.oopp.note_editor.model.segment.InvalidSegment;
 import org.group.oopp.note_editor.model.segment.DateSegment;
+import org.group.oopp.note_editor.model.tag.Tag;
+import org.group.oopp.note_editor.model.tag.TagRegistry;
 
 /**
  * <p>One line of a note together with the tags that appear on it.</p>
@@ -27,12 +29,12 @@ public final class NoteLine {
      * @param segments -
      * @return list of {@code NoteLine}s - Each {@code NoteLine} is a group of segments in a single line on the note.
      * */
-    public static List<NoteLine> Split(Iterable<TextSegment> segments) {
+    public static List<NoteLine> split(Iterable<TextSegment> segments) {
         List<NoteLine> lines = new ArrayList<>();
         List<TextSegment> currentLine = new ArrayList<>();
 
         for (TextSegment segment : segments) {
-            //if encountered a new-line character, add the current list of segments as a single NoteLine to the lines list.
+            // If we hit a new-line character, add the current list of segments as a single NoteLine to the lines list.
             if (segment instanceof SpaceSegment && segment.getText().contains("\n")) {
                 lines.add(new NoteLine(currentLine));
                 currentLine = new ArrayList<>(); //reset the current line segments list
@@ -41,7 +43,7 @@ public final class NoteLine {
             }
         }
 
-        if (!currentLine.isEmpty()) { //to make sure that the line tracked at the end of the loop is also added
+        if (!currentLine.isEmpty()) { // Make sure the line left over at the end of the loop is also added
             lines.add(new NoteLine(currentLine));
         }
 
@@ -49,9 +51,9 @@ public final class NoteLine {
     }
 
     /** Returns whether this line contains the given tag. */
-    public boolean HasTag(Tag tag) {
+    public boolean hasTag(Tag tag) {
         for (TextSegment segment : segments) {
-            if (segment.getTag().isPresent() && segment.getTag().get() == tag) {
+            if (segment.getTag().isPresent() && segment.getTag().get().equals(tag)) {
                 return true;
             }
         }
@@ -65,22 +67,27 @@ public final class NoteLine {
      * {@code "TODO Buy milk DEADLINE 20 March"} produces <b>"Buy milk"</b> for TODO and <b>"\"Buy milk\": 20 March"</b> for DEADLINE.
      * </p>
      */
-    public String TextFor(Tag tag) {
+    public String textFor(Tag tag) {
         StringBuilder mainText = new StringBuilder();
         StringBuilder dateText = new StringBuilder();
 
         for (TextSegment segment : segments) {
             if (segment instanceof InvalidSegment
-                    || segment.getTag().isPresent()) {
+                || segment.getTag().isPresent()
+            ) {
                 continue;
             }
+
             if (segment instanceof DateSegment) {
                 dateText.append(segment.getText());
-            } else {
+            }
+            else {
                 mainText.append(segment.getText());
             }
         }
+
         dateText.insert(0, "\"" + mainText.toString().trim() + "\": ");
-        return (Tag.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
+
+        return (TagRegistry.DEADLINE.equals(tag)) ? dateText.toString().trim() : mainText.toString().trim();
     }
 }

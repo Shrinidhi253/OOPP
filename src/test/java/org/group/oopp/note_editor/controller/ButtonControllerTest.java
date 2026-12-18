@@ -18,7 +18,7 @@ class ButtonControllerTest {
     void savesCurrentNote(@TempDir Path directory) throws IOException {
         TextModel model = new TextModel();
         String text = "TODO Buy milk";
-        model.OpenNote(model.BuildNote(text));
+        model.openNote(model.buildNote(text));
 
         ButtonController controller = new ButtonController(model);
         Path file = directory.resolve("notes.txt");
@@ -31,7 +31,7 @@ class ButtonControllerTest {
     @Test
     void opensFileInModel(@TempDir Path directory) throws IOException {
         TextModel model = new TextModel();
-        model.OpenNote(model.BuildNote("Old note"));
+        model.openNote(model.buildNote("Old note"));
 
         ButtonController controller = new ButtonController(model);
         Path file = directory.resolve("notes.txt");
@@ -41,7 +41,7 @@ class ButtonControllerTest {
         controller.openFile(file);
 
         StringBuilder actualText = new StringBuilder();
-        for (TextSegment segment : model.GetTextSegmentIterable()) {
+        for (TextSegment segment : model.getTextSegmentIterable()) {
             actualText.append(segment.getText());
         }
 
@@ -51,7 +51,7 @@ class ButtonControllerTest {
     @Test
     void missingFileKeepsCurrentNote(@TempDir Path directory) {
         TextModel model = new TextModel();
-        model.OpenNote(model.BuildNote("Original note"));
+        model.openNote(model.buildNote("Original note"));
 
         ButtonController controller = new ButtonController(model);
         Path file = directory.resolve("missing.txt");
@@ -59,7 +59,7 @@ class ButtonControllerTest {
         assertThrows(IOException.class, () -> controller.openFile(file));
 
         StringBuilder actualText = new StringBuilder();
-        for (TextSegment segment : model.GetTextSegmentIterable()) {
+        for (TextSegment segment : model.getTextSegmentIterable()) {
             actualText.append(segment.getText());
         }
 
